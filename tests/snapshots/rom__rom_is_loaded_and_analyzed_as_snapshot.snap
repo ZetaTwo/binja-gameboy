@@ -2,7 +2,7 @@
 source: tests/rom.rs
 expression: report
 ---
-view: Gameboy Bank 0
+view: Gameboy ROM
 entry: 0x100
 segment 0x0000..0x4000 r=true w=false x=true
 segment 0x4000..0x8000 r=true w=false x=true

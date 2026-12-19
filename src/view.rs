@@ -28,9 +28,8 @@ pub struct GameboyRomViewType;
 
 impl CustomBinaryViewType for GameboyRomViewType {
     type CustomBinaryView = GameboyRomView;
-    // Same names as the Python plugin so existing databases keep opening.
-    const NAME: &'static str = "Gameboy Bank 0";
-    const LONG_NAME: &'static str = "Gameboy ROM (bank 0)";
+    const NAME: &'static str = "Gameboy ROM";
+    const LONG_NAME: &'static str = "Game Boy ROM (all banks)";
 
     fn create_binary_view(&self, data: &BinaryView) -> Result<GameboyRomView, ()> {
         // Every ROM has at least two banks; a partial last bank still counts.
