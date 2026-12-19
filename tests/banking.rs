@@ -71,10 +71,8 @@ fn build_rom() -> Vec<u8> {
 fn banks_are_mapped_and_resolved_as_snapshot() {
     let _session = common::session();
     let view = common::load_rom("banking.gb", &build_rom());
-    // Nothing selects bank 2 yet, so analyze its code explicitly.
-    for address in [0x2_4000, 0x3_4000] {
-        view.add_user_function(address);
-    }
+    // Nothing calls bank 2's own code, so analyze it explicitly.
+    view.add_user_function(0x2_4000);
     view.update_analysis_and_wait();
 
     let mut report = String::new();

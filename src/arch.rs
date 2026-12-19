@@ -11,8 +11,9 @@ use binaryninja::low_level_il::{LowLevelILMutableExpression, LowLevelILMutableFu
 use binaryninja::Endianness;
 
 use crate::disasm::instruction_tokens;
+use crate::hardware::{in_fixed_memory, SWITCHABLE};
 use crate::lift::{lift_flag_write, lift_instruction};
-use crate::opcodes::decode;
+use crate::opcodes::{decode, Instruction};
 use crate::registers::{
     flags_required_for_condition, Flag, FlagClass, FlagGroup, FlagWrite, Intrinsic, Register,
 };
@@ -40,6 +41,12 @@ impl AsRef<CoreArchitecture> for Lr35902 {
 }
 
 /// Adds the two outgoing edges of a conditional branch.
+/// Whether `insn` at `addr` refers to the switchable region from bank 0 or RAM, where it means
+/// whichever bank is selected at run time.
+fn into_selected_bank(insn: &Instruction, addr: u64) -> bool {
+    in_fixed_memory(addr) && SWITCHABLE.contains(&insn.imm16())
+}
+
 fn add_conditional_branch(info: &mut InstructionInfo, when_true: u64, when_false: u64) {
     info.add_branch(BranchKind::True(when_true));
     info.add_branch(BranchKind::False(when_false));
@@ -91,6 +98,9 @@ impl Architecture for Lr35902 {
             0x20 | 0x28 | 0x30 | 0x38 => {
                 add_conditional_branch(&mut info, insn.relative_target(addr), next);
             }
+            // From bank 0 or RAM the bank behind the switchable region is not known here; the
+            // bank switch activity resolves these, and creates the functions that calls reach
+            0xC3 if into_selected_bank(&insn, addr) => info.add_branch(BranchKind::Indirect),
             0xC3 => info.add_branch(BranchKind::Unconditional(insn.address16(addr))),
             0xC2 | 0xCA | 0xD2 | 0xDA => {
                 add_conditional_branch(&mut info, insn.address16(addr), next);
@@ -102,6 +112,7 @@ impl Architecture for Lr35902 {
                 info.add_branch(BranchKind::FunctionReturn);
                 info.add_branch(BranchKind::False(next));
             }
+            0xCD | 0xC4 | 0xCC | 0xD4 | 0xDC if into_selected_bank(&insn, addr) => {}
             0xCD | 0xC4 | 0xCC | 0xD4 | 0xDC => {
                 info.add_branch(BranchKind::Call(insn.address16(addr)));
             }

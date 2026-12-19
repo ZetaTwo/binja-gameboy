@@ -1,6 +1,8 @@
 //! Binary Ninja plugin for Game Boy ROMs: the LR35902 architecture and a ROM loader.
 
 mod arch;
+mod banking;
+mod cartridge;
 mod disasm;
 mod hardware;
 mod lift;
@@ -19,6 +21,9 @@ pub fn register() {
         arch::Lr35902::new(handle, custom_handle)
     });
     register_binary_view_type(view::GameboyRomViewType);
+    if banking::register_activity().is_err() {
+        tracing::error!("failed to add the bank switch activity to the analysis workflow");
+    }
 }
 
 #[no_mangle]

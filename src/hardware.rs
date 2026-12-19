@@ -34,6 +34,13 @@ pub fn resolve(from: u64, address: u64) -> u64 {
     }
 }
 
+/// Whether the code at view address `address` is in bank 0 or RAM: memory that stays mapped
+/// whichever bank is selected, so its references to the switchable region depend on the bank
+/// selected at run time.
+pub fn in_fixed_memory(address: u64) -> bool {
+    address < SWITCHABLE.start || (SWITCHABLE.end..0x1_0000).contains(&address)
+}
+
 /// The ROM bank that a view address is in, if it is in one.
 pub fn bank_at(address: u64) -> Option<u64> {
     let (bank, offset) = (address >> 16, address & 0xFFFF);
@@ -195,6 +202,15 @@ mod tests {
         // Outside the switchable region nothing changes
         assert_eq!(resolve(0x2_4100, 0x0150), 0x0150);
         assert_eq!(resolve(0x2_4100, 0xC000), 0xC000);
+    }
+
+    #[test]
+    fn bank_0_and_ram_are_fixed_memory() {
+        assert!(in_fixed_memory(0x0150));
+        assert!(in_fixed_memory(0xC000));
+        assert!(in_fixed_memory(0xFF80));
+        assert!(!in_fixed_memory(0x4000));
+        assert!(!in_fixed_memory(0x2_4000));
     }
 
     #[test]
