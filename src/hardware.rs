@@ -41,7 +41,7 @@ pub const INTERRUPT_HANDLERS: [(&str, u64); 13] = [
 ];
 
 /// Memory-mapped IO registers: (address, name).
-pub const IO_REGISTERS: [(u64, &str); 71] = [
+pub const IO_REGISTERS: [(u64, &str); 76] = [
     (0xFF00, "P1"),
     (0xFF01, "SB"),
     (0xFF02, "SC"),
@@ -99,8 +99,10 @@ pub const IO_REGISTERS: [(u64, &str); 71] = [
     (0xFF49, "OBP1"),
     (0xFF4A, "WY"),
     (0xFF4B, "WX"),
+    (0xFF4C, "KEY0"),
     (0xFF4D, "KEY1"),
     (0xFF4F, "VBK"),
+    (0xFF50, "BANK"),
     (0xFF51, "HDMA1"),
     (0xFF52, "HDMA2"),
     (0xFF53, "HDMA3"),
@@ -111,7 +113,10 @@ pub const IO_REGISTERS: [(u64, &str); 71] = [
     (0xFF69, "BCPD"),
     (0xFF6A, "OCPS"),
     (0xFF6B, "OCPD"),
+    (0xFF6C, "OPRI"),
     (0xFF70, "SVBK"),
+    (0xFF76, "PCM12"),
+    (0xFF77, "PCM34"),
     (0xFFFF, "IE"),
 ];
 

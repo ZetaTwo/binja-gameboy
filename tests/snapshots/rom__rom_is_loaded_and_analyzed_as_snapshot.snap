@@ -90,8 +90,10 @@ symbol 0xff48 OBP0 Data
 symbol 0xff49 OBP1 Data
 symbol 0xff4a WY Data
 symbol 0xff4b WX Data
+symbol 0xff4c KEY0 Data
 symbol 0xff4d KEY1 Data
 symbol 0xff4f VBK Data
+symbol 0xff50 BANK Data
 symbol 0xff51 HDMA1 Data
 symbol 0xff52 HDMA2 Data
 symbol 0xff53 HDMA3 Data
@@ -102,7 +104,10 @@ symbol 0xff68 BCPS Data
 symbol 0xff69 BCPD Data
 symbol 0xff6a OCPS Data
 symbol 0xff6b OCPD Data
+symbol 0xff6c OPRI Data
 symbol 0xff70 SVBK Data
+symbol 0xff76 PCM12 Data
+symbol 0xff77 PCM34 Data
 symbol 0xffff IE Data
 symbol 0x10000 __builtin_memcpy Symbolic
 symbol 0x10008 __builtin_memset Symbolic
