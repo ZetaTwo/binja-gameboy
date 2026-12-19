@@ -57,7 +57,7 @@ expression: report
 ## xor c
   temp0.b = A
   A = A ^ C
-  flag:z = (temp0.b & C) == 0
+  flag:z = (temp0.b ^ C) == 0
   flag:n = 0
   flag:h = 0
   flag:c = 0

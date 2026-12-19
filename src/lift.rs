@@ -504,7 +504,7 @@ where
         (Flag::Z, Op::Xor(size, l, r)) => Some(
             il.cmp_e(
                 *size,
-                il.and(
+                il.xor(
                     *size,
                     operand_expr(il, *size, l),
                     operand_expr(il, *size, r),
