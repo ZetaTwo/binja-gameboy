@@ -1,0 +1,32 @@
+---
+source: tests/vectors.rs
+expression: "report(\"vectors_unknown.gb\", &build_rom(&main, &handlers))"
+---
+function 0x0000
+  <no LLIL>
+function 0x0008
+  <no LLIL>
+function 0x0010
+  <no LLIL>
+function 0x0018
+  <no LLIL>
+function 0x0020
+  <no LLIL>
+function 0x0028
+  <no LLIL>
+function 0x0030
+  <no LLIL>
+function 0x0038
+  <no LLIL>
+function 0x0040
+  <no LLIL>
+function 0x0048
+  <no LLIL>
+function 0x0050
+  <no LLIL>
+function 0x0058
+  <no LLIL>
+function 0x0060
+  <no LLIL>
+function 0x0100
+  <no LLIL>
