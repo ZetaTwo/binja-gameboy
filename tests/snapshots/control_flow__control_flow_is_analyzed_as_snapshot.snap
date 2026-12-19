@@ -1,0 +1,50 @@
+---
+source: tests/control_flow.rs
+expression: report
+---
+## ret nz
+  if (not(flag:z)) then 1 else 2
+  <return> jump(pop)
+  jump(0x201 => 3 @ 0x201)
+  A = 1
+  <return> jump(pop)
+## ret c
+  if (flag:c) then 1 else 2
+  <return> jump(pop)
+  jump(0x221 => 3 @ 0x221)
+  A = 2
+  <return> jump(pop)
+## reti
+  <return> jump(pop)
+## jp hl
+  HL = 0x300
+  jump([HL {0x300}].w => 2 @ 0x10030)
+  undefined
+## ldh (c), a
+  [0xff00 + zx.w(C)].b = A
+  BC = BC + 1
+  <return> jump(pop)
+## ldh a, (c)
+  A = [0xff00 + zx.w(C)].b
+  B = B + 1
+  <return> jump(pop)
+## stop
+  stop()
+  A = 5
+  <return> jump(pop)
+## call nz
+  if (not(flag:z)) then 1 else 3 @ 0x2e3
+  call(0x300)
+  goto 3 @ 0x2e3
+  A = 6
+  <return> jump(pop)
+## jr z
+  A = 7
+  if (flag:z) then 2 @ 0x305 else 3 @ 0x304
+  <return> jump(pop)
+  A = A + 1
+  goto 2 @ 0x305
+## ei; halt
+  ei()
+  halt()
+  <return> jump(pop)

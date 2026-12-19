@@ -134,3 +134,66 @@ pub fn function_llil(view: &binaryninja::binary_view::BinaryView) -> Vec<(u64, V
     functions.sort_by_key(|(start, _)| *start);
     functions
 }
+
+/// Where [`analyze_cases`] puts the code that calls every case.
+const MAIN: usize = 0x150;
+/// Where [`analyze_cases`] puts the first case; the rest follow every [`CASE_STRIDE`] bytes.
+const FIRST_CASE: usize = 0x200;
+const CASE_STRIDE: usize = 0x20;
+
+fn case_addr(index: usize) -> usize {
+    FIRST_CASE + index * CASE_STRIDE
+}
+
+/// Builds a ROM whose entry point calls each case's code as a function, analyzes it, and
+/// renders the LLIL of every case under its name.
+pub fn analyze_cases(rom_name: &str, cases: &[(&str, Vec<u8>)]) -> String {
+    use std::fmt::Write;
+
+    let fixture = std::fs::read(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/test1.gb"
+    ))
+    .expect("failed to read the test ROM");
+    let mut rom = vec![0; 0x8000];
+    // The view recognizes ROMs by the logo in the header.
+    rom[0x104..0x134].copy_from_slice(&fixture[0x104..0x134]);
+
+    // _start: JP main
+    let [lo, hi, ..] = MAIN.to_le_bytes();
+    rom[0x100..0x103].copy_from_slice(&[0xC3, lo, hi]);
+
+    let mut main = Vec::new();
+    for index in 0..cases.len() {
+        let [lo, hi, ..] = case_addr(index).to_le_bytes();
+        main.extend([0xCD, lo, hi]); // CALL case
+    }
+    main.push(0x76); // HALT
+    rom[MAIN..MAIN + main.len()].copy_from_slice(&main);
+
+    for (index, (name, code)) in cases.iter().enumerate() {
+        assert!(code.len() <= CASE_STRIDE, "case {name} is too long");
+        let addr = case_addr(index);
+        rom[addr..addr + code.len()].copy_from_slice(code);
+    }
+
+    let path = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(rom_name);
+    std::fs::write(&path, rom).expect("failed to write the ROM");
+    let view = binaryninja::load(&path).expect("failed to load the ROM");
+    let functions = function_llil(&view);
+    view.file().close();
+
+    let mut report = String::new();
+    for (index, (name, _)) in cases.iter().enumerate() {
+        let addr = case_addr(index) as u64;
+        let (_, lines) = functions
+            .iter()
+            .find(|(start, _)| *start == addr)
+            .unwrap_or_else(|| panic!("no function for {name} at {addr:#x}"));
+        writeln!(report, "## {name}").unwrap();
+        for line in lines {
+            writeln!(report, "  {line}").unwrap();
+        }
+    }
+    report
+}
