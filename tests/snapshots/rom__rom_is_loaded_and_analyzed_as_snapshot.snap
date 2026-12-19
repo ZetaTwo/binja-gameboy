@@ -1,0 +1,501 @@
+---
+source: tests/rom.rs
+expression: report
+---
+view: Gameboy Bank 0
+entry: 0x100
+segment 0x0000..0x4000 r=true w=false x=true
+segment 0x4000..0x8000 r=true w=false x=true
+segment 0x8000..0xa000 r=true w=true x=true
+segment 0xa000..0xc000 r=true w=true x=true
+segment 0xc000..0xe000 r=true w=true x=true
+segment 0xe000..0xfe00 r=true w=true x=true
+segment 0xfe00..0xfea0 r=true w=true x=true
+segment 0xfea0..0xff00 r=true w=true x=true
+segment 0xff00..0xff80 r=true w=true x=true
+segment 0xff80..0x10000 r=true w=true x=true
+segment 0x10000..0x10030 r=false w=false x=false
+section .synthetic_builtins 0x10000..0x10030 External
+section ROM0 0x0000..0x4000 DefaultSection
+section ROM1 0x4000..0x8000 ReadWriteData
+section entrypoint 0x0100..0x0108 ReadOnlyCode
+symbol 0x0000 isr_usr0 Function
+symbol 0x0008 isr_usr1 Function
+symbol 0x0010 isr_usr2 Function
+symbol 0x0018 isr_usr3 Function
+symbol 0x0020 isr_usr4 Function
+symbol 0x0028 isr_usr5 Function
+symbol 0x0030 isr_usr6 Function
+symbol 0x0038 isr_usr7 Function
+symbol 0x0040 isr_vblank Function
+symbol 0x0048 isr_lcd Function
+symbol 0x0050 isr_timer Function
+symbol 0x0058 isr_serial Function
+symbol 0x0060 isr_joypad Function
+symbol 0x0100 _start Function
+symbol 0xff00 P1 Data
+symbol 0xff01 SB Data
+symbol 0xff02 SC Data
+symbol 0xff04 DIV Data
+symbol 0xff05 TIMA Data
+symbol 0xff06 TMA Data
+symbol 0xff07 TAC Data
+symbol 0xff0f IF Data
+symbol 0xff10 NR10 Data
+symbol 0xff11 NR11 Data
+symbol 0xff12 NR12 Data
+symbol 0xff13 NR13 Data
+symbol 0xff14 NR14 Data
+symbol 0xff16 NR21 Data
+symbol 0xff17 NR22 Data
+symbol 0xff18 NR23 Data
+symbol 0xff19 NR24 Data
+symbol 0xff1a NR30 Data
+symbol 0xff1b NR31 Data
+symbol 0xff1c NR32 Data
+symbol 0xff1d NR33 Data
+symbol 0xff1e NR34 Data
+symbol 0xff20 NR41 Data
+symbol 0xff21 NR42 Data
+symbol 0xff22 NR43 Data
+symbol 0xff23 NR44 Data
+symbol 0xff24 NR50 Data
+symbol 0xff25 NR51 Data
+symbol 0xff26 NR52 Data
+symbol 0xff30 WAV0 Data
+symbol 0xff31 WAV1 Data
+symbol 0xff32 WAV2 Data
+symbol 0xff33 WAV3 Data
+symbol 0xff34 WAV4 Data
+symbol 0xff35 WAV5 Data
+symbol 0xff36 WAV6 Data
+symbol 0xff37 WAV7 Data
+symbol 0xff38 WAV8 Data
+symbol 0xff39 WAV9 Data
+symbol 0xff3a WAVA Data
+symbol 0xff3b WAVB Data
+symbol 0xff3c WAVC Data
+symbol 0xff3d WAVD Data
+symbol 0xff3e WAVE Data
+symbol 0xff3f WAVF Data
+symbol 0xff40 LCDC Data
+symbol 0xff41 STAT Data
+symbol 0xff42 SCY Data
+symbol 0xff43 SCX Data
+symbol 0xff44 LY Data
+symbol 0xff45 LYC Data
+symbol 0xff46 DMA Data
+symbol 0xff47 BGP Data
+symbol 0xff48 OBP0 Data
+symbol 0xff49 OBP1 Data
+symbol 0xff4a WY Data
+symbol 0xff4b WX Data
+symbol 0xff4d KEY1 Data
+symbol 0xff4f VBK Data
+symbol 0xff51 HDMA1 Data
+symbol 0xff52 HDMA2 Data
+symbol 0xff53 HDMA3 Data
+symbol 0xff54 HDMA4 Data
+symbol 0xff55 HDMA5 Data
+symbol 0xff56 RP Data
+symbol 0xff68 BCPS Data
+symbol 0xff69 BCPD Data
+symbol 0xff6a OCPS Data
+symbol 0xff6b OCPD Data
+symbol 0xff70 SVBK Data
+symbol 0xffff IE Data
+symbol 0x10000 __builtin_memcpy Symbolic
+symbol 0x10008 __builtin_memset Symbolic
+symbol 0x10010 __builtin_strcpy Symbolic
+symbol 0x10018 __builtin_strncpy Symbolic
+symbol 0x10020 __builtin_wcscpy Symbolic
+symbol 0x10028 __builtin_wmemcpy Symbolic
+
+function 0x0000
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  <return> tailcall(0x8)
+
+function 0x0008
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  <return> tailcall(0x10)
+
+function 0x0010
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  <return> tailcall(0x18)
+
+function 0x0018
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  <return> tailcall(0x20)
+
+function 0x0020
+  jump([HL].w)
+
+function 0x0028
+  [HL].b = A
+  HL = HL + 1
+  temp0.b = C
+  C = C - 1
+  if (temp0.b != 1) then 0 @ 0x28 else 5 @ 0x2c
+  <return> jump(pop)
+
+function 0x0030
+  A = [DE].b
+  [HL].b = A
+  HL = HL + 1
+  DE = DE + 1
+  temp0.b = C
+  C = C - 1
+  if (temp0.b != 1) then 0 @ 0x30 else 7 @ 0x36
+  <return> jump(pop)
+
+function 0x0038
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  <return> tailcall(0x40)
+
+function 0x0040
+  push.b(A)
+  push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
+  push(HL)
+  HL = 0xc0a5
+  goto 5 @ 0x80
+  push(BC)
+  push(DE)
+  goto 8 @ 0x82
+  A = [HL {0xc0a5}].b
+  HL = HL + 1
+  A = A | [HL {0xc0a6}].b
+  if (A == 0) then 12 @ 0x91 else 16 @ 0x86
+  DE = pop
+  BC = pop
+  HL = pop
+  goto 25 @ 0x94
+  push(HL)
+  A = [HL {0xc0a6}].b
+  HL = HL - 1
+  L = [HL {0xc0a5}].b
+  H = A
+  call(0x20)
+  HL = pop
+  HL = HL + 1
+  jump(0x182)
+  A = [0xff41].b
+  A = A & 2
+  if (A != 0) then 25 @ 0x94 else 28 @ 0x9a
+  temp0.b = pop.b
+  flag:z = test_bit(temp0.b, 0x80)
+  flag:n = test_bit(temp0.b, 0x40)
+  flag:h = test_bit(temp0.b, 0x20)
+  flag:c = test_bit(temp0.b, 0x10)
+  A = pop.b
+  <return> jump(pop)
+
+function 0x0048
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  <return> tailcall(0x50)
+
+function 0x0050
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  <return> tailcall(0x58)
+
+function 0x0058
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  <return> tailcall(0x60)
+
+function 0x0060
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  call(0x3f)
+  push(BC)
+  push(DE)
+  goto 35 @ 0x82
+  A = [HL].b
+  HL = HL + 1
+  A = A | [HL].b
+  if (A == 0) then 39 @ 0x91 else 43 @ 0x86
+  DE = pop
+  BC = pop
+  HL = pop
+  goto 52 @ 0x94
+  push(HL)
+  A = [HL].b
+  HL = HL - 1
+  L = [HL].b
+  H = A
+  call(0x20)
+  HL = pop
+  HL = HL + 1
+  jump(0x182)
+  A = [0xff41].b
+  A = A & 2
+  if (A != 0) then 52 @ 0x94 else 55 @ 0x9a
+  temp0.b = pop.b
+  flag:z = test_bit(temp0.b, 0x80)
+  flag:n = test_bit(temp0.b, 0x40)
+  flag:h = test_bit(temp0.b, 0x20)
+  flag:c = test_bit(temp0.b, 0x10)
+  A = pop.b
+  <return> jump(pop)
+
+function 0x00b6
+  A = 0
+  BC = 0x11
+  HL = 0xc0a0
+  call(0x205)
+  A = 0xc0
+  [0xff92].b = A
+  H = A
+  A = 0
+  L = A
+  C = 0xa0
+  <return> tailcall(0x28)
+
+function 0x0100
+  goto 1 @ 0x157
+  di()
+  D = A
+  E = B
+  SP = 0xe000
+  push(DE)
+  call(0x22b)
+  call(0xb6)
+  DE = pop
+  A = D
+  [0xc0a0].b = A
+  if (A != 0x11) then 12 @ 0x174 else 48 @ 0x16d
+  A = 0
+  [0xff42].b = A
+  [0xff43].b = A
+  [0xff41].b = A
+  [0xff4a].b = A
+  A = 7
+  [0xff4b].b = A
+  DE = 0xd4
+  HL = 0xff80
+  C = 0xc
+  call(0x30)
+  call(0xff80)
+  DE = 0x9c
+  call(0x1ed)
+  A = 0xe4
+  [0xff47].b = A
+  [0xff48].b = A
+  A = 0x1b
+  [0xff49].b = A
+  A = 0xc0
+  [0xff40].b = A
+  A = 1
+  [0xffff].b = A
+  A = 0
+  [0xff0f].b = A
+  HL = 0xc0a3
+  [HL {0xc0a3}].b = A
+  HL = HL + 1
+  [HL {0xc0a4}].b = A
+  [0xff26].b = A
+  A = A + 1
+  [0xff90].b = A
+  call(0x243)
+  ei()
+  call(0x200)
+  goto 55 @ 0x1b9
+  A = 0
+  A = E u>> 1
+  flag:c = (E & 1) != 0
+  A = rlc.b(A, 1, flag:c)
+  flag:z = 0
+  [0xc0a1].b = A
+  goto 12 @ 0x174
+  halt()
+  jump(0x2b9)
+
+function 0x01bd
+  A = [0xff40].b
+  A = A & 0x80
+  if (A == 0) then 3 else 4
+  <return> jump(pop)
+  jump(0x1c2 => 5 @ 0x1c2)
+  A = 0
+  [0xff91].b = A
+  goto 8 @ 0x1c5
+  halt()
+  A = [0xff91].b
+  A = A
+  if (A == 0) then 8 @ 0x1c5 else 12 @ 0x1cc
+  <return> jump(pop)
+
+function 0x01ed
+  HL = 0xc0a5
+  goto 2 @ 0x1f0
+  A = [HL {0xc0a5}].b
+  HL = HL + 1
+  A = A | [HL {0xc0a6}].b
+  if (A == 0) then 6 @ 0x1f7 else 11 @ 0x1f4
+  A = D
+  [HL {0xc0a6}].b = A
+  HL = HL + 1
+  [HL {0xc0a7}].b = E
+  <return> jump(pop)
+  HL = HL + 1
+  jump(0x2f0)
+
+function 0x0200
+  call(0x1bd)
+  jump(0x300)
+
+function 0x0205
+  E = A
+  A = B
+  A = A | C
+  if (A == 0) then 4 else 5
+  <return> jump(pop)
+  jump(0x209 => 6 @ 0x209)
+  [HL].b = E
+  BC = BC - 1
+  D = H
+  E = L
+  DE = DE + 1
+  <return> tailcall(0x20e)
+
+function 0x020e
+  A = B
+  A = A | C
+  if (A == 0) then 3 else 4
+  <return> jump(pop)
+  jump(0x211 => 5 @ 0x211)
+  A = B u>> 1
+  flag:c = (B & 1) != 0
+  A = rrc.b(C, 1, flag:c)
+  if (not(flag:c)) then 9 @ 0x21a else 12 @ 0x217
+  B = B + 1
+  C = C + 1
+  goto 17 @ 0x224
+  A = [HL].b
+  HL = HL + 1
+  [DE].b = A
+  DE = DE + 1
+  goto 9 @ 0x21a
+  temp0.b = C
+  C = C - 1
+  if (temp0.b != 1) then 20 @ 0x21e else 29 @ 0x227
+  A = [HL].b
+  HL = HL + 1
+  [DE].b = A
+  DE = DE + 1
+  A = [HL].b
+  HL = HL + 1
+  [DE].b = A
+  DE = DE + 1
+  goto 17 @ 0x224
+  temp1.b = B
+  B = B - 1
+  if (temp1.b != 1) then 20 @ 0x21e else 32 @ 0x22a
+  <return> jump(pop)
+
+function 0x022b
+  A = [0xff40].b
+  A = A & 0x80
+  if (A == 0) then 3 else 4
+  <return> jump(pop)
+  jump(0x230 => 5 @ 0x230)
+  A = [0xff44].b
+  flag:c = A u< 0x92
+  if (not(flag:c)) then 5 @ 0x230 else 8 @ 0x236
+  A = [0xff44].b
+  flag:c = A u< 0x91
+  if (flag:c) then 8 @ 0x236 else 11 @ 0x23c
+  A = [0xff40].b
+  A = A & 0x7f
+  [0xff40].b = A
+  <return> jump(pop)
+
+function 0x0243
+  BC = 0
+  HL = 0x243
+  DE = 0xc0b1
+  call(0x20e)
+  <return> jump(pop)

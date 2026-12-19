@@ -1,0 +1,155 @@
+//! Game Boy hardware facts: the memory map, IO registers and interrupt vectors.
+
+use std::ops::Range;
+
+/// Where execution starts after the boot ROM.
+pub const START_ADDR: u64 = 0x100;
+
+/// The fixed ROM bank.
+pub const ROM0: Range<u64> = 0x0000..0x4000;
+/// The switchable ROM bank.
+pub const ROM1: Range<u64> = 0x4000..0x8000;
+
+/// RAM and IO regions: (name, address, length).
+pub const RAM_REGIONS: [(&str, u64, u64); 8] = [
+    ("VRAM", 0x8000, 0x2000),
+    ("RAM1", 0xA000, 0x2000),
+    ("RAM0", 0xC000, 0x2000),
+    ("ECHO", 0xE000, 0x1E00),
+    ("OAM", 0xFE00, 0xA0),
+    // Unusable RAM
+    ("VOID", 0xFEA0, 0x60),
+    ("IO", 0xFF00, 0x80),
+    ("HRAM", 0xFF80, 0x80),
+];
+
+/// RST and interrupt vectors: (name, address).
+pub const INTERRUPT_HANDLERS: [(&str, u64); 13] = [
+    ("isr_usr0", 0x00),
+    ("isr_usr1", 0x08),
+    ("isr_usr2", 0x10),
+    ("isr_usr3", 0x18),
+    ("isr_usr4", 0x20),
+    ("isr_usr5", 0x28),
+    ("isr_usr6", 0x30),
+    ("isr_usr7", 0x38),
+    ("isr_vblank", 0x40),
+    ("isr_lcd", 0x48),
+    ("isr_timer", 0x50),
+    ("isr_serial", 0x58),
+    ("isr_joypad", 0x60),
+];
+
+/// Memory-mapped IO registers: (address, name).
+pub const IO_REGISTERS: [(u64, &str); 71] = [
+    (0xFF00, "P1"),
+    (0xFF01, "SB"),
+    (0xFF02, "SC"),
+    (0xFF04, "DIV"),
+    (0xFF05, "TIMA"),
+    (0xFF06, "TMA"),
+    (0xFF07, "TAC"),
+    (0xFF0F, "IF"),
+    (0xFF10, "NR10"),
+    (0xFF11, "NR11"),
+    (0xFF12, "NR12"),
+    (0xFF13, "NR13"),
+    (0xFF14, "NR14"),
+    (0xFF16, "NR21"),
+    (0xFF17, "NR22"),
+    (0xFF18, "NR23"),
+    (0xFF19, "NR24"),
+    (0xFF1A, "NR30"),
+    (0xFF1B, "NR31"),
+    (0xFF1C, "NR32"),
+    (0xFF1D, "NR33"),
+    (0xFF1E, "NR34"),
+    (0xFF20, "NR41"),
+    (0xFF21, "NR42"),
+    (0xFF22, "NR43"),
+    (0xFF23, "NR44"),
+    (0xFF24, "NR50"),
+    (0xFF25, "NR51"),
+    (0xFF26, "NR52"),
+    (0xFF30, "WAV0"),
+    (0xFF31, "WAV1"),
+    (0xFF32, "WAV2"),
+    (0xFF33, "WAV3"),
+    (0xFF34, "WAV4"),
+    (0xFF35, "WAV5"),
+    (0xFF36, "WAV6"),
+    (0xFF37, "WAV7"),
+    (0xFF38, "WAV8"),
+    (0xFF39, "WAV9"),
+    (0xFF3A, "WAVA"),
+    (0xFF3B, "WAVB"),
+    (0xFF3C, "WAVC"),
+    (0xFF3D, "WAVD"),
+    (0xFF3E, "WAVE"),
+    (0xFF3F, "WAVF"),
+    (0xFF40, "LCDC"),
+    (0xFF41, "STAT"),
+    (0xFF42, "SCY"),
+    (0xFF43, "SCX"),
+    (0xFF44, "LY"),
+    (0xFF45, "LYC"),
+    (0xFF46, "DMA"),
+    (0xFF47, "BGP"),
+    (0xFF48, "OBP0"),
+    (0xFF49, "OBP1"),
+    (0xFF4A, "WY"),
+    (0xFF4B, "WX"),
+    (0xFF4D, "KEY1"),
+    (0xFF4F, "VBK"),
+    (0xFF51, "HDMA1"),
+    (0xFF52, "HDMA2"),
+    (0xFF53, "HDMA3"),
+    (0xFF54, "HDMA4"),
+    (0xFF55, "HDMA5"),
+    (0xFF56, "RP"),
+    (0xFF68, "BCPS"),
+    (0xFF69, "BCPD"),
+    (0xFF6A, "OCPS"),
+    (0xFF6B, "OCPD"),
+    (0xFF70, "SVBK"),
+    (0xFFFF, "IE"),
+];
+
+/// The display name of a high memory address, as accessed by `LDH`.
+pub fn io_register_name(addr: u64) -> String {
+    if (0xFF80..=0xFFFE).contains(&addr) {
+        return format!("HRAM_{:02X}", addr - 0xFF80);
+    }
+    match IO_REGISTERS.iter().find(|(a, _)| *a == addr) {
+        Some((_, name)) => (*name).to_string(),
+        // Should not happen, probably bad disassembly, but return something
+        None => format!("UNK_{addr:04X}"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn io_registers_are_named() {
+        assert_eq!(io_register_name(0xFF40), "LCDC");
+        assert_eq!(io_register_name(0xFFFF), "IE");
+    }
+
+    #[test]
+    fn high_ram_is_named_by_offset() {
+        assert_eq!(io_register_name(0xFF80), "HRAM_00");
+        assert_eq!(io_register_name(0xFFFE), "HRAM_7E");
+    }
+
+    #[test]
+    fn unmapped_io_addresses_are_unknown() {
+        assert_eq!(io_register_name(0xFF03), "UNK_FF03");
+    }
+
+    #[test]
+    fn io_register_table_is_sorted_without_duplicates() {
+        assert!(IO_REGISTERS.windows(2).all(|w| w[0].0 < w[1].0));
+    }
+}

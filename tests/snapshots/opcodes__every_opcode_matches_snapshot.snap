@@ -1,0 +1,5001 @@
+---
+source: tests/opcodes.rs
+expression: report
+---
+## 00 85 ff
+text: nop (len 1)
+  "nop" Instruction
+info: len 1 
+llil: len 1
+  nop
+## 01 85 ff
+text: ld      BC, 0xff85 (len 3)
+  "ld" Instruction
+  "      " Indentation
+  "BC" Register
+  ", " OperandSeparator
+  "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
+info: len 3 
+llil: len 3
+  BC = 0xff85
+## 02 85 ff
+text: ld      (BC), A (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "BC" Register
+  ")" EndMemoryOperand
+  ", " OperandSeparator
+  "A" Register
+info: len 1 
+llil: len 1
+  [BC].b = A
+## 03 85 ff
+text: inc     BC (len 1)
+  "inc" Instruction
+  "     " Indentation
+  "BC" Register
+info: len 1 
+llil: len 1
+  BC = BC + 1
+## 04 85 ff
+text: inc     B (len 1)
+  "inc" Instruction
+  "     " Indentation
+  "B" Register
+info: len 1 
+llil: len 1
+  B = add.b{znh}(B, 1)
+## 05 85 ff
+text: dec     B (len 1)
+  "dec" Instruction
+  "     " Indentation
+  "B" Register
+info: len 1 
+llil: len 1
+  B = sub.b{znh}(B, 1)
+## 06 85 ff
+text: ld      B, 0x85 (len 2)
+  "ld" Instruction
+  "      " Indentation
+  "B" Register
+  ", " OperandSeparator
+  "0x85" PossibleValue { value: 133 }
+info: len 2 
+llil: len 2
+  B = 0x85
+## 07 85 ff
+text: rlca (len 1)
+  "rlca" Instruction
+info: len 1 
+llil: len 1
+  A = rol.b{nhc}(A, 1)
+  flag:z = 0
+## 08 85 ff
+text: ld      (0xff85), SP (len 3)
+  "ld" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
+  ")" EndMemoryOperand
+  ", " OperandSeparator
+  "SP" Register
+info: len 3 
+llil: len 3
+  [0xff85].w = SP
+## 09 85 ff
+text: add     HL, BC (len 1)
+  "add" Instruction
+  "     " Indentation
+  "HL" Register
+  ", " OperandSeparator
+  "BC" Register
+info: len 1 
+llil: len 1
+  HL = add.w{nhc}(HL, BC)
+## 0a 85 ff
+text: ld      A, (BC) (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "BC" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  A = [BC].b
+## 0b 85 ff
+text: dec     BC (len 1)
+  "dec" Instruction
+  "     " Indentation
+  "BC" Register
+info: len 1 
+llil: len 1
+  BC = BC - 1
+## 0c 85 ff
+text: inc     C (len 1)
+  "inc" Instruction
+  "     " Indentation
+  "C" Register
+info: len 1 
+llil: len 1
+  C = add.b{znh}(C, 1)
+## 0d 85 ff
+text: dec     C (len 1)
+  "dec" Instruction
+  "     " Indentation
+  "C" Register
+info: len 1 
+llil: len 1
+  C = sub.b{znh}(C, 1)
+## 0e 85 ff
+text: ld      C, 0x85 (len 2)
+  "ld" Instruction
+  "      " Indentation
+  "C" Register
+  ", " OperandSeparator
+  "0x85" PossibleValue { value: 133 }
+info: len 2 
+llil: len 2
+  C = 0x85
+## 0f 85 ff
+text: rrca (len 1)
+  "rrca" Instruction
+info: len 1 
+llil: len 1
+  A = ror.b{nhc}(A, 1)
+  flag:z = 0
+## 10 85 ff
+text: stop    0 (len 2)
+  "stop" Instruction
+  "    " Indentation
+  "0" Text
+info: len 2 
+llil: len 2
+  stop()
+## 11 85 ff
+text: ld      DE, 0xff85 (len 3)
+  "ld" Instruction
+  "      " Indentation
+  "DE" Register
+  ", " OperandSeparator
+  "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
+info: len 3 
+llil: len 3
+  DE = 0xff85
+## 12 85 ff
+text: ld      (DE), A (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "DE" Register
+  ")" EndMemoryOperand
+  ", " OperandSeparator
+  "A" Register
+info: len 1 
+llil: len 1
+  [DE].b = A
+## 13 85 ff
+text: inc     DE (len 1)
+  "inc" Instruction
+  "     " Indentation
+  "DE" Register
+info: len 1 
+llil: len 1
+  DE = DE + 1
+## 14 85 ff
+text: inc     D (len 1)
+  "inc" Instruction
+  "     " Indentation
+  "D" Register
+info: len 1 
+llil: len 1
+  D = add.b{znh}(D, 1)
+## 15 85 ff
+text: dec     D (len 1)
+  "dec" Instruction
+  "     " Indentation
+  "D" Register
+info: len 1 
+llil: len 1
+  D = sub.b{znh}(D, 1)
+## 16 85 ff
+text: ld      D, 0x85 (len 2)
+  "ld" Instruction
+  "      " Indentation
+  "D" Register
+  ", " OperandSeparator
+  "0x85" PossibleValue { value: 133 }
+info: len 2 
+llil: len 2
+  D = 0x85
+## 17 85 ff
+text: rla (len 1)
+  "rla" Instruction
+info: len 1 
+llil: len 1
+  A = rlc.b{nh}(A, 1, flag:c)
+  flag:z = 0
+## 18 85 ff
+text: jr      0x11bb (len 2)
+  "jr" Instruction
+  "      " Indentation
+  "0x11bb" PossibleAddress { value: 4539, size: None, operand: Some(4294967295) }
+info: len 2 Unconditional(11bb)
+llil: len 2
+  jump(0x12bb)
+## 19 85 ff
+text: add     HL, DE (len 1)
+  "add" Instruction
+  "     " Indentation
+  "HL" Register
+  ", " OperandSeparator
+  "DE" Register
+info: len 1 
+llil: len 1
+  HL = add.w{nhc}(HL, DE)
+## 1a 85 ff
+text: ld      A, (DE) (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "DE" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  A = [DE].b
+## 1b 85 ff
+text: dec     DE (len 1)
+  "dec" Instruction
+  "     " Indentation
+  "DE" Register
+info: len 1 
+llil: len 1
+  DE = DE - 1
+## 1c 85 ff
+text: inc     E (len 1)
+  "inc" Instruction
+  "     " Indentation
+  "E" Register
+info: len 1 
+llil: len 1
+  E = add.b{znh}(E, 1)
+## 1d 85 ff
+text: dec     E (len 1)
+  "dec" Instruction
+  "     " Indentation
+  "E" Register
+info: len 1 
+llil: len 1
+  E = sub.b{znh}(E, 1)
+## 1e 85 ff
+text: ld      E, 0x85 (len 2)
+  "ld" Instruction
+  "      " Indentation
+  "E" Register
+  ", " OperandSeparator
+  "0x85" PossibleValue { value: 133 }
+info: len 2 
+llil: len 2
+  E = 0x85
+## 1f 85 ff
+text: rra (len 1)
+  "rra" Instruction
+info: len 1 
+llil: len 1
+  A = rrc.b{nh}(A, 1, flag:c)
+  flag:z = 0
+## 20 85 ff
+text: jr      NZ, 0x11bb (len 2)
+  "jr" Instruction
+  "      " Indentation
+  "NZ" Text
+  ", " OperandSeparator
+  "0x11bb" PossibleAddress { value: 4539, size: None, operand: Some(4294967295) }
+info: len 2 True(1236) False(11bb)
+llil: len 2
+  if (!=) then 1 else 2
+  jump(0x11bb)
+## 21 85 ff
+text: ld      HL, 0xff85 (len 3)
+  "ld" Instruction
+  "      " Indentation
+  "HL" Register
+  ", " OperandSeparator
+  "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
+info: len 3 
+llil: len 3
+  HL = 0xff85
+## 22 85 ff
+text: ld      (HL+), A (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  "+" Text
+  ")" EndMemoryOperand
+  ", " OperandSeparator
+  "A" Register
+info: len 1 
+llil: len 1
+  [HL].b = A
+  HL = HL + 1
+## 23 85 ff
+text: inc     HL (len 1)
+  "inc" Instruction
+  "     " Indentation
+  "HL" Register
+info: len 1 
+llil: len 1
+  HL = HL + 1
+## 24 85 ff
+text: inc     H (len 1)
+  "inc" Instruction
+  "     " Indentation
+  "H" Register
+info: len 1 
+llil: len 1
+  H = add.b{znh}(H, 1)
+## 25 85 ff
+text: dec     H (len 1)
+  "dec" Instruction
+  "     " Indentation
+  "H" Register
+info: len 1 
+llil: len 1
+  H = sub.b{znh}(H, 1)
+## 26 85 ff
+text: ld      H, 0x85 (len 2)
+  "ld" Instruction
+  "      " Indentation
+  "H" Register
+  ", " OperandSeparator
+  "0x85" PossibleValue { value: 133 }
+info: len 2 
+llil: len 2
+  H = 0x85
+## 27 85 ff
+text: daa (len 1)
+  "daa" Instruction
+info: len 1 
+llil: len 1
+  unimplemented
+## 28 85 ff
+text: jr      Z, 0x11bb (len 2)
+  "jr" Instruction
+  "      " Indentation
+  "Z" Text
+  ", " OperandSeparator
+  "0x11bb" PossibleAddress { value: 4539, size: None, operand: Some(4294967295) }
+info: len 2 True(11bb) False(1236)
+llil: len 2
+  if (==) then 1 else 2
+  jump(0x11bb)
+## 29 85 ff
+text: add     HL, HL (len 1)
+  "add" Instruction
+  "     " Indentation
+  "HL" Register
+  ", " OperandSeparator
+  "HL" Register
+info: len 1 
+llil: len 1
+  HL = add.w{nhc}(HL, HL)
+## 2a 85 ff
+text: ld      A, (HL+) (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  "+" Text
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  A = [HL].b
+  HL = HL + 1
+## 2b 85 ff
+text: dec     HL (len 1)
+  "dec" Instruction
+  "     " Indentation
+  "HL" Register
+info: len 1 
+llil: len 1
+  HL = HL - 1
+## 2c 85 ff
+text: inc     L (len 1)
+  "inc" Instruction
+  "     " Indentation
+  "L" Register
+info: len 1 
+llil: len 1
+  L = add.b{znh}(L, 1)
+## 2d 85 ff
+text: dec     L (len 1)
+  "dec" Instruction
+  "     " Indentation
+  "L" Register
+info: len 1 
+llil: len 1
+  L = sub.b{znh}(L, 1)
+## 2e 85 ff
+text: ld      L, 0x85 (len 2)
+  "ld" Instruction
+  "      " Indentation
+  "L" Register
+  ", " OperandSeparator
+  "0x85" PossibleValue { value: 133 }
+info: len 2 
+llil: len 2
+  L = 0x85
+## 2f 85 ff
+text: cpl (len 1)
+  "cpl" Instruction
+info: len 1 
+llil: len 1
+  A = A ^ 0xff
+  flag:n = 1
+  flag:h = 1
+## 30 85 ff
+text: jr      NC, 0x11bb (len 2)
+  "jr" Instruction
+  "      " Indentation
+  "NC" Text
+  ", " OperandSeparator
+  "0x11bb" PossibleAddress { value: 4539, size: None, operand: Some(4294967295) }
+info: len 2 True(1236) False(11bb)
+llil: len 2
+  if (not(flag:c)) then 1 else 2
+  jump(0x11bb)
+## 31 85 ff
+text: ld      SP, 0xff85 (len 3)
+  "ld" Instruction
+  "      " Indentation
+  "SP" Register
+  ", " OperandSeparator
+  "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
+info: len 3 
+llil: len 3
+  SP = 0xff85
+## 32 85 ff
+text: ld      (HL-), A (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  "-" Text
+  ")" EndMemoryOperand
+  ", " OperandSeparator
+  "A" Register
+info: len 1 
+llil: len 1
+  [HL].b = A
+  HL = HL + 1
+## 33 85 ff
+text: inc     SP (len 1)
+  "inc" Instruction
+  "     " Indentation
+  "SP" Register
+info: len 1 
+llil: len 1
+  SP = SP + 1
+## 34 85 ff
+text: inc     (HL) (len 1)
+  "inc" Instruction
+  "     " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  [HL].b = add.b{znh}([HL].b, 1)
+## 35 85 ff
+text: dec     (HL) (len 1)
+  "dec" Instruction
+  "     " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  [HL].b = sub.b{znh}([HL].b, 1)
+## 36 85 ff
+text: ld      (HL), 0x85 (len 2)
+  "ld" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+  ", " OperandSeparator
+  "0x85" PossibleValue { value: 133 }
+info: len 2 
+llil: len 2
+  [HL].b = 0x85
+## 37 85 ff
+text: scf (len 1)
+  "scf" Instruction
+info: len 1 
+llil: len 1
+  flag:c = 1
+  flag:n = 0
+  flag:h = 0
+## 38 85 ff
+text: jr      C, 0x11bb (len 2)
+  "jr" Instruction
+  "      " Indentation
+  "C" Text
+  ", " OperandSeparator
+  "0x11bb" PossibleAddress { value: 4539, size: None, operand: Some(4294967295) }
+info: len 2 True(11bb) False(1236)
+llil: len 2
+  if (flag:c) then 1 else 2
+  jump(0x11bb)
+## 39 85 ff
+text: add     HL, SP (len 1)
+  "add" Instruction
+  "     " Indentation
+  "HL" Register
+  ", " OperandSeparator
+  "SP" Register
+info: len 1 
+llil: len 1
+  HL = add.w{nhc}(HL, SP)
+## 3a 85 ff
+text: ld      A, (HL-) (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  "-" Text
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  A = [HL].b
+  HL = HL - 1
+## 3b 85 ff
+text: dec     SP (len 1)
+  "dec" Instruction
+  "     " Indentation
+  "SP" Register
+info: len 1 
+llil: len 1
+  SP = SP - 1
+## 3c 85 ff
+text: inc     A (len 1)
+  "inc" Instruction
+  "     " Indentation
+  "A" Register
+info: len 1 
+llil: len 1
+  A = add.b{znh}(A, 1)
+## 3d 85 ff
+text: dec     A (len 1)
+  "dec" Instruction
+  "     " Indentation
+  "A" Register
+info: len 1 
+llil: len 1
+  A = sub.b{znh}(A, 1)
+## 3e 85 ff
+text: ld      A, 0x85 (len 2)
+  "ld" Instruction
+  "      " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "0x85" PossibleValue { value: 133 }
+info: len 2 
+llil: len 2
+  A = 0x85
+## 3f 85 ff
+text: ccf (len 1)
+  "ccf" Instruction
+info: len 1 
+llil: len 1
+  flag:c = flag:c ^ 1
+  flag:n = 0
+  flag:h = 0
+## 40 85 ff
+text: ld      B, B (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "B" Register
+  ", " OperandSeparator
+  "B" Register
+info: len 1 
+llil: len 1
+  B = B
+## 41 85 ff
+text: ld      B, C (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "B" Register
+  ", " OperandSeparator
+  "C" Register
+info: len 1 
+llil: len 1
+  B = C
+## 42 85 ff
+text: ld      B, D (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "B" Register
+  ", " OperandSeparator
+  "D" Register
+info: len 1 
+llil: len 1
+  B = D
+## 43 85 ff
+text: ld      B, E (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "B" Register
+  ", " OperandSeparator
+  "E" Register
+info: len 1 
+llil: len 1
+  B = E
+## 44 85 ff
+text: ld      B, H (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "B" Register
+  ", " OperandSeparator
+  "H" Register
+info: len 1 
+llil: len 1
+  B = H
+## 45 85 ff
+text: ld      B, L (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "B" Register
+  ", " OperandSeparator
+  "L" Register
+info: len 1 
+llil: len 1
+  B = L
+## 46 85 ff
+text: ld      B, (HL) (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "B" Register
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  B = [HL].b
+## 47 85 ff
+text: ld      B, A (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "B" Register
+  ", " OperandSeparator
+  "A" Register
+info: len 1 
+llil: len 1
+  B = A
+## 48 85 ff
+text: ld      C, B (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "C" Register
+  ", " OperandSeparator
+  "B" Register
+info: len 1 
+llil: len 1
+  C = B
+## 49 85 ff
+text: ld      C, C (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "C" Register
+  ", " OperandSeparator
+  "C" Register
+info: len 1 
+llil: len 1
+  C = C
+## 4a 85 ff
+text: ld      C, D (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "C" Register
+  ", " OperandSeparator
+  "D" Register
+info: len 1 
+llil: len 1
+  C = D
+## 4b 85 ff
+text: ld      C, E (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "C" Register
+  ", " OperandSeparator
+  "E" Register
+info: len 1 
+llil: len 1
+  C = E
+## 4c 85 ff
+text: ld      C, H (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "C" Register
+  ", " OperandSeparator
+  "H" Register
+info: len 1 
+llil: len 1
+  C = H
+## 4d 85 ff
+text: ld      C, L (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "C" Register
+  ", " OperandSeparator
+  "L" Register
+info: len 1 
+llil: len 1
+  C = L
+## 4e 85 ff
+text: ld      C, (HL) (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "C" Register
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  C = [HL].b
+## 4f 85 ff
+text: ld      C, A (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "C" Register
+  ", " OperandSeparator
+  "A" Register
+info: len 1 
+llil: len 1
+  C = A
+## 50 85 ff
+text: ld      D, B (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "D" Register
+  ", " OperandSeparator
+  "B" Register
+info: len 1 
+llil: len 1
+  D = B
+## 51 85 ff
+text: ld      D, C (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "D" Register
+  ", " OperandSeparator
+  "C" Register
+info: len 1 
+llil: len 1
+  D = C
+## 52 85 ff
+text: ld      D, D (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "D" Register
+  ", " OperandSeparator
+  "D" Register
+info: len 1 
+llil: len 1
+  D = D
+## 53 85 ff
+text: ld      D, E (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "D" Register
+  ", " OperandSeparator
+  "E" Register
+info: len 1 
+llil: len 1
+  D = E
+## 54 85 ff
+text: ld      D, H (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "D" Register
+  ", " OperandSeparator
+  "H" Register
+info: len 1 
+llil: len 1
+  D = H
+## 55 85 ff
+text: ld      D, L (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "D" Register
+  ", " OperandSeparator
+  "L" Register
+info: len 1 
+llil: len 1
+  D = L
+## 56 85 ff
+text: ld      D, (HL) (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "D" Register
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  D = [HL].b
+## 57 85 ff
+text: ld      D, A (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "D" Register
+  ", " OperandSeparator
+  "A" Register
+info: len 1 
+llil: len 1
+  D = A
+## 58 85 ff
+text: ld      E, B (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "E" Register
+  ", " OperandSeparator
+  "B" Register
+info: len 1 
+llil: len 1
+  E = B
+## 59 85 ff
+text: ld      E, C (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "E" Register
+  ", " OperandSeparator
+  "C" Register
+info: len 1 
+llil: len 1
+  E = C
+## 5a 85 ff
+text: ld      E, D (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "E" Register
+  ", " OperandSeparator
+  "D" Register
+info: len 1 
+llil: len 1
+  E = D
+## 5b 85 ff
+text: ld      E, E (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "E" Register
+  ", " OperandSeparator
+  "E" Register
+info: len 1 
+llil: len 1
+  E = E
+## 5c 85 ff
+text: ld      E, H (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "E" Register
+  ", " OperandSeparator
+  "H" Register
+info: len 1 
+llil: len 1
+  E = H
+## 5d 85 ff
+text: ld      E, L (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "E" Register
+  ", " OperandSeparator
+  "L" Register
+info: len 1 
+llil: len 1
+  E = L
+## 5e 85 ff
+text: ld      E, (HL) (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "E" Register
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  E = [HL].b
+## 5f 85 ff
+text: ld      E, A (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "E" Register
+  ", " OperandSeparator
+  "A" Register
+info: len 1 
+llil: len 1
+  E = A
+## 60 85 ff
+text: ld      H, B (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "H" Register
+  ", " OperandSeparator
+  "B" Register
+info: len 1 
+llil: len 1
+  H = B
+## 61 85 ff
+text: ld      H, C (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "H" Register
+  ", " OperandSeparator
+  "C" Register
+info: len 1 
+llil: len 1
+  H = C
+## 62 85 ff
+text: ld      H, D (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "H" Register
+  ", " OperandSeparator
+  "D" Register
+info: len 1 
+llil: len 1
+  H = D
+## 63 85 ff
+text: ld      H, E (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "H" Register
+  ", " OperandSeparator
+  "E" Register
+info: len 1 
+llil: len 1
+  H = E
+## 64 85 ff
+text: ld      H, H (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "H" Register
+  ", " OperandSeparator
+  "H" Register
+info: len 1 
+llil: len 1
+  H = H
+## 65 85 ff
+text: ld      H, L (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "H" Register
+  ", " OperandSeparator
+  "L" Register
+info: len 1 
+llil: len 1
+  H = L
+## 66 85 ff
+text: ld      H, (HL) (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "H" Register
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  H = [HL].b
+## 67 85 ff
+text: ld      H, A (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "H" Register
+  ", " OperandSeparator
+  "A" Register
+info: len 1 
+llil: len 1
+  H = A
+## 68 85 ff
+text: ld      L, B (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "L" Register
+  ", " OperandSeparator
+  "B" Register
+info: len 1 
+llil: len 1
+  L = B
+## 69 85 ff
+text: ld      L, C (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "L" Register
+  ", " OperandSeparator
+  "C" Register
+info: len 1 
+llil: len 1
+  L = C
+## 6a 85 ff
+text: ld      L, D (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "L" Register
+  ", " OperandSeparator
+  "D" Register
+info: len 1 
+llil: len 1
+  L = D
+## 6b 85 ff
+text: ld      L, E (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "L" Register
+  ", " OperandSeparator
+  "E" Register
+info: len 1 
+llil: len 1
+  L = E
+## 6c 85 ff
+text: ld      L, H (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "L" Register
+  ", " OperandSeparator
+  "H" Register
+info: len 1 
+llil: len 1
+  L = H
+## 6d 85 ff
+text: ld      L, L (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "L" Register
+  ", " OperandSeparator
+  "L" Register
+info: len 1 
+llil: len 1
+  L = L
+## 6e 85 ff
+text: ld      L, (HL) (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "L" Register
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  L = [HL].b
+## 6f 85 ff
+text: ld      L, A (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "L" Register
+  ", " OperandSeparator
+  "A" Register
+info: len 1 
+llil: len 1
+  L = A
+## 70 85 ff
+text: ld      (HL), B (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+  ", " OperandSeparator
+  "B" Register
+info: len 1 
+llil: len 1
+  [HL].b = B
+## 71 85 ff
+text: ld      (HL), C (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+  ", " OperandSeparator
+  "C" Register
+info: len 1 
+llil: len 1
+  [HL].b = C
+## 72 85 ff
+text: ld      (HL), D (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+  ", " OperandSeparator
+  "D" Register
+info: len 1 
+llil: len 1
+  [HL].b = D
+## 73 85 ff
+text: ld      (HL), E (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+  ", " OperandSeparator
+  "E" Register
+info: len 1 
+llil: len 1
+  [HL].b = E
+## 74 85 ff
+text: ld      (HL), H (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+  ", " OperandSeparator
+  "H" Register
+info: len 1 
+llil: len 1
+  [HL].b = H
+## 75 85 ff
+text: ld      (HL), L (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+  ", " OperandSeparator
+  "L" Register
+info: len 1 
+llil: len 1
+  [HL].b = L
+## 76 85 ff
+text: halt (len 1)
+  "halt" Instruction
+info: len 1 
+llil: len 1
+  halt()
+## 77 85 ff
+text: ld      (HL), A (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+  ", " OperandSeparator
+  "A" Register
+info: len 1 
+llil: len 1
+  [HL].b = A
+## 78 85 ff
+text: ld      A, B (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "B" Register
+info: len 1 
+llil: len 1
+  A = B
+## 79 85 ff
+text: ld      A, C (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "C" Register
+info: len 1 
+llil: len 1
+  A = C
+## 7a 85 ff
+text: ld      A, D (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "D" Register
+info: len 1 
+llil: len 1
+  A = D
+## 7b 85 ff
+text: ld      A, E (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "E" Register
+info: len 1 
+llil: len 1
+  A = E
+## 7c 85 ff
+text: ld      A, H (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "H" Register
+info: len 1 
+llil: len 1
+  A = H
+## 7d 85 ff
+text: ld      A, L (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "L" Register
+info: len 1 
+llil: len 1
+  A = L
+## 7e 85 ff
+text: ld      A, (HL) (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  A = [HL].b
+## 7f 85 ff
+text: ld      A, A (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "A" Register
+info: len 1 
+llil: len 1
+  A = A
+## 80 85 ff
+text: add     A, B (len 1)
+  "add" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "B" Register
+info: len 1 
+llil: len 1
+  A = add.b{*}(A, B)
+## 81 85 ff
+text: add     A, C (len 1)
+  "add" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "C" Register
+info: len 1 
+llil: len 1
+  A = add.b{*}(A, C)
+## 82 85 ff
+text: add     A, D (len 1)
+  "add" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "D" Register
+info: len 1 
+llil: len 1
+  A = add.b{*}(A, D)
+## 83 85 ff
+text: add     A, E (len 1)
+  "add" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "E" Register
+info: len 1 
+llil: len 1
+  A = add.b{*}(A, E)
+## 84 85 ff
+text: add     A, H (len 1)
+  "add" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "H" Register
+info: len 1 
+llil: len 1
+  A = add.b{*}(A, H)
+## 85 85 ff
+text: add     A, L (len 1)
+  "add" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "L" Register
+info: len 1 
+llil: len 1
+  A = add.b{*}(A, L)
+## 86 85 ff
+text: add     A, (HL) (len 1)
+  "add" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  A = add.b{*}(A, [HL].b)
+## 87 85 ff
+text: add     A, A (len 1)
+  "add" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "A" Register
+info: len 1 
+llil: len 1
+  A = add.b{*}(A, A)
+## 88 85 ff
+text: adc     A, B (len 1)
+  "adc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "B" Register
+info: len 1 
+llil: len 1
+  A = adc.b{*}(A, B, flag:c)
+## 89 85 ff
+text: adc     A, C (len 1)
+  "adc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "C" Register
+info: len 1 
+llil: len 1
+  A = adc.b{*}(A, C, flag:c)
+## 8a 85 ff
+text: adc     A, D (len 1)
+  "adc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "D" Register
+info: len 1 
+llil: len 1
+  A = adc.b{*}(A, D, flag:c)
+## 8b 85 ff
+text: adc     A, E (len 1)
+  "adc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "E" Register
+info: len 1 
+llil: len 1
+  A = adc.b{*}(A, E, flag:c)
+## 8c 85 ff
+text: adc     A, H (len 1)
+  "adc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "H" Register
+info: len 1 
+llil: len 1
+  A = adc.b{*}(A, H, flag:c)
+## 8d 85 ff
+text: adc     A, L (len 1)
+  "adc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "L" Register
+info: len 1 
+llil: len 1
+  A = adc.b{*}(A, L, flag:c)
+## 8e 85 ff
+text: adc     A, (HL) (len 1)
+  "adc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  A = adc.b{*}(A, [HL].b, flag:c)
+## 8f 85 ff
+text: adc     A, A (len 1)
+  "adc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "A" Register
+info: len 1 
+llil: len 1
+  A = adc.b{*}(A, A, flag:c)
+## 90 85 ff
+text: sub     B (len 1)
+  "sub" Instruction
+  "     " Indentation
+  "B" Register
+info: len 1 
+llil: len 1
+  A = sub.b{*}(A, B)
+## 91 85 ff
+text: sub     C (len 1)
+  "sub" Instruction
+  "     " Indentation
+  "C" Register
+info: len 1 
+llil: len 1
+  A = sub.b{*}(A, C)
+## 92 85 ff
+text: sub     D (len 1)
+  "sub" Instruction
+  "     " Indentation
+  "D" Register
+info: len 1 
+llil: len 1
+  A = sub.b{*}(A, D)
+## 93 85 ff
+text: sub     E (len 1)
+  "sub" Instruction
+  "     " Indentation
+  "E" Register
+info: len 1 
+llil: len 1
+  A = sub.b{*}(A, E)
+## 94 85 ff
+text: sub     H (len 1)
+  "sub" Instruction
+  "     " Indentation
+  "H" Register
+info: len 1 
+llil: len 1
+  A = sub.b{*}(A, H)
+## 95 85 ff
+text: sub     L (len 1)
+  "sub" Instruction
+  "     " Indentation
+  "L" Register
+info: len 1 
+llil: len 1
+  A = sub.b{*}(A, L)
+## 96 85 ff
+text: sub     (HL) (len 1)
+  "sub" Instruction
+  "     " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  A = sub.b{*}(A, [HL].b)
+## 97 85 ff
+text: sub     A (len 1)
+  "sub" Instruction
+  "     " Indentation
+  "A" Register
+info: len 1 
+llil: len 1
+  A = sub.b{*}(A, A)
+## 98 85 ff
+text: sbc     A, B (len 1)
+  "sbc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "B" Register
+info: len 1 
+llil: len 1
+  A = sbb.b{*}(A, B, flag:c)
+## 99 85 ff
+text: sbc     A, C (len 1)
+  "sbc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "C" Register
+info: len 1 
+llil: len 1
+  A = sbb.b{*}(A, C, flag:c)
+## 9a 85 ff
+text: sbc     A, D (len 1)
+  "sbc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "D" Register
+info: len 1 
+llil: len 1
+  A = sbb.b{*}(A, D, flag:c)
+## 9b 85 ff
+text: sbc     A, E (len 1)
+  "sbc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "E" Register
+info: len 1 
+llil: len 1
+  A = sbb.b{*}(A, E, flag:c)
+## 9c 85 ff
+text: sbc     A, H (len 1)
+  "sbc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "H" Register
+info: len 1 
+llil: len 1
+  A = sbb.b{*}(A, H, flag:c)
+## 9d 85 ff
+text: sbc     A, L (len 1)
+  "sbc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "L" Register
+info: len 1 
+llil: len 1
+  A = sbb.b{*}(A, L, flag:c)
+## 9e 85 ff
+text: sbc     A, (HL) (len 1)
+  "sbc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  A = sbb.b{*}(A, [HL].b, flag:c)
+## 9f 85 ff
+text: sbc     A, A (len 1)
+  "sbc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "A" Register
+info: len 1 
+llil: len 1
+  A = sbb.b{*}(A, A, flag:c)
+## a0 85 ff
+text: and     B (len 1)
+  "and" Instruction
+  "     " Indentation
+  "B" Register
+info: len 1 
+llil: len 1
+  A = and.b{*}(A, B)
+## a1 85 ff
+text: and     C (len 1)
+  "and" Instruction
+  "     " Indentation
+  "C" Register
+info: len 1 
+llil: len 1
+  A = and.b{*}(A, C)
+## a2 85 ff
+text: and     D (len 1)
+  "and" Instruction
+  "     " Indentation
+  "D" Register
+info: len 1 
+llil: len 1
+  A = and.b{*}(A, D)
+## a3 85 ff
+text: and     E (len 1)
+  "and" Instruction
+  "     " Indentation
+  "E" Register
+info: len 1 
+llil: len 1
+  A = and.b{*}(A, E)
+## a4 85 ff
+text: and     H (len 1)
+  "and" Instruction
+  "     " Indentation
+  "H" Register
+info: len 1 
+llil: len 1
+  A = and.b{*}(A, H)
+## a5 85 ff
+text: and     L (len 1)
+  "and" Instruction
+  "     " Indentation
+  "L" Register
+info: len 1 
+llil: len 1
+  A = and.b{*}(A, L)
+## a6 85 ff
+text: and     (HL) (len 1)
+  "and" Instruction
+  "     " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  A = and.b{*}(A, [HL].b)
+## a7 85 ff
+text: and     A (len 1)
+  "and" Instruction
+  "     " Indentation
+  "A" Register
+info: len 1 
+llil: len 1
+  A = and.b{*}(A, A)
+## a8 85 ff
+text: xor     B (len 1)
+  "xor" Instruction
+  "     " Indentation
+  "B" Register
+info: len 1 
+llil: len 1
+  A = xor.b{*}(A, B)
+## a9 85 ff
+text: xor     C (len 1)
+  "xor" Instruction
+  "     " Indentation
+  "C" Register
+info: len 1 
+llil: len 1
+  A = xor.b{*}(A, C)
+## aa 85 ff
+text: xor     D (len 1)
+  "xor" Instruction
+  "     " Indentation
+  "D" Register
+info: len 1 
+llil: len 1
+  A = xor.b{*}(A, D)
+## ab 85 ff
+text: xor     E (len 1)
+  "xor" Instruction
+  "     " Indentation
+  "E" Register
+info: len 1 
+llil: len 1
+  A = xor.b{*}(A, E)
+## ac 85 ff
+text: xor     H (len 1)
+  "xor" Instruction
+  "     " Indentation
+  "H" Register
+info: len 1 
+llil: len 1
+  A = xor.b{*}(A, H)
+## ad 85 ff
+text: xor     L (len 1)
+  "xor" Instruction
+  "     " Indentation
+  "L" Register
+info: len 1 
+llil: len 1
+  A = xor.b{*}(A, L)
+## ae 85 ff
+text: xor     (HL) (len 1)
+  "xor" Instruction
+  "     " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  A = xor.b{*}(A, [HL].b)
+## af 85 ff
+text: xor     A (len 1)
+  "xor" Instruction
+  "     " Indentation
+  "A" Register
+info: len 1 
+llil: len 1
+  A = xor.b{*}(A, A)
+## b0 85 ff
+text: or      B (len 1)
+  "or" Instruction
+  "      " Indentation
+  "B" Register
+info: len 1 
+llil: len 1
+  A = or.b{*}(A, B)
+## b1 85 ff
+text: or      C (len 1)
+  "or" Instruction
+  "      " Indentation
+  "C" Register
+info: len 1 
+llil: len 1
+  A = or.b{*}(A, C)
+## b2 85 ff
+text: or      D (len 1)
+  "or" Instruction
+  "      " Indentation
+  "D" Register
+info: len 1 
+llil: len 1
+  A = or.b{*}(A, D)
+## b3 85 ff
+text: or      E (len 1)
+  "or" Instruction
+  "      " Indentation
+  "E" Register
+info: len 1 
+llil: len 1
+  A = or.b{*}(A, E)
+## b4 85 ff
+text: or      H (len 1)
+  "or" Instruction
+  "      " Indentation
+  "H" Register
+info: len 1 
+llil: len 1
+  A = or.b{*}(A, H)
+## b5 85 ff
+text: or      L (len 1)
+  "or" Instruction
+  "      " Indentation
+  "L" Register
+info: len 1 
+llil: len 1
+  A = or.b{*}(A, L)
+## b6 85 ff
+text: or      (HL) (len 1)
+  "or" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  A = or.b{*}(A, [HL].b)
+## b7 85 ff
+text: or      A (len 1)
+  "or" Instruction
+  "      " Indentation
+  "A" Register
+info: len 1 
+llil: len 1
+  A = or.b{*}(A, A)
+## b8 85 ff
+text: cp      B (len 1)
+  "cp" Instruction
+  "      " Indentation
+  "B" Register
+info: len 1 
+llil: len 1
+  sub.b{*}(A, B)
+## b9 85 ff
+text: cp      C (len 1)
+  "cp" Instruction
+  "      " Indentation
+  "C" Register
+info: len 1 
+llil: len 1
+  sub.b{*}(A, C)
+## ba 85 ff
+text: cp      D (len 1)
+  "cp" Instruction
+  "      " Indentation
+  "D" Register
+info: len 1 
+llil: len 1
+  sub.b{*}(A, D)
+## bb 85 ff
+text: cp      E (len 1)
+  "cp" Instruction
+  "      " Indentation
+  "E" Register
+info: len 1 
+llil: len 1
+  sub.b{*}(A, E)
+## bc 85 ff
+text: cp      H (len 1)
+  "cp" Instruction
+  "      " Indentation
+  "H" Register
+info: len 1 
+llil: len 1
+  sub.b{*}(A, H)
+## bd 85 ff
+text: cp      L (len 1)
+  "cp" Instruction
+  "      " Indentation
+  "L" Register
+info: len 1 
+llil: len 1
+  sub.b{*}(A, L)
+## be 85 ff
+text: cp      (HL) (len 1)
+  "cp" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 
+llil: len 1
+  sub.b{*}(A, [HL].b)
+## bf 85 ff
+text: cp      A (len 1)
+  "cp" Instruction
+  "      " Indentation
+  "A" Register
+info: len 1 
+llil: len 1
+  sub.b{*}(A, A)
+## c0 85 ff
+text: ret     NZ (len 1)
+  "ret" Instruction
+  "     " Indentation
+  "NZ" Text
+info: len 1 FunctionReturn
+llil: len 1
+  if (!=) then 2 else 1
+  jump(0x1235)
+  <return> jump(pop)
+## c1 85 ff
+text: pop     BC (len 1)
+  "pop" Instruction
+  "     " Indentation
+  "BC" Register
+info: len 1 
+llil: len 1
+  BC = pop
+## c2 85 ff
+text: jp      NZ, 0xff85 (len 3)
+  "jp" Instruction
+  "      " Indentation
+  "NZ" Text
+  ", " OperandSeparator
+  "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
+info: len 3 True(1237) False(ff85)
+llil: len 3
+  if (!=) then 1 else 2
+  jump(0xff85)
+## c3 85 ff
+text: jp      0xff85 (len 3)
+  "jp" Instruction
+  "      " Indentation
+  "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
+info: len 3 Unconditional(ff85)
+llil: len 3
+  jump(0xff85)
+## c4 85 ff
+text: call    NZ, 0xff85 (len 3)
+  "call" Instruction
+  "    " Indentation
+  "NZ" Text
+  ", " OperandSeparator
+  "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
+info: len 3 Call(ff85)
+llil: len 3
+  if (!=) then 1 else 3
+  call(0xff85)
+  goto 3
+## c5 85 ff
+text: push    BC (len 1)
+  "push" Instruction
+  "    " Indentation
+  "BC" Register
+info: len 1 
+llil: len 1
+  push(BC)
+## c6 85 ff
+text: add     A, 0x85 (len 2)
+  "add" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "0x85" PossibleValue { value: 133 }
+info: len 2 
+llil: len 2
+  A = add.b{*}(A, 0x85)
+## c7 85 ff
+text: rst     irs_usr0 (len 1)
+  "rst" Instruction
+  "     " Indentation
+  "irs_usr0" AddressDisplay { address: 0 }
+info: len 1 
+llil: len 1
+  call(0x0)
+## c8 85 ff
+text: ret     Z (len 1)
+  "ret" Instruction
+  "     " Indentation
+  "Z" Text
+info: len 1 FunctionReturn
+llil: len 1
+  if (==) then 2 else 1
+  jump(0x1235)
+  <return> jump(pop)
+## c9 85 ff
+text: ret (len 1)
+  "ret" Instruction
+info: len 1 FunctionReturn
+llil: len 1
+  <return> jump(pop)
+## ca 85 ff
+text: jp      Z, 0xff85 (len 3)
+  "jp" Instruction
+  "      " Indentation
+  "Z" Text
+  ", " OperandSeparator
+  "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
+info: len 3 True(ff85) False(1237)
+llil: len 3
+  if (==) then 1 else 2
+  jump(0xff85)
+## cc 85 ff
+text: call    Z, 0xff85 (len 3)
+  "call" Instruction
+  "    " Indentation
+  "Z" Text
+  ", " OperandSeparator
+  "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
+info: len 3 Call(ff85)
+llil: len 3
+  if (==) then 1 else 3
+  call(0xff85)
+  goto 3
+## cd 85 ff
+text: call    0xff85 (len 3)
+  "call" Instruction
+  "    " Indentation
+  "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
+info: len 3 Call(ff85)
+llil: len 3
+  call(0xff85)
+## ce 85 ff
+text: adc     A, 0x85 (len 2)
+  "adc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "0x85" PossibleValue { value: 133 }
+info: len 2 
+llil: len 2
+  A = adc.b{*}(A, 0x85, flag:c)
+## cf 85 ff
+text: rst     irs_usr1 (len 1)
+  "rst" Instruction
+  "     " Indentation
+  "irs_usr1" AddressDisplay { address: 8 }
+info: len 1 
+llil: len 1
+  call(0x8)
+## d0 85 ff
+text: ret     NC (len 1)
+  "ret" Instruction
+  "     " Indentation
+  "NC" Text
+info: len 1 FunctionReturn
+llil: len 1
+  if (not(flag:c)) then 2 else 1
+  jump(0x1235)
+  <return> jump(pop)
+## d1 85 ff
+text: pop     DE (len 1)
+  "pop" Instruction
+  "     " Indentation
+  "DE" Register
+info: len 1 
+llil: len 1
+  DE = pop
+## d2 85 ff
+text: jp      NC, 0xff85 (len 3)
+  "jp" Instruction
+  "      " Indentation
+  "NC" Text
+  ", " OperandSeparator
+  "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
+info: len 3 True(1237) False(ff85)
+llil: len 3
+  if (not(flag:c)) then 1 else 2
+  jump(0xff85)
+## d3 85 ff
+text: <invalid>
+info: <invalid>
+llil: <failed>
+## d4 85 ff
+text: call    NC, 0xff85 (len 3)
+  "call" Instruction
+  "    " Indentation
+  "NC" Text
+  ", " OperandSeparator
+  "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
+info: len 3 Call(ff85)
+llil: len 3
+  if (not(flag:c)) then 1 else 3
+  call(0xff85)
+  goto 3
+## d5 85 ff
+text: push    DE (len 1)
+  "push" Instruction
+  "    " Indentation
+  "DE" Register
+info: len 1 
+llil: len 1
+  push(DE)
+## d6 85 ff
+text: sub     0x85 (len 2)
+  "sub" Instruction
+  "     " Indentation
+  "0x85" PossibleValue { value: 133 }
+info: len 2 
+llil: len 2
+  A = sub.b{*}(A, 0x85)
+## d7 85 ff
+text: rst     irs_usr2 (len 1)
+  "rst" Instruction
+  "     " Indentation
+  "irs_usr2" AddressDisplay { address: 16 }
+info: len 1 
+llil: len 1
+  call(0x10)
+## d8 85 ff
+text: ret     C (len 1)
+  "ret" Instruction
+  "     " Indentation
+  "C" Text
+info: len 1 FunctionReturn
+llil: len 1
+  if (flag:c) then 2 else 1
+  jump(0x1235)
+  <return> jump(pop)
+## d9 85 ff
+text: reti (len 1)
+  "reti" Instruction
+info: len 1 FunctionReturn
+llil: len 1
+  <return> jump(pop)
+## da 85 ff
+text: jp      C, 0xff85 (len 3)
+  "jp" Instruction
+  "      " Indentation
+  "C" Text
+  ", " OperandSeparator
+  "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
+info: len 3 True(ff85) False(1237)
+llil: len 3
+  if (flag:c) then 1 else 2
+  jump(0xff85)
+## db 85 ff
+text: <invalid>
+info: <invalid>
+llil: <failed>
+## dc 85 ff
+text: call    C, 0xff85 (len 3)
+  "call" Instruction
+  "    " Indentation
+  "C" Text
+  ", " OperandSeparator
+  "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
+info: len 3 Call(ff85)
+llil: len 3
+  if (flag:c) then 1 else 3
+  call(0xff85)
+  goto 3
+## dd 85 ff
+text: <invalid>
+info: <invalid>
+llil: <failed>
+## de 85 ff
+text: sbc     A, 0x85 (len 2)
+  "sbc" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "0x85" PossibleValue { value: 133 }
+info: len 2 
+llil: len 2
+  A = sbb.b{*}(A, 0x85, flag:c)
+## df 85 ff
+text: rst     irs_usr3 (len 1)
+  "rst" Instruction
+  "     " Indentation
+  "irs_usr3" AddressDisplay { address: 24 }
+info: len 1 
+llil: len 1
+  call(0x18)
+## e0 85 ff
+text: ldh     (HRAM_05), A (len 2)
+  "ldh" Instruction
+  "     " Indentation
+  "(" BeginMemoryOperand
+  "HRAM_05" DataSymbol { value: 65413, size: 0 }
+  ")" EndMemoryOperand
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  [0xff85].b = A
+## e1 85 ff
+text: pop     HL (len 1)
+  "pop" Instruction
+  "     " Indentation
+  "HL" Register
+info: len 1 
+llil: len 1
+  HL = pop
+## e2 85 ff
+text: ld      (C), A (len 2)
+  "ld" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "C" Register
+  ")" EndMemoryOperand
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  [0xff00 + zx.w(C)].b = A
+## e3 85 ff
+text: <invalid>
+info: <invalid>
+llil: <failed>
+## e4 85 ff
+text: <invalid>
+info: <invalid>
+llil: <failed>
+## e5 85 ff
+text: push    HL (len 1)
+  "push" Instruction
+  "    " Indentation
+  "HL" Register
+info: len 1 
+llil: len 1
+  push(HL)
+## e6 85 ff
+text: and     0x85 (len 2)
+  "and" Instruction
+  "     " Indentation
+  "0x85" PossibleValue { value: 133 }
+info: len 2 
+llil: len 2
+  A = and.b{*}(A, 0x85)
+## e7 85 ff
+text: rst     irs_usr4 (len 1)
+  "rst" Instruction
+  "     " Indentation
+  "irs_usr4" AddressDisplay { address: 32 }
+info: len 1 
+llil: len 1
+  call(0x20)
+## e8 85 ff
+text: add     SP, 0x11bb (len 2)
+  "add" Instruction
+  "     " Indentation
+  "SP" Register
+  ", " OperandSeparator
+  "0x11bb" PossibleAddress { value: 4539, size: None, operand: Some(4294967295) }
+info: len 2 
+llil: len 2
+  SP = add.w{nhc}(SP, sx.w(-0x7b))
+  flag:z = 0
+## e9 85 ff
+text: jp      (HL) (len 1)
+  "jp" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 1 Indirect
+llil: len 1
+  jump([HL].w)
+## ea 85 ff
+text: ld      (0xff85), A (len 3)
+  "ld" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
+  ")" EndMemoryOperand
+  ", " OperandSeparator
+  "A" Register
+info: len 3 
+llil: len 3
+  [0xff85].b = A
+## eb 85 ff
+text: <invalid>
+info: <invalid>
+llil: <failed>
+## ec 85 ff
+text: <invalid>
+info: <invalid>
+llil: <failed>
+## ed 85 ff
+text: <invalid>
+info: <invalid>
+llil: <failed>
+## ee 85 ff
+text: xor     0x85 (len 2)
+  "xor" Instruction
+  "     " Indentation
+  "0x85" PossibleValue { value: 133 }
+info: len 2 
+llil: len 2
+  A = xor.b{*}(A, 0x85)
+## ef 85 ff
+text: rst     irs_usr5 (len 1)
+  "rst" Instruction
+  "     " Indentation
+  "irs_usr5" AddressDisplay { address: 40 }
+info: len 1 
+llil: len 1
+  call(0x2f)
+## f0 85 ff
+text: ldh     A, (HRAM_05) (len 2)
+  "ldh" Instruction
+  "     " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HRAM_05" DataSymbol { value: 65413, size: 0 }
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  A = [0xff85].b
+## f1 85 ff
+text: pop     AF (len 1)
+  "pop" Instruction
+  "     " Indentation
+  "AF" Register
+info: len 1 
+llil: len 1
+  temp0.b = pop.b
+  flag:z = test_bit(temp0.b, 0x80)
+  flag:n = test_bit(temp0.b, 0x40)
+  flag:h = test_bit(temp0.b, 0x20)
+  flag:c = test_bit(temp0.b, 0x10)
+  A = pop.b
+## f2 85 ff
+text: ld      A, (C) (len 2)
+  "ld" Instruction
+  "      " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "C" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  A = [0xff00 + zx.w(C)].b
+## f3 85 ff
+text: di (len 1)
+  "di" Instruction
+info: len 1 
+llil: len 1
+  di()
+## f4 85 ff
+text: <invalid>
+info: <invalid>
+llil: <failed>
+## f5 85 ff
+text: push    AF (len 1)
+  "push" Instruction
+  "    " Indentation
+  "AF" Register
+info: len 1 
+llil: len 1
+  push.b(A)
+  push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
+## f6 85 ff
+text: or      0x85 (len 2)
+  "or" Instruction
+  "      " Indentation
+  "0x85" PossibleValue { value: 133 }
+info: len 2 
+llil: len 2
+  A = or.b{*}(A, 0x85)
+## f7 85 ff
+text: rst     irs_usr6 (len 1)
+  "rst" Instruction
+  "     " Indentation
+  "irs_usr6" AddressDisplay { address: 48 }
+info: len 1 
+llil: len 1
+  call(0x30)
+## f8 85 ff
+text: ld      HL, SP+-0x7b (len 2)
+  "ld" Instruction
+  "      " Indentation
+  "HL" Register
+  ", " OperandSeparator
+  "SP" Register
+  "+" Text
+  "-0x7b" PossibleAddress { value: 18446744073709551493, size: None, operand: Some(4294967295) }
+info: len 2 
+llil: len 2
+  HL = SP + 0x85
+## f9 85 ff
+text: ld      SP, HL (len 1)
+  "ld" Instruction
+  "      " Indentation
+  "SP" Register
+  ", " OperandSeparator
+  "HL" Register
+info: len 1 
+llil: len 1
+  SP = HL
+## fa 85 ff
+text: ld      A, (0xff85) (len 3)
+  "ld" Instruction
+  "      " Indentation
+  "A" Register
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
+  ")" EndMemoryOperand
+info: len 3 
+llil: len 3
+  A = [0xff85].b
+## fb 85 ff
+text: ei (len 1)
+  "ei" Instruction
+info: len 1 
+llil: len 1
+  ei()
+## fc 85 ff
+text: <invalid>
+info: <invalid>
+llil: <failed>
+## fd 85 ff
+text: <invalid>
+info: <invalid>
+llil: <failed>
+## fe 85 ff
+text: cp      0x85 (len 2)
+  "cp" Instruction
+  "      " Indentation
+  "0x85" PossibleValue { value: 133 }
+info: len 2 
+llil: len 2
+  sub.b{*}(A, 0x85)
+## ff 85 ff
+text: rst     irs_usr7 (len 1)
+  "rst" Instruction
+  "     " Indentation
+  "irs_usr7" AddressDisplay { address: 56 }
+info: len 1 
+llil: len 1
+  call(0x3f)
+## cb 00 00
+text: rlc     B (len 2)
+  "rlc" Instruction
+  "     " Indentation
+  "B" Register
+info: len 2 
+llil: len 2
+  A = rol.b{*}(B, 1)
+## cb 01 00
+text: rlc     C (len 2)
+  "rlc" Instruction
+  "     " Indentation
+  "C" Register
+info: len 2 
+llil: len 2
+  A = rol.b{*}(C, 1)
+## cb 02 00
+text: rlc     D (len 2)
+  "rlc" Instruction
+  "     " Indentation
+  "D" Register
+info: len 2 
+llil: len 2
+  A = rol.b{*}(D, 1)
+## cb 03 00
+text: rlc     E (len 2)
+  "rlc" Instruction
+  "     " Indentation
+  "E" Register
+info: len 2 
+llil: len 2
+  A = rol.b{*}(E, 1)
+## cb 04 00
+text: rlc     H (len 2)
+  "rlc" Instruction
+  "     " Indentation
+  "H" Register
+info: len 2 
+llil: len 2
+  A = rol.b{*}(H, 1)
+## cb 05 00
+text: rlc     L (len 2)
+  "rlc" Instruction
+  "     " Indentation
+  "L" Register
+info: len 2 
+llil: len 2
+  A = rol.b{*}(L, 1)
+## cb 06 00
+text: rlc     (HL) (len 2)
+  "rlc" Instruction
+  "     " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  A = rol.b{*}([HL].b, 1)
+## cb 07 00
+text: rlc     A (len 2)
+  "rlc" Instruction
+  "     " Indentation
+  "A" Register
+info: len 2 
+llil: len 2
+  A = rol.b{*}(A, 1)
+## cb 08 00
+text: rrc     B (len 2)
+  "rrc" Instruction
+  "     " Indentation
+  "B" Register
+info: len 2 
+llil: len 2
+  A = ror.b{*}(B, 1)
+## cb 09 00
+text: rrc     C (len 2)
+  "rrc" Instruction
+  "     " Indentation
+  "C" Register
+info: len 2 
+llil: len 2
+  A = ror.b{*}(C, 1)
+## cb 0a 00
+text: rrc     D (len 2)
+  "rrc" Instruction
+  "     " Indentation
+  "D" Register
+info: len 2 
+llil: len 2
+  A = ror.b{*}(D, 1)
+## cb 0b 00
+text: rrc     E (len 2)
+  "rrc" Instruction
+  "     " Indentation
+  "E" Register
+info: len 2 
+llil: len 2
+  A = ror.b{*}(E, 1)
+## cb 0c 00
+text: rrc     H (len 2)
+  "rrc" Instruction
+  "     " Indentation
+  "H" Register
+info: len 2 
+llil: len 2
+  A = ror.b{*}(H, 1)
+## cb 0d 00
+text: rrc     L (len 2)
+  "rrc" Instruction
+  "     " Indentation
+  "L" Register
+info: len 2 
+llil: len 2
+  A = ror.b{*}(L, 1)
+## cb 0e 00
+text: rrc     (HL) (len 2)
+  "rrc" Instruction
+  "     " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  A = ror.b{*}([HL].b, 1)
+## cb 0f 00
+text: rrc     A (len 2)
+  "rrc" Instruction
+  "     " Indentation
+  "A" Register
+info: len 2 
+llil: len 2
+  A = ror.b{*}(A, 1)
+## cb 10 00
+text: rl      B (len 2)
+  "rl" Instruction
+  "      " Indentation
+  "B" Register
+info: len 2 
+llil: len 2
+  A = rlc.b{znh}(B, 1, flag:c)
+## cb 11 00
+text: rl      C (len 2)
+  "rl" Instruction
+  "      " Indentation
+  "C" Register
+info: len 2 
+llil: len 2
+  A = rlc.b{znh}(C, 1, flag:c)
+## cb 12 00
+text: rl      D (len 2)
+  "rl" Instruction
+  "      " Indentation
+  "D" Register
+info: len 2 
+llil: len 2
+  A = rlc.b{znh}(D, 1, flag:c)
+## cb 13 00
+text: rl      E (len 2)
+  "rl" Instruction
+  "      " Indentation
+  "E" Register
+info: len 2 
+llil: len 2
+  A = rlc.b{znh}(E, 1, flag:c)
+## cb 14 00
+text: rl      H (len 2)
+  "rl" Instruction
+  "      " Indentation
+  "H" Register
+info: len 2 
+llil: len 2
+  A = rlc.b{znh}(H, 1, flag:c)
+## cb 15 00
+text: rl      L (len 2)
+  "rl" Instruction
+  "      " Indentation
+  "L" Register
+info: len 2 
+llil: len 2
+  A = rlc.b{znh}(L, 1, flag:c)
+## cb 16 00
+text: rl      (HL) (len 2)
+  "rl" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  A = rlc.b{znh}([HL].b, 1, flag:c)
+## cb 17 00
+text: rl      A (len 2)
+  "rl" Instruction
+  "      " Indentation
+  "A" Register
+info: len 2 
+llil: len 2
+  A = rlc.b{znh}(A, 1, flag:c)
+## cb 18 00
+text: rr      B (len 2)
+  "rr" Instruction
+  "      " Indentation
+  "B" Register
+info: len 2 
+llil: len 2
+  A = rrc.b{znh}(B, 1, flag:c)
+## cb 19 00
+text: rr      C (len 2)
+  "rr" Instruction
+  "      " Indentation
+  "C" Register
+info: len 2 
+llil: len 2
+  A = rrc.b{znh}(C, 1, flag:c)
+## cb 1a 00
+text: rr      D (len 2)
+  "rr" Instruction
+  "      " Indentation
+  "D" Register
+info: len 2 
+llil: len 2
+  A = rrc.b{znh}(D, 1, flag:c)
+## cb 1b 00
+text: rr      E (len 2)
+  "rr" Instruction
+  "      " Indentation
+  "E" Register
+info: len 2 
+llil: len 2
+  A = rrc.b{znh}(E, 1, flag:c)
+## cb 1c 00
+text: rr      H (len 2)
+  "rr" Instruction
+  "      " Indentation
+  "H" Register
+info: len 2 
+llil: len 2
+  A = rrc.b{znh}(H, 1, flag:c)
+## cb 1d 00
+text: rr      L (len 2)
+  "rr" Instruction
+  "      " Indentation
+  "L" Register
+info: len 2 
+llil: len 2
+  A = rrc.b{znh}(L, 1, flag:c)
+## cb 1e 00
+text: rr      (HL) (len 2)
+  "rr" Instruction
+  "      " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  A = rrc.b{znh}([HL].b, 1, flag:c)
+## cb 1f 00
+text: rr      A (len 2)
+  "rr" Instruction
+  "      " Indentation
+  "A" Register
+info: len 2 
+llil: len 2
+  A = rrc.b{znh}(A, 1, flag:c)
+## cb 20 00
+text: sla     B (len 2)
+  "sla" Instruction
+  "     " Indentation
+  "B" Register
+info: len 2 
+llil: len 2
+  A = lsl.b{*}(B, 1)
+## cb 21 00
+text: sla     C (len 2)
+  "sla" Instruction
+  "     " Indentation
+  "C" Register
+info: len 2 
+llil: len 2
+  A = lsl.b{*}(C, 1)
+## cb 22 00
+text: sla     D (len 2)
+  "sla" Instruction
+  "     " Indentation
+  "D" Register
+info: len 2 
+llil: len 2
+  A = lsl.b{*}(D, 1)
+## cb 23 00
+text: sla     E (len 2)
+  "sla" Instruction
+  "     " Indentation
+  "E" Register
+info: len 2 
+llil: len 2
+  A = lsl.b{*}(E, 1)
+## cb 24 00
+text: sla     H (len 2)
+  "sla" Instruction
+  "     " Indentation
+  "H" Register
+info: len 2 
+llil: len 2
+  A = lsl.b{*}(H, 1)
+## cb 25 00
+text: sla     L (len 2)
+  "sla" Instruction
+  "     " Indentation
+  "L" Register
+info: len 2 
+llil: len 2
+  A = lsl.b{*}(L, 1)
+## cb 26 00
+text: sla     (HL) (len 2)
+  "sla" Instruction
+  "     " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  A = lsl.b{*}([HL].b, 1)
+## cb 27 00
+text: sla     A (len 2)
+  "sla" Instruction
+  "     " Indentation
+  "A" Register
+info: len 2 
+llil: len 2
+  A = lsl.b{*}(A, 1)
+## cb 28 00
+text: sra     B (len 2)
+  "sra" Instruction
+  "     " Indentation
+  "B" Register
+info: len 2 
+llil: len 2
+  A = asr.b{*}(B, 1)
+## cb 29 00
+text: sra     C (len 2)
+  "sra" Instruction
+  "     " Indentation
+  "C" Register
+info: len 2 
+llil: len 2
+  A = asr.b{*}(C, 1)
+## cb 2a 00
+text: sra     D (len 2)
+  "sra" Instruction
+  "     " Indentation
+  "D" Register
+info: len 2 
+llil: len 2
+  A = asr.b{*}(D, 1)
+## cb 2b 00
+text: sra     E (len 2)
+  "sra" Instruction
+  "     " Indentation
+  "E" Register
+info: len 2 
+llil: len 2
+  A = asr.b{*}(E, 1)
+## cb 2c 00
+text: sra     H (len 2)
+  "sra" Instruction
+  "     " Indentation
+  "H" Register
+info: len 2 
+llil: len 2
+  A = asr.b{*}(H, 1)
+## cb 2d 00
+text: sra     L (len 2)
+  "sra" Instruction
+  "     " Indentation
+  "L" Register
+info: len 2 
+llil: len 2
+  A = asr.b{*}(L, 1)
+## cb 2e 00
+text: sra     (HL) (len 2)
+  "sra" Instruction
+  "     " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  A = asr.b{*}([HL].b, 1)
+## cb 2f 00
+text: sra     A (len 2)
+  "sra" Instruction
+  "     " Indentation
+  "A" Register
+info: len 2 
+llil: len 2
+  A = asr.b{*}(A, 1)
+## cb 30 00
+text: swap    B (len 2)
+  "swap" Instruction
+  "    " Indentation
+  "B" Register
+info: len 2 
+llil: len 2
+  A = ror.b{*}(B, 4)
+## cb 31 00
+text: swap    C (len 2)
+  "swap" Instruction
+  "    " Indentation
+  "C" Register
+info: len 2 
+llil: len 2
+  A = ror.b{*}(C, 4)
+## cb 32 00
+text: swap    D (len 2)
+  "swap" Instruction
+  "    " Indentation
+  "D" Register
+info: len 2 
+llil: len 2
+  A = ror.b{*}(D, 4)
+## cb 33 00
+text: swap    E (len 2)
+  "swap" Instruction
+  "    " Indentation
+  "E" Register
+info: len 2 
+llil: len 2
+  A = ror.b{*}(E, 4)
+## cb 34 00
+text: swap    H (len 2)
+  "swap" Instruction
+  "    " Indentation
+  "H" Register
+info: len 2 
+llil: len 2
+  A = ror.b{*}(H, 4)
+## cb 35 00
+text: swap    L (len 2)
+  "swap" Instruction
+  "    " Indentation
+  "L" Register
+info: len 2 
+llil: len 2
+  A = ror.b{*}(L, 4)
+## cb 36 00
+text: swap    (HL) (len 2)
+  "swap" Instruction
+  "    " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  A = ror.b{*}([HL].b, 4)
+## cb 37 00
+text: swap    A (len 2)
+  "swap" Instruction
+  "    " Indentation
+  "A" Register
+info: len 2 
+llil: len 2
+  A = ror.b{*}(A, 4)
+## cb 38 00
+text: srl     B (len 2)
+  "srl" Instruction
+  "     " Indentation
+  "B" Register
+info: len 2 
+llil: len 2
+  A = lsr.b{*}(B, 1)
+## cb 39 00
+text: srl     C (len 2)
+  "srl" Instruction
+  "     " Indentation
+  "C" Register
+info: len 2 
+llil: len 2
+  A = lsr.b{*}(C, 1)
+## cb 3a 00
+text: srl     D (len 2)
+  "srl" Instruction
+  "     " Indentation
+  "D" Register
+info: len 2 
+llil: len 2
+  A = lsr.b{*}(D, 1)
+## cb 3b 00
+text: srl     E (len 2)
+  "srl" Instruction
+  "     " Indentation
+  "E" Register
+info: len 2 
+llil: len 2
+  A = lsr.b{*}(E, 1)
+## cb 3c 00
+text: srl     H (len 2)
+  "srl" Instruction
+  "     " Indentation
+  "H" Register
+info: len 2 
+llil: len 2
+  A = lsr.b{*}(H, 1)
+## cb 3d 00
+text: srl     L (len 2)
+  "srl" Instruction
+  "     " Indentation
+  "L" Register
+info: len 2 
+llil: len 2
+  A = lsr.b{*}(L, 1)
+## cb 3e 00
+text: srl     (HL) (len 2)
+  "srl" Instruction
+  "     " Indentation
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  A = lsr.b{*}([HL].b, 1)
+## cb 3f 00
+text: srl     A (len 2)
+  "srl" Instruction
+  "     " Indentation
+  "A" Register
+info: len 2 
+llil: len 2
+  A = lsr.b{*}(A, 1)
+## cb 40 00
+text: bit     0, B (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(B, 1)
+  flag:n = 0
+  flag:h = 1
+## cb 41 00
+text: bit     0, C (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(C, 1)
+  flag:n = 0
+  flag:h = 1
+## cb 42 00
+text: bit     0, D (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(D, 1)
+  flag:n = 0
+  flag:h = 1
+## cb 43 00
+text: bit     0, E (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(E, 1)
+  flag:n = 0
+  flag:h = 1
+## cb 44 00
+text: bit     0, H (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(H, 1)
+  flag:n = 0
+  flag:h = 1
+## cb 45 00
+text: bit     0, L (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(L, 1)
+  flag:n = 0
+  flag:h = 1
+## cb 46 00
+text: bit     0, (HL) (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  flag:z = test_bit([HL].b, 1)
+  flag:n = 0
+  flag:h = 1
+## cb 47 00
+text: bit     0, A (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(A, 1)
+  flag:n = 0
+  flag:h = 1
+## cb 48 00
+text: bit     1, B (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(B, 2)
+  flag:n = 0
+  flag:h = 1
+## cb 49 00
+text: bit     1, C (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(C, 2)
+  flag:n = 0
+  flag:h = 1
+## cb 4a 00
+text: bit     1, D (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(D, 2)
+  flag:n = 0
+  flag:h = 1
+## cb 4b 00
+text: bit     1, E (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(E, 2)
+  flag:n = 0
+  flag:h = 1
+## cb 4c 00
+text: bit     1, H (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(H, 2)
+  flag:n = 0
+  flag:h = 1
+## cb 4d 00
+text: bit     1, L (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(L, 2)
+  flag:n = 0
+  flag:h = 1
+## cb 4e 00
+text: bit     1, (HL) (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  flag:z = test_bit([HL].b, 2)
+  flag:n = 0
+  flag:h = 1
+## cb 4f 00
+text: bit     1, A (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(A, 2)
+  flag:n = 0
+  flag:h = 1
+## cb 50 00
+text: bit     2, B (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(B, 4)
+  flag:n = 0
+  flag:h = 1
+## cb 51 00
+text: bit     2, C (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(C, 4)
+  flag:n = 0
+  flag:h = 1
+## cb 52 00
+text: bit     2, D (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(D, 4)
+  flag:n = 0
+  flag:h = 1
+## cb 53 00
+text: bit     2, E (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(E, 4)
+  flag:n = 0
+  flag:h = 1
+## cb 54 00
+text: bit     2, H (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(H, 4)
+  flag:n = 0
+  flag:h = 1
+## cb 55 00
+text: bit     2, L (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(L, 4)
+  flag:n = 0
+  flag:h = 1
+## cb 56 00
+text: bit     2, (HL) (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  flag:z = test_bit([HL].b, 4)
+  flag:n = 0
+  flag:h = 1
+## cb 57 00
+text: bit     2, A (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(A, 4)
+  flag:n = 0
+  flag:h = 1
+## cb 58 00
+text: bit     3, B (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(B, 8)
+  flag:n = 0
+  flag:h = 1
+## cb 59 00
+text: bit     3, C (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(C, 8)
+  flag:n = 0
+  flag:h = 1
+## cb 5a 00
+text: bit     3, D (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(D, 8)
+  flag:n = 0
+  flag:h = 1
+## cb 5b 00
+text: bit     3, E (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(E, 8)
+  flag:n = 0
+  flag:h = 1
+## cb 5c 00
+text: bit     3, H (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(H, 8)
+  flag:n = 0
+  flag:h = 1
+## cb 5d 00
+text: bit     3, L (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(L, 8)
+  flag:n = 0
+  flag:h = 1
+## cb 5e 00
+text: bit     3, (HL) (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  flag:z = test_bit([HL].b, 8)
+  flag:n = 0
+  flag:h = 1
+## cb 5f 00
+text: bit     3, A (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(A, 8)
+  flag:n = 0
+  flag:h = 1
+## cb 60 00
+text: bit     4, B (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(B, 0x10)
+  flag:n = 0
+  flag:h = 1
+## cb 61 00
+text: bit     4, C (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(C, 0x10)
+  flag:n = 0
+  flag:h = 1
+## cb 62 00
+text: bit     4, D (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(D, 0x10)
+  flag:n = 0
+  flag:h = 1
+## cb 63 00
+text: bit     4, E (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(E, 0x10)
+  flag:n = 0
+  flag:h = 1
+## cb 64 00
+text: bit     4, H (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(H, 0x10)
+  flag:n = 0
+  flag:h = 1
+## cb 65 00
+text: bit     4, L (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(L, 0x10)
+  flag:n = 0
+  flag:h = 1
+## cb 66 00
+text: bit     4, (HL) (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  flag:z = test_bit([HL].b, 0x10)
+  flag:n = 0
+  flag:h = 1
+## cb 67 00
+text: bit     4, A (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(A, 0x10)
+  flag:n = 0
+  flag:h = 1
+## cb 68 00
+text: bit     5, B (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(B, 0x20)
+  flag:n = 0
+  flag:h = 1
+## cb 69 00
+text: bit     5, C (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(C, 0x20)
+  flag:n = 0
+  flag:h = 1
+## cb 6a 00
+text: bit     5, D (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(D, 0x20)
+  flag:n = 0
+  flag:h = 1
+## cb 6b 00
+text: bit     5, E (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(E, 0x20)
+  flag:n = 0
+  flag:h = 1
+## cb 6c 00
+text: bit     5, H (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(H, 0x20)
+  flag:n = 0
+  flag:h = 1
+## cb 6d 00
+text: bit     5, L (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(L, 0x20)
+  flag:n = 0
+  flag:h = 1
+## cb 6e 00
+text: bit     5, (HL) (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  flag:z = test_bit([HL].b, 0x20)
+  flag:n = 0
+  flag:h = 1
+## cb 6f 00
+text: bit     5, A (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(A, 0x20)
+  flag:n = 0
+  flag:h = 1
+## cb 70 00
+text: bit     6, B (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(B, 0x40)
+  flag:n = 0
+  flag:h = 1
+## cb 71 00
+text: bit     6, C (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(C, 0x40)
+  flag:n = 0
+  flag:h = 1
+## cb 72 00
+text: bit     6, D (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(D, 0x40)
+  flag:n = 0
+  flag:h = 1
+## cb 73 00
+text: bit     6, E (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(E, 0x40)
+  flag:n = 0
+  flag:h = 1
+## cb 74 00
+text: bit     6, H (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(H, 0x40)
+  flag:n = 0
+  flag:h = 1
+## cb 75 00
+text: bit     6, L (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(L, 0x40)
+  flag:n = 0
+  flag:h = 1
+## cb 76 00
+text: bit     6, (HL) (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  flag:z = test_bit([HL].b, 0x40)
+  flag:n = 0
+  flag:h = 1
+## cb 77 00
+text: bit     6, A (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(A, 0x40)
+  flag:n = 0
+  flag:h = 1
+## cb 78 00
+text: bit     7, B (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(B, 0x80)
+  flag:n = 0
+  flag:h = 1
+## cb 79 00
+text: bit     7, C (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(C, 0x80)
+  flag:n = 0
+  flag:h = 1
+## cb 7a 00
+text: bit     7, D (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(D, 0x80)
+  flag:n = 0
+  flag:h = 1
+## cb 7b 00
+text: bit     7, E (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(E, 0x80)
+  flag:n = 0
+  flag:h = 1
+## cb 7c 00
+text: bit     7, H (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(H, 0x80)
+  flag:n = 0
+  flag:h = 1
+## cb 7d 00
+text: bit     7, L (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(L, 0x80)
+  flag:n = 0
+  flag:h = 1
+## cb 7e 00
+text: bit     7, (HL) (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  flag:z = test_bit([HL].b, 0x80)
+  flag:n = 0
+  flag:h = 1
+## cb 7f 00
+text: bit     7, A (len 2)
+  "bit" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  flag:z = test_bit(A, 0x80)
+  flag:n = 0
+  flag:h = 1
+## cb 80 00
+text: res     0, B (len 2)
+  "res" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  B = B & 0xfe
+## cb 81 00
+text: res     0, C (len 2)
+  "res" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  C = C & 0xfe
+## cb 82 00
+text: res     0, D (len 2)
+  "res" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  D = D & 0xfe
+## cb 83 00
+text: res     0, E (len 2)
+  "res" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  E = E & 0xfe
+## cb 84 00
+text: res     0, H (len 2)
+  "res" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  H = H & 0xfe
+## cb 85 00
+text: res     0, L (len 2)
+  "res" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  L = L & 0xfe
+## cb 86 00
+text: res     0, (HL) (len 2)
+  "res" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  [HL].b = [HL].b & 0xfe
+## cb 87 00
+text: res     0, A (len 2)
+  "res" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  A = A & 0xfe
+## cb 88 00
+text: res     1, B (len 2)
+  "res" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  B = B & 0xfd
+## cb 89 00
+text: res     1, C (len 2)
+  "res" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  C = C & 0xfd
+## cb 8a 00
+text: res     1, D (len 2)
+  "res" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  D = D & 0xfd
+## cb 8b 00
+text: res     1, E (len 2)
+  "res" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  E = E & 0xfd
+## cb 8c 00
+text: res     1, H (len 2)
+  "res" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  H = H & 0xfd
+## cb 8d 00
+text: res     1, L (len 2)
+  "res" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  L = L & 0xfd
+## cb 8e 00
+text: res     1, (HL) (len 2)
+  "res" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  [HL].b = [HL].b & 0xfd
+## cb 8f 00
+text: res     1, A (len 2)
+  "res" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  A = A & 0xfd
+## cb 90 00
+text: res     2, B (len 2)
+  "res" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  B = B & 0xfb
+## cb 91 00
+text: res     2, C (len 2)
+  "res" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  C = C & 0xfb
+## cb 92 00
+text: res     2, D (len 2)
+  "res" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  D = D & 0xfb
+## cb 93 00
+text: res     2, E (len 2)
+  "res" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  E = E & 0xfb
+## cb 94 00
+text: res     2, H (len 2)
+  "res" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  H = H & 0xfb
+## cb 95 00
+text: res     2, L (len 2)
+  "res" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  L = L & 0xfb
+## cb 96 00
+text: res     2, (HL) (len 2)
+  "res" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  [HL].b = [HL].b & 0xfb
+## cb 97 00
+text: res     2, A (len 2)
+  "res" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  A = A & 0xfb
+## cb 98 00
+text: res     3, B (len 2)
+  "res" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  B = B & 0xf7
+## cb 99 00
+text: res     3, C (len 2)
+  "res" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  C = C & 0xf7
+## cb 9a 00
+text: res     3, D (len 2)
+  "res" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  D = D & 0xf7
+## cb 9b 00
+text: res     3, E (len 2)
+  "res" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  E = E & 0xf7
+## cb 9c 00
+text: res     3, H (len 2)
+  "res" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  H = H & 0xf7
+## cb 9d 00
+text: res     3, L (len 2)
+  "res" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  L = L & 0xf7
+## cb 9e 00
+text: res     3, (HL) (len 2)
+  "res" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  [HL].b = [HL].b & 0xf7
+## cb 9f 00
+text: res     3, A (len 2)
+  "res" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  A = A & 0xf7
+## cb a0 00
+text: res     4, B (len 2)
+  "res" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  B = B & 0xef
+## cb a1 00
+text: res     4, C (len 2)
+  "res" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  C = C & 0xef
+## cb a2 00
+text: res     4, D (len 2)
+  "res" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  D = D & 0xef
+## cb a3 00
+text: res     4, E (len 2)
+  "res" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  E = E & 0xef
+## cb a4 00
+text: res     4, H (len 2)
+  "res" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  H = H & 0xef
+## cb a5 00
+text: res     4, L (len 2)
+  "res" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  L = L & 0xef
+## cb a6 00
+text: res     4, (HL) (len 2)
+  "res" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  [HL].b = [HL].b & 0xef
+## cb a7 00
+text: res     4, A (len 2)
+  "res" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  A = A & 0xef
+## cb a8 00
+text: res     5, B (len 2)
+  "res" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  B = B & 0xdf
+## cb a9 00
+text: res     5, C (len 2)
+  "res" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  C = C & 0xdf
+## cb aa 00
+text: res     5, D (len 2)
+  "res" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  D = D & 0xdf
+## cb ab 00
+text: res     5, E (len 2)
+  "res" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  E = E & 0xdf
+## cb ac 00
+text: res     5, H (len 2)
+  "res" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  H = H & 0xdf
+## cb ad 00
+text: res     5, L (len 2)
+  "res" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  L = L & 0xdf
+## cb ae 00
+text: res     5, (HL) (len 2)
+  "res" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  [HL].b = [HL].b & 0xdf
+## cb af 00
+text: res     5, A (len 2)
+  "res" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  A = A & 0xdf
+## cb b0 00
+text: res     6, B (len 2)
+  "res" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  B = B & 0xbf
+## cb b1 00
+text: res     6, C (len 2)
+  "res" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  C = C & 0xbf
+## cb b2 00
+text: res     6, D (len 2)
+  "res" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  D = D & 0xbf
+## cb b3 00
+text: res     6, E (len 2)
+  "res" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  E = E & 0xbf
+## cb b4 00
+text: res     6, H (len 2)
+  "res" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  H = H & 0xbf
+## cb b5 00
+text: res     6, L (len 2)
+  "res" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  L = L & 0xbf
+## cb b6 00
+text: res     6, (HL) (len 2)
+  "res" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  [HL].b = [HL].b & 0xbf
+## cb b7 00
+text: res     6, A (len 2)
+  "res" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  A = A & 0xbf
+## cb b8 00
+text: res     7, B (len 2)
+  "res" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  B = B & 0x7f
+## cb b9 00
+text: res     7, C (len 2)
+  "res" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  C = C & 0x7f
+## cb ba 00
+text: res     7, D (len 2)
+  "res" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  D = D & 0x7f
+## cb bb 00
+text: res     7, E (len 2)
+  "res" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  E = E & 0x7f
+## cb bc 00
+text: res     7, H (len 2)
+  "res" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  H = H & 0x7f
+## cb bd 00
+text: res     7, L (len 2)
+  "res" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  L = L & 0x7f
+## cb be 00
+text: res     7, (HL) (len 2)
+  "res" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  [HL].b = [HL].b & 0x7f
+## cb bf 00
+text: res     7, A (len 2)
+  "res" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  A = A & 0x7f
+## cb c0 00
+text: set     0, B (len 2)
+  "set" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  B = B | 1
+## cb c1 00
+text: set     0, C (len 2)
+  "set" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  C = C | 1
+## cb c2 00
+text: set     0, D (len 2)
+  "set" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  D = D | 1
+## cb c3 00
+text: set     0, E (len 2)
+  "set" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  E = E | 1
+## cb c4 00
+text: set     0, H (len 2)
+  "set" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  H = H | 1
+## cb c5 00
+text: set     0, L (len 2)
+  "set" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  L = L | 1
+## cb c6 00
+text: set     0, (HL) (len 2)
+  "set" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  [HL].b = [HL].b | 1
+## cb c7 00
+text: set     0, A (len 2)
+  "set" Instruction
+  "     " Indentation
+  "0" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  A = A | 1
+## cb c8 00
+text: set     1, B (len 2)
+  "set" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  B = B | 2
+## cb c9 00
+text: set     1, C (len 2)
+  "set" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  C = C | 2
+## cb ca 00
+text: set     1, D (len 2)
+  "set" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  D = D | 2
+## cb cb 00
+text: set     1, E (len 2)
+  "set" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  E = E | 2
+## cb cc 00
+text: set     1, H (len 2)
+  "set" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  H = H | 2
+## cb cd 00
+text: set     1, L (len 2)
+  "set" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  L = L | 2
+## cb ce 00
+text: set     1, (HL) (len 2)
+  "set" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  [HL].b = [HL].b | 2
+## cb cf 00
+text: set     1, A (len 2)
+  "set" Instruction
+  "     " Indentation
+  "1" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  A = A | 2
+## cb d0 00
+text: set     2, B (len 2)
+  "set" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  B = B | 4
+## cb d1 00
+text: set     2, C (len 2)
+  "set" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  C = C | 4
+## cb d2 00
+text: set     2, D (len 2)
+  "set" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  D = D | 4
+## cb d3 00
+text: set     2, E (len 2)
+  "set" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  E = E | 4
+## cb d4 00
+text: set     2, H (len 2)
+  "set" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  H = H | 4
+## cb d5 00
+text: set     2, L (len 2)
+  "set" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  L = L | 4
+## cb d6 00
+text: set     2, (HL) (len 2)
+  "set" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  [HL].b = [HL].b | 4
+## cb d7 00
+text: set     2, A (len 2)
+  "set" Instruction
+  "     " Indentation
+  "2" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  A = A | 4
+## cb d8 00
+text: set     3, B (len 2)
+  "set" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  B = B | 8
+## cb d9 00
+text: set     3, C (len 2)
+  "set" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  C = C | 8
+## cb da 00
+text: set     3, D (len 2)
+  "set" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  D = D | 8
+## cb db 00
+text: set     3, E (len 2)
+  "set" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  E = E | 8
+## cb dc 00
+text: set     3, H (len 2)
+  "set" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  H = H | 8
+## cb dd 00
+text: set     3, L (len 2)
+  "set" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  L = L | 8
+## cb de 00
+text: set     3, (HL) (len 2)
+  "set" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  [HL].b = [HL].b | 8
+## cb df 00
+text: set     3, A (len 2)
+  "set" Instruction
+  "     " Indentation
+  "3" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  A = A | 8
+## cb e0 00
+text: set     4, B (len 2)
+  "set" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  B = B | 0x10
+## cb e1 00
+text: set     4, C (len 2)
+  "set" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  C = C | 0x10
+## cb e2 00
+text: set     4, D (len 2)
+  "set" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  D = D | 0x10
+## cb e3 00
+text: set     4, E (len 2)
+  "set" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  E = E | 0x10
+## cb e4 00
+text: set     4, H (len 2)
+  "set" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  H = H | 0x10
+## cb e5 00
+text: set     4, L (len 2)
+  "set" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  L = L | 0x10
+## cb e6 00
+text: set     4, (HL) (len 2)
+  "set" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  [HL].b = [HL].b | 0x10
+## cb e7 00
+text: set     4, A (len 2)
+  "set" Instruction
+  "     " Indentation
+  "4" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  A = A | 0x10
+## cb e8 00
+text: set     5, B (len 2)
+  "set" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  B = B | 0x20
+## cb e9 00
+text: set     5, C (len 2)
+  "set" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  C = C | 0x20
+## cb ea 00
+text: set     5, D (len 2)
+  "set" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  D = D | 0x20
+## cb eb 00
+text: set     5, E (len 2)
+  "set" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  E = E | 0x20
+## cb ec 00
+text: set     5, H (len 2)
+  "set" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  H = H | 0x20
+## cb ed 00
+text: set     5, L (len 2)
+  "set" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  L = L | 0x20
+## cb ee 00
+text: set     5, (HL) (len 2)
+  "set" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  [HL].b = [HL].b | 0x20
+## cb ef 00
+text: set     5, A (len 2)
+  "set" Instruction
+  "     " Indentation
+  "5" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  A = A | 0x20
+## cb f0 00
+text: set     6, B (len 2)
+  "set" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  B = B | 0x40
+## cb f1 00
+text: set     6, C (len 2)
+  "set" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  C = C | 0x40
+## cb f2 00
+text: set     6, D (len 2)
+  "set" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  D = D | 0x40
+## cb f3 00
+text: set     6, E (len 2)
+  "set" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  E = E | 0x40
+## cb f4 00
+text: set     6, H (len 2)
+  "set" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  H = H | 0x40
+## cb f5 00
+text: set     6, L (len 2)
+  "set" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  L = L | 0x40
+## cb f6 00
+text: set     6, (HL) (len 2)
+  "set" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  [HL].b = [HL].b | 0x40
+## cb f7 00
+text: set     6, A (len 2)
+  "set" Instruction
+  "     " Indentation
+  "6" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  A = A | 0x40
+## cb f8 00
+text: set     7, B (len 2)
+  "set" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "B" Register
+info: len 2 
+llil: len 2
+  B = B | 0x80
+## cb f9 00
+text: set     7, C (len 2)
+  "set" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "C" Register
+info: len 2 
+llil: len 2
+  C = C | 0x80
+## cb fa 00
+text: set     7, D (len 2)
+  "set" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "D" Register
+info: len 2 
+llil: len 2
+  D = D | 0x80
+## cb fb 00
+text: set     7, E (len 2)
+  "set" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "E" Register
+info: len 2 
+llil: len 2
+  E = E | 0x80
+## cb fc 00
+text: set     7, H (len 2)
+  "set" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "H" Register
+info: len 2 
+llil: len 2
+  H = H | 0x80
+## cb fd 00
+text: set     7, L (len 2)
+  "set" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "L" Register
+info: len 2 
+llil: len 2
+  L = L | 0x80
+## cb fe 00
+text: set     7, (HL) (len 2)
+  "set" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "(" BeginMemoryOperand
+  "HL" Register
+  ")" EndMemoryOperand
+info: len 2 
+llil: len 2
+  [HL].b = [HL].b | 0x80
+## cb ff 00
+text: set     7, A (len 2)
+  "set" Instruction
+  "     " Indentation
+  "7" Text
+  ", " OperandSeparator
+  "A" Register
+info: len 2 
+llil: len 2
+  A = A | 0x80

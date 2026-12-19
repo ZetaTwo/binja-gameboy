@@ -1,0 +1,136 @@
+#![allow(
+    dead_code,
+    reason = "each test binary uses a different subset of these helpers"
+)]
+
+//! Shared setup for the headless integration tests.
+//!
+//! The Rust API cannot render LLIL as text, so the helpers here call the core directly, the
+//! same way the Python API's `str()` on an LLIL instruction does.
+
+use std::ffi::CStr;
+use std::ptr;
+use std::sync::Once;
+
+use binaryninja::headless::{InitializationOptions, Session};
+use binaryninjacore_sys as sys;
+
+pub const ARCH_NAME: &str = "LR35902";
+
+/// Starts a headless session with only bundled plugins, and registers this plugin.
+pub fn session() -> Session {
+    static REGISTER: Once = Once::new();
+    let options = InitializationOptions::default()
+        .with_user_plugins(false)
+        .with_repo_plugins(false);
+    let session = Session::new_with_opts(options).expect("failed to start a headless session");
+    REGISTER.call_once(gameboy::register);
+    session
+}
+
+fn architecture() -> *mut sys::BNArchitecture {
+    // SAFETY: the name is a valid C string; architectures live for the whole process.
+    let arch = unsafe { sys::BNGetArchitectureByName(c"LR35902".as_ptr()) };
+    assert!(!arch.is_null(), "{ARCH_NAME} is not registered");
+    arch
+}
+
+/// Renders instruction `index` of `il` as text.
+///
+/// # Safety
+///
+/// `il` must be a valid LLIL function and `func` null or a valid function.
+unsafe fn instruction_text(
+    il: *mut sys::BNLowLevelILFunction,
+    func: *mut sys::BNFunction,
+    arch: *mut sys::BNArchitecture,
+    index: usize,
+) -> String {
+    let mut tokens = ptr::null_mut();
+    let mut count = 0;
+    // SAFETY: the caller guarantees `il` and `func`; null settings selects the defaults.
+    let ok = unsafe {
+        sys::BNGetLowLevelILInstructionText(
+            il,
+            func,
+            arch,
+            index,
+            ptr::null_mut(),
+            &raw mut tokens,
+            &raw mut count,
+        )
+    };
+    if !ok {
+        return "<no text>".into();
+    }
+    // SAFETY: on success the core returned `count` tokens, each with a valid C string, which
+    // are freed exactly once below.
+    unsafe {
+        let text = std::slice::from_raw_parts(tokens, count)
+            .iter()
+            .map(|token| CStr::from_ptr(token.text).to_string_lossy())
+            .collect();
+        sys::BNFreeInstructionText(tokens, count);
+        text
+    }
+}
+
+/// Every instruction of `il` as text.
+///
+/// # Safety
+///
+/// As for [`instruction_text`].
+unsafe fn il_lines(
+    il: *mut sys::BNLowLevelILFunction,
+    func: *mut sys::BNFunction,
+    arch: *mut sys::BNArchitecture,
+) -> Vec<String> {
+    // SAFETY: forwarded from the caller.
+    let count = unsafe { sys::BNGetLowLevelILInstructionCount(il) };
+    // SAFETY: forwarded from the caller; every index is below the count.
+    (0..count)
+        .map(|i| unsafe { instruction_text(il, func, arch, i) })
+        .collect()
+}
+
+/// Lifts one instruction at `addr` into a fresh LLIL function, as analysis does for each
+/// instruction. Returns the lifted length, or `None` if lifting failed, and the IL as text.
+pub fn lift(data: &[u8], addr: u64) -> (Option<usize>, Vec<String>) {
+    let arch = architecture();
+    // SAFETY: `arch` is valid; a null function creates an unbacked LLIL function, which is
+    // freed below after its last use.
+    unsafe {
+        let il = sys::BNCreateLowLevelILFunction(arch, ptr::null_mut());
+        sys::BNLowLevelILSetCurrentAddress(il, arch, addr);
+        let mut len = data.len();
+        let lifted = sys::BNGetInstructionLowLevelIL(arch, data.as_ptr(), addr, &raw mut len, il);
+        let lines = il_lines(il, ptr::null_mut(), arch);
+        sys::BNFreeLowLevelILFunction(il);
+        (lifted.then_some(len), lines)
+    }
+}
+
+/// The analyzed LLIL of every function in `view`, ordered by start address.
+pub fn function_llil(view: &binaryninja::binary_view::BinaryView) -> Vec<(u64, Vec<String>)> {
+    let mut functions = Vec::new();
+    // SAFETY: `view.handle` is valid for the lifetime of `view`. The function list and each
+    // function's LLIL are new references released below.
+    unsafe {
+        let mut count = 0;
+        let list = sys::BNGetAnalysisFunctionList(view.handle, &raw mut count);
+        for &func in std::slice::from_raw_parts(list, count) {
+            let il = sys::BNGetFunctionLowLevelIL(func);
+            let lines = if il.is_null() {
+                vec!["<no LLIL>".into()]
+            } else {
+                let lines = il_lines(il, func, sys::BNGetFunctionArchitecture(func));
+                sys::BNFreeLowLevelILFunction(il);
+                lines
+            };
+            functions.push((sys::BNGetFunctionStart(func), lines));
+        }
+        sys::BNFreeFunctionList(list, count);
+    }
+    functions.sort_by_key(|(start, _)| *start);
+    functions
+}

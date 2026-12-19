@@ -1,0 +1,186 @@
+//! The LR35902 (Game Boy CPU) architecture.
+
+use binaryninja::architecture::{
+    Architecture, BranchKind, CoreArchitecture, CustomArchitectureHandle, FlagCondition, FlagId,
+    FlagWriteId, InstructionInfo, IntrinsicId, RegisterId, UnusedRegisterStack,
+};
+use binaryninja::disassembly::InstructionTextToken;
+use binaryninja::low_level_il::expression::ValueExpr;
+use binaryninja::low_level_il::lifting::LowLevelILFlagWriteOp;
+use binaryninja::low_level_il::{LowLevelILMutableExpression, LowLevelILMutableFunction};
+use binaryninja::Endianness;
+
+use crate::disasm::instruction_tokens;
+use crate::lift::{lift_flag_write, lift_instruction};
+use crate::opcodes::decode;
+use crate::registers::{
+    flags_required_for_condition, Flag, FlagClass, FlagGroup, FlagWrite, Intrinsic, Register,
+};
+
+pub const ARCH_NAME: &str = "LR35902";
+
+pub struct Lr35902 {
+    handle: CoreArchitecture,
+    custom_handle: CustomArchitectureHandle<Lr35902>,
+}
+
+impl Lr35902 {
+    pub fn new(handle: CoreArchitecture, custom_handle: CustomArchitectureHandle<Lr35902>) -> Self {
+        Self {
+            handle,
+            custom_handle,
+        }
+    }
+}
+
+impl AsRef<CoreArchitecture> for Lr35902 {
+    fn as_ref(&self) -> &CoreArchitecture {
+        &self.handle
+    }
+}
+
+/// Adds the two outgoing edges of a conditional branch.
+fn add_conditional_branch(info: &mut InstructionInfo, when_true: u64, when_false: u64) {
+    info.add_branch(BranchKind::True(when_true));
+    info.add_branch(BranchKind::False(when_false));
+}
+
+impl Architecture for Lr35902 {
+    type Handle = CustomArchitectureHandle<Self>;
+    type RegisterInfo = Register;
+    type Register = Register;
+    type RegisterStackInfo = UnusedRegisterStack<Register>;
+    type RegisterStack = UnusedRegisterStack<Register>;
+    type Flag = Flag;
+    type FlagWrite = FlagWrite;
+    type FlagClass = FlagClass;
+    type FlagGroup = FlagGroup;
+    type Intrinsic = Intrinsic;
+
+    fn endianness(&self) -> Endianness {
+        Endianness::LittleEndian
+    }
+
+    fn address_size(&self) -> usize {
+        2
+    }
+
+    fn default_integer_size(&self) -> usize {
+        1
+    }
+
+    fn instruction_alignment(&self) -> usize {
+        1
+    }
+
+    fn max_instr_len(&self) -> usize {
+        3
+    }
+
+    fn associated_arch_by_addr(&self, _addr: &mut u64) -> CoreArchitecture {
+        self.handle
+    }
+
+    fn instruction_info(&self, data: &[u8], addr: u64) -> Option<InstructionInfo> {
+        let insn = decode(data)?;
+        let mut info = InstructionInfo::new(insn.len(), 0);
+        let next = insn.next_addr(addr);
+
+        // For NZ/NC the "true" edge is the fall-through.
+        match data[0] {
+            0x18 => info.add_branch(BranchKind::Unconditional(insn.relative_target(addr))),
+            0x28 | 0x38 => add_conditional_branch(&mut info, insn.relative_target(addr), next),
+            0x20 | 0x30 => add_conditional_branch(&mut info, next, insn.relative_target(addr)),
+            0xC3 => info.add_branch(BranchKind::Unconditional(insn.imm16())),
+            0xCA | 0xDA => add_conditional_branch(&mut info, insn.imm16(), next),
+            0xC2 | 0xD2 => add_conditional_branch(&mut info, next, insn.imm16()),
+            0xE9 => info.add_branch(BranchKind::Indirect),
+            0xC9 | 0xD9 | 0xC0 | 0xC8 | 0xD0 | 0xD8 => info.add_branch(BranchKind::FunctionReturn),
+            0xCD | 0xC4 | 0xCC | 0xD4 | 0xDC => info.add_branch(BranchKind::Call(insn.imm16())),
+            _ => {}
+        }
+
+        Some(info)
+    }
+
+    fn instruction_text(
+        &self,
+        data: &[u8],
+        addr: u64,
+    ) -> Option<(usize, Vec<InstructionTextToken>)> {
+        let insn = decode(data)?;
+        Some((insn.len(), instruction_tokens(&insn, addr)))
+    }
+
+    fn instruction_llil(
+        &self,
+        data: &[u8],
+        addr: u64,
+        il: &LowLevelILMutableFunction,
+    ) -> Option<(usize, bool)> {
+        let insn = decode(data)?;
+        lift_instruction(&insn, addr, il).then_some((insn.len(), true))
+    }
+
+    fn flag_write_llil<'a>(
+        &self,
+        flag: Flag,
+        flag_write_type: FlagWrite,
+        op: LowLevelILFlagWriteOp<Register>,
+        il: &'a LowLevelILMutableFunction,
+    ) -> Option<LowLevelILMutableExpression<'a, ValueExpr>> {
+        Some(lift_flag_write(self, flag, flag_write_type, op, il))
+    }
+
+    fn flags_required_for_flag_condition(
+        &self,
+        condition: FlagCondition,
+        _class: Option<FlagClass>,
+    ) -> Vec<Flag> {
+        flags_required_for_condition(condition)
+    }
+
+    fn registers_all(&self) -> Vec<Register> {
+        Register::ALL.to_vec()
+    }
+
+    fn register_from_id(&self, id: RegisterId) -> Option<Register> {
+        id.try_into().ok()
+    }
+
+    fn registers_full_width(&self) -> Vec<Register> {
+        Register::FULL_WIDTH.to_vec()
+    }
+
+    fn stack_pointer_reg(&self) -> Option<Register> {
+        Some(Register::SP)
+    }
+
+    fn flags(&self) -> Vec<Flag> {
+        Flag::ALL.to_vec()
+    }
+
+    fn flag_from_id(&self, id: FlagId) -> Option<Flag> {
+        id.try_into().ok()
+    }
+
+    fn flag_write_types(&self) -> Vec<FlagWrite> {
+        FlagWrite::ALL.to_vec()
+    }
+
+    fn flag_write_from_id(&self, id: FlagWriteId) -> Option<FlagWrite> {
+        id.try_into().ok()
+    }
+
+    fn intrinsics(&self) -> Vec<Intrinsic> {
+        Intrinsic::ALL.to_vec()
+    }
+
+    fn intrinsic_from_id(&self, id: IntrinsicId) -> Option<Intrinsic> {
+        id.try_into().ok()
+    }
+
+    fn handle(&self) -> Self::Handle {
+        self.custom_handle
+    }
+}

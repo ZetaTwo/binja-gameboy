@@ -1,0 +1,37 @@
+[package]
+name = "gameboy"
+version = "1.3.0"
+edition = "2021"
+license = "MIT"
+description = "Binary Ninja architecture and loader for Game Boy ROMs (Sharp LR35902)"
+publish = false
+
+[lib]
+# rlib lets the integration tests register the plugin in a headless session.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Pinned to the API revision of the installed Binary Ninja (see api_REVISION.txt in the install dir).
+binaryninja = { git = "https://github.com/Vector35/binaryninja-api.git", rev = "db546d3b1b80444dbc048c9cf150caa7e55a2f85" }
+binaryninjacore-sys = { git = "https://github.com/Vector35/binaryninja-api.git", rev = "db546d3b1b80444dbc048c9cf150caa7e55a2f85" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+
+[dev-dependencies]
+insta = "1"
+
+[lints.clippy]
+correctness = { level = "deny", priority = -1 }
+suspicious = { level = "warn", priority = -1 }
+style = { level = "warn", priority = -1 }
+complexity = { level = "warn", priority = -1 }
+perf = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# Noisy pedantic lints
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+similar_names = "allow"
+too_many_lines = "allow"
