@@ -2,47 +2,85 @@
 
 ## Description
 
-A Binary Ninja plugin to load Game Boy ROMs and disassemble Game Boy architecture bytecode (Sharp LR35902).
+A native Binary Ninja plugin, written in Rust, that loads Game Boy ROMs and disassembles and
+lifts Game Boy CPU code (Sharp LR35902 / SM83).
 
 Based on [bnGB](https://github.com/icecr4ck/bnGB) by [Hugo Porcher (icecr4ck)](https://github.com/icecr4ck).
-Extended by [Carl Svensson (ZetaTwo)](https://github.com/ZetaTwo)
+Extended by [Carl Svensson (ZetaTwo)](https://github.com/ZetaTwo) and Sam Russell.
 
 For a list of changes, read the [changelog](CHANGELOG).
 
-### Improvements
-* Added proper IO register symbols
-* Added ISR symbols
-* Fixed some incorrect branching
-* Fixed some incorrect addressing modes
-* Implemented LLIL lifting
+### Features
 
-### Todo
-* Fix sub_d (stop disas from 0)
-* Handle HALT/RESET/EI/DI opcodes in LLIL
-* Handle BCD (DAA opcode and test the half carry flag)
-* Thorough testing
+* The `LR35902` architecture: disassembly, branch information and lifting of every instruction
+  to LLIL, with flags computed as described by Pan Docs and gbz80(7)
+* The "Gameboy ROM" view, which recognizes ROMs by the logo in the cartridge header
+* IO register, interrupt handler and entry point symbols
+* ROM banking:
+  * every bank in the file is mapped; banks 0 and 1 are at their CPU addresses (`0x0000` and
+    `0x4000`) and bank N (N ≥ 2) at `N << 16 | 0x4000`, in sections `ROM0` and `ROMX_NN`
+  * code in a bank refers to the switchable region (`0x4000-0x7FFF`) of its own bank
+  * code in bank 0 or RAM refers to bank 1, unless it selected another bank by writing a
+    constant to the bank controller first (MBC1, MBC2, MBC3 and MBC5, read from the header)
+
+### Limitations
+
+* Bank switches through a helper routine (for example `ld a, BANK` followed by a call to a
+  routine that writes the bank register) are not followed; such references go to bank 1
+* The MBC1 upper bank bits (banks 0x20 and above on 1 MiB cartridges), and the MMM01, MBC6, MBC7,
+  HuC1 and HuC3 controllers, are not modelled
+* A `JP` from bank 0 into the switchable region also creates a function at the bank 1 address,
+  even when the bank switch before it is resolved
+* EI's one-instruction delay and the HALT bug are not modelled
+
+## Building
+
+Native plugins are built against a specific version of the Binary Ninja API. `Cargo.toml` pins
+the `binaryninja` crates to a commit of
+[binaryninja-api](https://github.com/Vector35/binaryninja-api); it has to match the Binary Ninja
+you run the plugin in. To build for another version, change `rev` for both crates in
+`Cargo.toml` to the API commit of that version.
+
+The build links against the Binary Ninja core library. It finds Binary Ninja through the
+`BINARYNINJADIR` environment variable, or else through the `lastrun` file that Binary Ninja writes
+when it starts.
+
+```sh
+cargo build --release
+```
 
 ## Installation
 
-Either install the plugin from the plugin manager or manually clone the repository to your plugin directory.
+Copy the built library into your Binary Ninja user plugin directory and restart Binary Ninja:
 
-## Minimum version
-
-This plugin has been tested on the following versions of Binary Ninja:
-
-* release - 3.5.4526
-
-## References
-
-* [Gameboy Project](https://github.com/ZetaTwo/gameboy-project)
-* [Gameboy Pan Docs](http://bgb.bircd.org/pandocs.htm)
-* [Gameboy opcodes](https://www.pastraiser.com/cpu/gameboy/gameboy_opcodes.html)
-* [Gekkio's Game Boy Complete Technical Reference](https://gekkio.fi/files/gb-docs/gbctr.pdf)
-* [Game Boy CPU Manual](http://marc.rawer.de/Gameboy/Docs/GBCPUman.pdf)
+| Platform | Library                           | Plugin directory                                   |
+|----------|-----------------------------------|----------------------------------------------------|
+| Linux    | `target/release/libgameboy.so`    | `~/.binaryninja/plugins/`                          |
+| macOS    | `target/release/libgameboy.dylib` | `~/Library/Application Support/Binary Ninja/plugins/` |
+| Windows  | `target\release\gameboy.dll`      | `%APPDATA%\Binary Ninja\plugins\`                  |
 
 ## Testing
 
-* [GBDK-2020](https://github.com/gbdk-2020/gbdk-2020)
+```sh
+cargo test --release
+```
+
+The unit tests need nothing else. The integration tests in `tests/` start a headless Binary
+Ninja, which needs a license that allows headless use. They are [insta](https://insta.rs)
+snapshot tests of the disassembly and LLIL of every opcode, of flag lifting, of control flow,
+of banking, and of a whole test ROM. To review a changed snapshot, run
+`cargo insta review`, or rerun the tests with `INSTA_UPDATE=always` and read the diff.
+
+The test ROM `tests/fixtures/test1.gb` is built from `test/test1` with
+[GBDK-2020](https://github.com/gbdk-2020/gbdk-2020) (`make` in that directory).
+
+## References
+
+* [Pan Docs](https://gbdev.io/pandocs/)
+* [gbz80(7)](https://rgbds.gbdev.io/docs/gbz80.7), the RGBDS instruction reference
+* [Game Boy opcode table](https://gbdev.io/gb-opcodes/optables/)
+* [Gekkio's Game Boy Complete Technical Reference](https://gekkio.fi/files/gb-docs/gbctr.pdf)
+* [Gameboy Project](https://github.com/ZetaTwo/gameboy-project)
 
 ## License
 
