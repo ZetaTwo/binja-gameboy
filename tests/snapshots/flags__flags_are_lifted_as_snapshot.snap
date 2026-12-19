@@ -40,7 +40,7 @@ expression: report
   flag:z = sbb.b(temp0.b, C, cond:0) == 0
   flag:n = 1
   flag:h = test_bit(sbb.b(0xf & temp0.b, 0xf & C, flag:c), 4)
-  flag:c = sbb.b(temp0.b, C, flag:c) u> temp0.b
+  flag:c = test_bit(sbb.w(zx.w(temp0.b), zx.w(C), flag:c), 8)
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)

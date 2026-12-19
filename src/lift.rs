@@ -585,10 +585,18 @@ where
 
         (Flag::C, Op::And(..) | Op::Xor(..) | Op::Or(..)) => constant(0),
         (Flag::C, Op::Sbb(size, l, r, _)) => {
-            // A borrow makes the result larger than the minuend
-            let lhs = operand_expr(il, *size, l);
-            let result = il.sbb(*size, lhs, operand_expr(il, *size, r), il.flag(Flag::C));
-            Some(il.cmp_ugt(*size, result, lhs).build())
+            // Subtract at twice the width: a borrow sets the bit above the operands
+            let wide = *size * 2;
+            let difference = il.sbb(
+                wide,
+                il.zx(wide, operand_expr(il, *size, l)),
+                il.zx(wide, operand_expr(il, *size, r)),
+                il.flag(Flag::C),
+            );
+            Some(
+                il.test_bit(wide, difference, il.const_int(1, (*size * 8) as u64))
+                    .build(),
+            )
         }
         (Flag::C, Op::Rol(size, l, _) | Op::Rlc(size, l, ..)) => Some(
             il.test_bit(1, operand_expr(il, *size, l), il.const_int(1, 7))
