@@ -91,8 +91,10 @@ impl Architecture for Lr35902 {
             0x20 | 0x28 | 0x30 | 0x38 => {
                 add_conditional_branch(&mut info, insn.relative_target(addr), next);
             }
-            0xC3 => info.add_branch(BranchKind::Unconditional(insn.imm16())),
-            0xC2 | 0xCA | 0xD2 | 0xDA => add_conditional_branch(&mut info, insn.imm16(), next),
+            0xC3 => info.add_branch(BranchKind::Unconditional(insn.address16(addr))),
+            0xC2 | 0xCA | 0xD2 | 0xDA => {
+                add_conditional_branch(&mut info, insn.address16(addr), next);
+            }
             0xE9 => info.add_branch(BranchKind::Indirect),
             0xC9 | 0xD9 => info.add_branch(BranchKind::FunctionReturn),
             // A conditional return falls through when the condition does not hold
@@ -100,7 +102,9 @@ impl Architecture for Lr35902 {
                 info.add_branch(BranchKind::FunctionReturn);
                 info.add_branch(BranchKind::False(next));
             }
-            0xCD | 0xC4 | 0xCC | 0xD4 | 0xDC => info.add_branch(BranchKind::Call(insn.imm16())),
+            0xCD | 0xC4 | 0xCC | 0xD4 | 0xDC => {
+                info.add_branch(BranchKind::Call(insn.address16(addr)));
+            }
             _ => {}
         }
 

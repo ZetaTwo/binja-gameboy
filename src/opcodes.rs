@@ -5,6 +5,8 @@ use std::sync::LazyLock;
 
 use serde::Deserialize;
 
+use crate::hardware::resolve;
+
 #[derive(Deserialize)]
 struct RawEntry {
     mnemonic: String,
@@ -207,6 +209,12 @@ impl Instruction<'_> {
     /// The 16-bit little-endian immediate operand.
     pub fn imm16(&self) -> u64 {
         u64::from(u16::from_le_bytes([self.data[1], self.data[2]]))
+    }
+
+    /// The 16-bit immediate as an address used by the instruction at `addr`, resolved to the
+    /// bank of the instruction if it is in the switchable region.
+    pub fn address16(&self, addr: u64) -> u64 {
+        resolve(addr, self.imm16())
     }
 
     /// The address in high memory (`0xFF00 + a8`) addressed by the 8-bit immediate.

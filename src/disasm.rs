@@ -57,9 +57,9 @@ fn atom_token(insn: &Instruction, atom: Atom, addr: u64) -> InstructionTextToken
             let value = insn.imm8();
             InstructionTextToken::new(format!("{value:#04x}"), Kind::PossibleValue { value })
         }
+        // The text shows the operand; the value is where it refers to, for navigation
         Atom::Imm16 | Atom::Addr16 => {
-            let value = insn.imm16();
-            possible_address(format!("{value:#06x}"), value)
+            possible_address(format!("{:#06x}", insn.imm16()), insn.address16(addr))
         }
         Atom::Addr8 => {
             let value = insn.high_addr();

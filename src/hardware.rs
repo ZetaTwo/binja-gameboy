@@ -22,6 +22,18 @@ pub fn bank_addresses(bank: u64) -> Range<u64> {
     }
 }
 
+/// Resolves a 16-bit CPU address used by the code at view address `from` to a view address.
+///
+/// An address in the switchable region refers to the bank that `from` is in. Code in bank 0
+/// (or in RAM) cannot know which bank is selected, so it gets bank 1.
+pub fn resolve(from: u64, address: u64) -> u64 {
+    if SWITCHABLE.contains(&address) {
+        from & !0xFFFF | address
+    } else {
+        address
+    }
+}
+
 /// The ROM bank that a view address is in, if it is in one.
 pub fn bank_at(address: u64) -> Option<u64> {
     let (bank, offset) = (address >> 16, address & 0xFFFF);
@@ -170,6 +182,19 @@ mod tests {
             assert_eq!(bank_at(range.start), Some(bank));
             assert_eq!(bank_at(range.end - 1), Some(bank));
         }
+    }
+
+    #[test]
+    fn switchable_addresses_resolve_to_the_current_bank() {
+        assert_eq!(resolve(0x2_4100, 0x4010), 0x2_4010);
+        assert_eq!(resolve(0x2_4100, 0x7FFF), 0x2_7FFF);
+        // Bank 0, RAM and bank 1 itself all get bank 1
+        assert_eq!(resolve(0x0150, 0x4010), 0x4010);
+        assert_eq!(resolve(0xC000, 0x4010), 0x4010);
+        assert_eq!(resolve(0x4100, 0x4010), 0x4010);
+        // Outside the switchable region nothing changes
+        assert_eq!(resolve(0x2_4100, 0x0150), 0x0150);
+        assert_eq!(resolve(0x2_4100, 0xC000), 0xC000);
     }
 
     #[test]

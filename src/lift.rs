@@ -311,20 +311,20 @@ pub fn lift_instruction(insn: &Instruction, addr: u64, il: &Il) -> bool {
             let dest = insn.relative_target(addr);
             branch_conditional(il, condition(il, opcode), dest, next);
         }
-        0xC3 => jump_to(il, insn.imm16()),
+        0xC3 => jump_to(il, insn.address16(addr)),
         0xC2 | 0xCA | 0xD2 | 0xDA => {
-            branch_conditional(il, condition(il, opcode), insn.imm16(), next);
+            branch_conditional(il, condition(il, opcode), insn.address16(addr), next);
         }
         // JP (HL) jumps to the address in HL; the parentheses are Z80 notation, not a load
         0xE9 => il.jump(il.reg(2, Register::HL)).append(),
-        0xCD => il.call(il.const_ptr(insn.imm16())).append(),
+        0xCD => il.call(il.const_ptr(insn.address16(addr))).append(),
         0xC4 | 0xCC | 0xD4 | 0xDC => {
             let mut taken = LowLevelILLabel::new();
             let mut not_taken = LowLevelILLabel::new();
             il.if_expr(condition(il, opcode), &mut taken, &mut not_taken)
                 .append();
             il.mark_label(&mut taken);
-            il.call(il.const_ptr(insn.imm16())).append();
+            il.call(il.const_ptr(insn.address16(addr))).append();
             il.mark_label(&mut not_taken);
         }
         0xC7 | 0xCF | 0xD7 | 0xDF | 0xE7 | 0xEF | 0xF7 | 0xFF => {
@@ -365,11 +365,16 @@ pub fn lift_instruction(insn: &Instruction, addr: u64, il: &Il) -> bool {
         0xF2 => il
             .set_reg(1, Register::A, il.load(1, high_c_pointer(il)))
             .append(),
+        // Stores are not resolved to a bank: writes to ROM addresses go to the bank controller
         0xEA => il
             .store(1, il.const_ptr(insn.imm16()), il.reg(1, Register::A))
             .append(),
         0xFA => il
-            .set_reg(1, Register::A, il.load(1, il.const_ptr(insn.imm16())))
+            .set_reg(
+                1,
+                Register::A,
+                il.load(1, il.const_ptr(insn.address16(addr))),
+            )
             .append(),
 
         _ => return false,

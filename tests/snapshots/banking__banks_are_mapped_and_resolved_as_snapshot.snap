@@ -72,18 +72,17 @@ function 0x04000
   A = 1
   <return> jump(pop)
 
-function 0x04010
-  A = 0x11
-  <return> jump(pop)
-
-function 0x04020
-  halt()
-  <return> jump(pop)
-
 function 0x24000
-  call(0x4010)
-  A = [0x4030].b
-  <return> tailcall(0x4020)
+  call(0x24010)
+  A = [0x24030].b
+  <return> jump(pop)
+
+function 0x24010
+  A = 0x22
+  <return> jump(pop)
+
+function 0x24020
+  <return> jump(pop)
 
 function 0x34000
   goto 0
