@@ -20,7 +20,8 @@ fn put(rom: &mut [u8], bank: usize, offset: usize, code: &[u8]) {
 }
 
 /// A four-bank MBC5 ROM. Bank 0 calls into the switchable region without selecting a bank,
-/// and after selecting banks 2 and 3 with constants and once with a value it cannot know;
+/// and after selecting banks 2 and 3 with constants and once with a value it cannot know,
+/// and jumps there conditionally after selecting bank 2;
 /// bank 2 calls, jumps to and reads from its own switchable region. Bank 1 has different code
 /// at the same CPU addresses, so a wrong bank shows up in the LLIL.
 fn build_rom() -> Vec<u8> {
@@ -30,10 +31,11 @@ fn build_rom() -> Vec<u8> {
 
     // jp 0x0150
     put(&mut rom, 0, 0x100, &[0xC3, 0x50, 0x01]);
-    // call 0x4000; call 0x0170; call 0x0180; call 0x0190; call 0x01A0; jr 0x015F
+    // call 0x4000; call 0x0170; call 0x0180; call 0x0190; call 0x01A0; call 0x01B0;
+    // jr 0x0162
     let main = [
         0xCD, 0x00, 0x40, 0xCD, 0x70, 0x01, 0xCD, 0x80, 0x01, 0xCD, 0x90, 0x01, 0xCD, 0xA0, 0x01,
-        0x18, 0xFE,
+        0xCD, 0xB0, 0x01, 0x18, 0xFE,
     ];
     put(&mut rom, 0, 0x150, &main);
     // ld a, 2; ld (0x2000), a; call 0x4010; ret
@@ -48,6 +50,9 @@ fn build_rom() -> Vec<u8> {
     // ld a, (0xC000); ld (0x2000), a; call 0x4010; ret: the bank is not known
     let call_unknown_bank = [0xFA, 0x00, 0xC0, 0xEA, 0x00, 0x20, 0xCD, 0x10, 0x40, 0xC9];
     put(&mut rom, 0, 0x1A0, &call_unknown_bank);
+    // ld a, 2; ld (0x2000), a; and a; jp nz, 0x4020; ret
+    let jump_if_bank_2 = [0x3E, 0x02, 0xEA, 0x00, 0x20, 0xA7, 0xC2, 0x20, 0x40, 0xC9];
+    put(&mut rom, 0, 0x1B0, &jump_if_bank_2);
 
     put(&mut rom, 1, 0x4000, &[0x3E, 0x01, 0xC9]); // ld a, 1; ret
     put(&mut rom, 1, 0x4010, &[0x3E, 0x11, 0xC9]); // ld a, 0x11; ret
