@@ -222,6 +222,7 @@ function 0x0040
   flag:h = test_bit(temp0.b, 5)
   flag:c = test_bit(temp0.b, 4)
   A = pop.b
+  ei()
   <return> jump(pop)
 
 function 0x0048
@@ -319,6 +320,7 @@ function 0x0060
   flag:h = test_bit(temp0.b, 5)
   flag:c = test_bit(temp0.b, 4)
   A = pop.b
+  ei()
   <return> jump(pop)
 
 function 0x00b6

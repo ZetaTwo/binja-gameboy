@@ -2060,6 +2060,7 @@ text: reti (len 1)
   "reti" Instruction
 info: len 1 FunctionReturn
 llil: len 1
+  ei()
   <return> jump(pop)
 ## da 85 ff
 text: jp      C, 0xff85 (len 3)

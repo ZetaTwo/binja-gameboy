@@ -15,6 +15,7 @@ expression: report
   A = 2
   <return> jump(pop)
 ## reti
+  ei()
   <return> jump(pop)
 ## jp hl
   HL = 0x300

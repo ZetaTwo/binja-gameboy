@@ -318,7 +318,12 @@ pub fn lift_instruction(insn: &Instruction, addr: u64, il: &Il) -> bool {
         0xC7 | 0xCF | 0xD7 | 0xDF | 0xE7 | 0xEF | 0xF7 | 0xFF => {
             il.call(il.const_ptr(u64::from(opcode & 0x38))).append();
         }
-        0xC9 | 0xD9 => il.ret(il.pop(2)).append(),
+        0xC9 => il.ret(il.pop(2)).append(),
+        // RETI enables interrupts without EI's one-instruction delay
+        0xD9 => {
+            intrinsic(il, Intrinsic::Ei);
+            il.ret(il.pop(2)).append();
+        }
         0xC0 | 0xC8 | 0xD0 | 0xD8 => {
             let mut taken = LowLevelILLabel::new();
             let mut not_taken = LowLevelILLabel::new();
