@@ -474,7 +474,7 @@ text: ld      (HL-), A (len 1)
 info: len 1 
 llil: len 1
   [HL].b = A
-  HL = HL + 1
+  HL = HL - 1
 ## 33 85 ff
 text: inc     SP (len 1)
   "inc" Instruction

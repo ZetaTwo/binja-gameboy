@@ -418,8 +418,8 @@ function 0x01ed
   if (A == 0) then 6 @ 0x1f7 else 11 @ 0x1f4
   A = D
   [HL {0xc0a6}].b = A
-  HL = HL + 1
-  [HL {0xc0a7}].b = E
+  HL = HL - 1
+  [HL {0xc0a5}].b = E
   <return> jump(pop)
   HL = HL + 1
   jump(0x2f0)

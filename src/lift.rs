@@ -211,7 +211,7 @@ pub fn lift_instruction(insn: &Instruction, addr: u64, il: &Il) -> bool {
             .append(),
         0x22 | 0x32 => {
             write8(il, Operand8::HlPtr, il.reg(1, Register::A));
-            step_hl(il, true);
+            step_hl(il, opcode == 0x22);
         }
         0x2A | 0x3A => {
             write8(il, Operand8::Reg(Register::A), read8(il, Operand8::HlPtr));
