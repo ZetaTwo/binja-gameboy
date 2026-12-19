@@ -217,10 +217,10 @@ function 0x0040
   A = A & 2
   if (A != 0) then 25 @ 0x94 else 28 @ 0x9a
   temp0.b = pop.b
-  flag:z = test_bit(temp0.b, 0x80)
-  flag:n = test_bit(temp0.b, 0x40)
-  flag:h = test_bit(temp0.b, 0x20)
-  flag:c = test_bit(temp0.b, 0x10)
+  flag:z = test_bit(temp0.b, 7)
+  flag:n = test_bit(temp0.b, 6)
+  flag:h = test_bit(temp0.b, 5)
+  flag:c = test_bit(temp0.b, 4)
   A = pop.b
   <return> jump(pop)
 
@@ -314,10 +314,10 @@ function 0x0060
   A = A & 2
   if (A != 0) then 52 @ 0x94 else 55 @ 0x9a
   temp0.b = pop.b
-  flag:z = test_bit(temp0.b, 0x80)
-  flag:n = test_bit(temp0.b, 0x40)
-  flag:h = test_bit(temp0.b, 0x20)
-  flag:c = test_bit(temp0.b, 0x10)
+  flag:z = test_bit(temp0.b, 7)
+  flag:n = test_bit(temp0.b, 6)
+  flag:h = test_bit(temp0.b, 5)
+  flag:c = test_bit(temp0.b, 4)
   A = pop.b
   <return> jump(pop)
 

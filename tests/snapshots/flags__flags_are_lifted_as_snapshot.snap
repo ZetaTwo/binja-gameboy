@@ -7,7 +7,7 @@ expression: report
   A = A + C
   flag:z = temp0.b == neg.b(C)
   flag:n = 0
-  flag:h = test_bit((0xf & temp0.b) + (0xf & C), 0x10)
+  flag:h = test_bit((0xf & temp0.b) + (0xf & C), 4)
   flag:c = temp0.b + C u< temp0.b
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
@@ -18,7 +18,7 @@ expression: report
   A = adc.b(temp0.b, C, cond:0)
   flag:z = adc.b(temp0.b, C, cond:0) == 0
   flag:n = 0
-  flag:h = test_bit(adc.b(0xf & temp0.b, 0xf & C, flag:c), 0x10)
+  flag:h = test_bit(adc.b(0xf & temp0.b, 0xf & C, flag:c), 4)
   flag:c = adc.b(temp0.b, C, cond:0) u< temp0.b || (cond:0 && adc.b(temp0.b, C, cond:0) == temp0.b)
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
@@ -28,7 +28,7 @@ expression: report
   A = A - C
   flag:z = temp0.b == C
   flag:n = 1
-  flag:h = test_bit((0xf & temp0.b) - (0xf & C), 0x10)
+  flag:h = test_bit((0xf & temp0.b) - (0xf & C), 4)
   flag:c = temp0.b u< C
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
@@ -39,7 +39,7 @@ expression: report
   A = sbb.b(temp0.b, C, cond:0)
   flag:z = sbb.b(temp0.b, C, cond:0) == 0
   flag:n = 1
-  flag:h = test_bit(sbb.b(0xf & temp0.b, 0xf & C, flag:c), 0x10)
+  flag:h = test_bit(sbb.b(0xf & temp0.b, 0xf & C, flag:c), 4)
   flag:c = sbb.b(temp0.b, C, flag:c) u> temp0.b
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
@@ -77,7 +77,7 @@ expression: report
 ## cp c
   flag:z = A == C
   flag:n = 1
-  flag:h = test_bit((0xf & A) - (0xf & C), 0x10)
+  flag:h = test_bit((0xf & A) - (0xf & C), 4)
   flag:c = A u< C
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
@@ -87,7 +87,7 @@ expression: report
   C = C + 1
   flag:z = temp0.b == -1
   flag:n = 0
-  flag:h = test_bit((0xf & temp0.b) + (0xf & 1), 0x10)
+  flag:h = test_bit((0xf & temp0.b) + (0xf & 1), 4)
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)
@@ -96,7 +96,7 @@ expression: report
   C = C - 1
   flag:z = temp0.b == 1
   flag:n = 1
-  flag:h = test_bit((0xf & temp0.b) - (0xf & 1), 0x10)
+  flag:h = test_bit((0xf & temp0.b) - (0xf & 1), 4)
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)
@@ -105,7 +105,7 @@ expression: report
   A = rol.b(A, 1)
   flag:n = 0
   flag:h = 0
-  flag:c = test_bit(temp0.b, 0x80)
+  flag:c = test_bit(temp0.b, 7)
   flag:z = 0
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
@@ -115,7 +115,7 @@ expression: report
   A = ror.b(A, 1)
   flag:n = 0
   flag:h = 0
-  flag:c = test_bit(temp0.b, 0x80)
+  flag:c = test_bit(temp0.b, 7)
   flag:z = 0
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
@@ -144,7 +144,7 @@ expression: report
   flag:z = rol.b(temp0.b, 1) == 0
   flag:n = 0
   flag:h = 0
-  flag:c = test_bit(temp0.b, 0x80)
+  flag:c = test_bit(temp0.b, 7)
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)
@@ -154,7 +154,7 @@ expression: report
   flag:z = ror.b(temp0.b, 1) == 0
   flag:n = 0
   flag:h = 0
-  flag:c = test_bit(temp0.b, 0x80)
+  flag:c = test_bit(temp0.b, 7)
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)
@@ -202,7 +202,7 @@ expression: report
   flag:z = ror.b(temp0.b, 4) == 0
   flag:n = 0
   flag:h = 0
-  flag:c = test_bit(temp0.b, 0x80)
+  flag:c = test_bit(temp0.b, 7)
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)
@@ -217,7 +217,7 @@ expression: report
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)
 ## bit 3, c
-  flag:z = not(test_bit(C, 8))
+  flag:z = not(test_bit(C, 3))
   flag:n = 0
   flag:h = 1
   push.b(A)
@@ -227,7 +227,7 @@ expression: report
   temp0.w = HL
   HL = HL + BC
   flag:n = 0
-  flag:h = test_bit((0xf & temp0.w) + (0xf & BC), 0x10)
+  flag:h = test_bit((0xf & temp0.w) + (0xf & BC), 4)
   flag:c = temp0.w + BC u< temp0.w
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
@@ -237,7 +237,7 @@ expression: report
   temp1.w = sx.w(5)
   SP = SP + sx.w(5)
   flag:n = 0
-  flag:h = test_bit((0xf & temp0.w) + (0xf & temp1.w), 0x10)
+  flag:h = test_bit((0xf & temp0.w) + (0xf & temp1.w), 4)
   flag:c = temp0.w + temp1.w u< temp0.w
   flag:z = 0
   push.b(A)
@@ -247,7 +247,7 @@ expression: report
   temp0.w = sx.w(5)
   HL = SP + sx.w(5) {arg_5}
   flag:n = 0
-  flag:h = test_bit((0xf & SP) + (0xf & temp0.w), 0x10)
+  flag:h = test_bit((0xf & SP) + (0xf & temp0.w), 4)
   flag:c = SP + temp0.w u< SP
   flag:z = 0
   push.b(A)

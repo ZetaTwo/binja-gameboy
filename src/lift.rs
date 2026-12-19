@@ -382,13 +382,8 @@ fn lift_push_af(il: &Il) {
 fn lift_pop_af(il: &Il) {
     let temp = LowLevelILRegisterKind::<Register>::from_temp(0);
     il.set_reg(1, temp, il.pop(1)).append();
-    for (flag, mask) in [
-        (Flag::Z, 0x80),
-        (Flag::N, 0x40),
-        (Flag::H, 0x20),
-        (Flag::C, 0x10),
-    ] {
-        il.set_flag(flag, il.test_bit(1, il.reg(1, temp), il.const_int(1, mask)))
+    for (flag, bit) in [(Flag::Z, 7), (Flag::N, 6), (Flag::H, 5), (Flag::C, 4)] {
+        il.set_flag(flag, il.test_bit(1, il.reg(1, temp), il.const_int(1, bit)))
             .append();
     }
     il.set_reg(1, Register::A, il.pop(1)).append();
@@ -422,7 +417,7 @@ fn lift_cb(opcode: u8, il: &Il) {
             }
         }
         1 => {
-            let set = il.test_bit(1, read8(il, op), il.const_int(1, 1 << bit));
+            let set = il.test_bit(1, read8(il, op), il.const_int(1, u64::from(bit)));
             // Z is set when the tested bit is zero
             il.set_flag(Flag::Z, il.not(0, set)).append();
             set_flag_const(il, Flag::N, 0);
@@ -466,7 +461,7 @@ where
         .build()
     };
     let result = op(nybble(left), nybble(right));
-    il.test_bit(size, result, il.const_int(size, 0x10)).build()
+    il.test_bit(size, result, il.const_int(size, 4)).build()
 }
 
 /// Flag values the default flag lifting does not model for this architecture.
@@ -566,11 +561,11 @@ where
             Some(il.cmp_ugt(*size, result, lhs).build())
         }
         (Flag::C, Op::Rol(size, l, _)) => Some(
-            il.test_bit(1, operand_expr(il, *size, l), il.const_int(1, 0x80))
+            il.test_bit(1, operand_expr(il, *size, l), il.const_int(1, 7))
                 .build(),
         ),
         (Flag::C, Op::Ror(size, l, _)) => Some(
-            il.test_bit(1, operand_expr(il, *size, l), il.const_int(1, 0x80))
+            il.test_bit(1, operand_expr(il, *size, l), il.const_int(1, 7))
                 .build(),
         ),
         _ => None,

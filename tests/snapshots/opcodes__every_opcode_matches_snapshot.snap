@@ -2259,10 +2259,10 @@ text: pop     AF (len 1)
 info: len 1 
 llil: len 1
   temp0.b = pop.b
-  flag:z = test_bit(temp0.b, 0x80)
-  flag:n = test_bit(temp0.b, 0x40)
-  flag:h = test_bit(temp0.b, 0x20)
-  flag:c = test_bit(temp0.b, 0x10)
+  flag:z = test_bit(temp0.b, 7)
+  flag:n = test_bit(temp0.b, 6)
+  flag:h = test_bit(temp0.b, 5)
+  flag:c = test_bit(temp0.b, 4)
   A = pop.b
 ## f2 85 ff
 text: ld      A, (C) (len 2)
@@ -2913,7 +2913,7 @@ text: bit     0, B (len 2)
   "B" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(B, 1))
+  flag:z = not(test_bit(B, 0))
   flag:n = 0
   flag:h = 1
 ## cb 41 00
@@ -2925,7 +2925,7 @@ text: bit     0, C (len 2)
   "C" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(C, 1))
+  flag:z = not(test_bit(C, 0))
   flag:n = 0
   flag:h = 1
 ## cb 42 00
@@ -2937,7 +2937,7 @@ text: bit     0, D (len 2)
   "D" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(D, 1))
+  flag:z = not(test_bit(D, 0))
   flag:n = 0
   flag:h = 1
 ## cb 43 00
@@ -2949,7 +2949,7 @@ text: bit     0, E (len 2)
   "E" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(E, 1))
+  flag:z = not(test_bit(E, 0))
   flag:n = 0
   flag:h = 1
 ## cb 44 00
@@ -2961,7 +2961,7 @@ text: bit     0, H (len 2)
   "H" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(H, 1))
+  flag:z = not(test_bit(H, 0))
   flag:n = 0
   flag:h = 1
 ## cb 45 00
@@ -2973,7 +2973,7 @@ text: bit     0, L (len 2)
   "L" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(L, 1))
+  flag:z = not(test_bit(L, 0))
   flag:n = 0
   flag:h = 1
 ## cb 46 00
@@ -2987,7 +2987,7 @@ text: bit     0, (HL) (len 2)
   ")" EndMemoryOperand
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit([HL].b, 1))
+  flag:z = not(test_bit([HL].b, 0))
   flag:n = 0
   flag:h = 1
 ## cb 47 00
@@ -2999,7 +2999,7 @@ text: bit     0, A (len 2)
   "A" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(A, 1))
+  flag:z = not(test_bit(A, 0))
   flag:n = 0
   flag:h = 1
 ## cb 48 00
@@ -3011,7 +3011,7 @@ text: bit     1, B (len 2)
   "B" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(B, 2))
+  flag:z = not(test_bit(B, 1))
   flag:n = 0
   flag:h = 1
 ## cb 49 00
@@ -3023,7 +3023,7 @@ text: bit     1, C (len 2)
   "C" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(C, 2))
+  flag:z = not(test_bit(C, 1))
   flag:n = 0
   flag:h = 1
 ## cb 4a 00
@@ -3035,7 +3035,7 @@ text: bit     1, D (len 2)
   "D" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(D, 2))
+  flag:z = not(test_bit(D, 1))
   flag:n = 0
   flag:h = 1
 ## cb 4b 00
@@ -3047,7 +3047,7 @@ text: bit     1, E (len 2)
   "E" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(E, 2))
+  flag:z = not(test_bit(E, 1))
   flag:n = 0
   flag:h = 1
 ## cb 4c 00
@@ -3059,7 +3059,7 @@ text: bit     1, H (len 2)
   "H" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(H, 2))
+  flag:z = not(test_bit(H, 1))
   flag:n = 0
   flag:h = 1
 ## cb 4d 00
@@ -3071,7 +3071,7 @@ text: bit     1, L (len 2)
   "L" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(L, 2))
+  flag:z = not(test_bit(L, 1))
   flag:n = 0
   flag:h = 1
 ## cb 4e 00
@@ -3085,7 +3085,7 @@ text: bit     1, (HL) (len 2)
   ")" EndMemoryOperand
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit([HL].b, 2))
+  flag:z = not(test_bit([HL].b, 1))
   flag:n = 0
   flag:h = 1
 ## cb 4f 00
@@ -3097,7 +3097,7 @@ text: bit     1, A (len 2)
   "A" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(A, 2))
+  flag:z = not(test_bit(A, 1))
   flag:n = 0
   flag:h = 1
 ## cb 50 00
@@ -3109,7 +3109,7 @@ text: bit     2, B (len 2)
   "B" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(B, 4))
+  flag:z = not(test_bit(B, 2))
   flag:n = 0
   flag:h = 1
 ## cb 51 00
@@ -3121,7 +3121,7 @@ text: bit     2, C (len 2)
   "C" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(C, 4))
+  flag:z = not(test_bit(C, 2))
   flag:n = 0
   flag:h = 1
 ## cb 52 00
@@ -3133,7 +3133,7 @@ text: bit     2, D (len 2)
   "D" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(D, 4))
+  flag:z = not(test_bit(D, 2))
   flag:n = 0
   flag:h = 1
 ## cb 53 00
@@ -3145,7 +3145,7 @@ text: bit     2, E (len 2)
   "E" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(E, 4))
+  flag:z = not(test_bit(E, 2))
   flag:n = 0
   flag:h = 1
 ## cb 54 00
@@ -3157,7 +3157,7 @@ text: bit     2, H (len 2)
   "H" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(H, 4))
+  flag:z = not(test_bit(H, 2))
   flag:n = 0
   flag:h = 1
 ## cb 55 00
@@ -3169,7 +3169,7 @@ text: bit     2, L (len 2)
   "L" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(L, 4))
+  flag:z = not(test_bit(L, 2))
   flag:n = 0
   flag:h = 1
 ## cb 56 00
@@ -3183,7 +3183,7 @@ text: bit     2, (HL) (len 2)
   ")" EndMemoryOperand
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit([HL].b, 4))
+  flag:z = not(test_bit([HL].b, 2))
   flag:n = 0
   flag:h = 1
 ## cb 57 00
@@ -3195,7 +3195,7 @@ text: bit     2, A (len 2)
   "A" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(A, 4))
+  flag:z = not(test_bit(A, 2))
   flag:n = 0
   flag:h = 1
 ## cb 58 00
@@ -3207,7 +3207,7 @@ text: bit     3, B (len 2)
   "B" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(B, 8))
+  flag:z = not(test_bit(B, 3))
   flag:n = 0
   flag:h = 1
 ## cb 59 00
@@ -3219,7 +3219,7 @@ text: bit     3, C (len 2)
   "C" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(C, 8))
+  flag:z = not(test_bit(C, 3))
   flag:n = 0
   flag:h = 1
 ## cb 5a 00
@@ -3231,7 +3231,7 @@ text: bit     3, D (len 2)
   "D" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(D, 8))
+  flag:z = not(test_bit(D, 3))
   flag:n = 0
   flag:h = 1
 ## cb 5b 00
@@ -3243,7 +3243,7 @@ text: bit     3, E (len 2)
   "E" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(E, 8))
+  flag:z = not(test_bit(E, 3))
   flag:n = 0
   flag:h = 1
 ## cb 5c 00
@@ -3255,7 +3255,7 @@ text: bit     3, H (len 2)
   "H" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(H, 8))
+  flag:z = not(test_bit(H, 3))
   flag:n = 0
   flag:h = 1
 ## cb 5d 00
@@ -3267,7 +3267,7 @@ text: bit     3, L (len 2)
   "L" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(L, 8))
+  flag:z = not(test_bit(L, 3))
   flag:n = 0
   flag:h = 1
 ## cb 5e 00
@@ -3281,7 +3281,7 @@ text: bit     3, (HL) (len 2)
   ")" EndMemoryOperand
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit([HL].b, 8))
+  flag:z = not(test_bit([HL].b, 3))
   flag:n = 0
   flag:h = 1
 ## cb 5f 00
@@ -3293,7 +3293,7 @@ text: bit     3, A (len 2)
   "A" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(A, 8))
+  flag:z = not(test_bit(A, 3))
   flag:n = 0
   flag:h = 1
 ## cb 60 00
@@ -3305,7 +3305,7 @@ text: bit     4, B (len 2)
   "B" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(B, 0x10))
+  flag:z = not(test_bit(B, 4))
   flag:n = 0
   flag:h = 1
 ## cb 61 00
@@ -3317,7 +3317,7 @@ text: bit     4, C (len 2)
   "C" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(C, 0x10))
+  flag:z = not(test_bit(C, 4))
   flag:n = 0
   flag:h = 1
 ## cb 62 00
@@ -3329,7 +3329,7 @@ text: bit     4, D (len 2)
   "D" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(D, 0x10))
+  flag:z = not(test_bit(D, 4))
   flag:n = 0
   flag:h = 1
 ## cb 63 00
@@ -3341,7 +3341,7 @@ text: bit     4, E (len 2)
   "E" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(E, 0x10))
+  flag:z = not(test_bit(E, 4))
   flag:n = 0
   flag:h = 1
 ## cb 64 00
@@ -3353,7 +3353,7 @@ text: bit     4, H (len 2)
   "H" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(H, 0x10))
+  flag:z = not(test_bit(H, 4))
   flag:n = 0
   flag:h = 1
 ## cb 65 00
@@ -3365,7 +3365,7 @@ text: bit     4, L (len 2)
   "L" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(L, 0x10))
+  flag:z = not(test_bit(L, 4))
   flag:n = 0
   flag:h = 1
 ## cb 66 00
@@ -3379,7 +3379,7 @@ text: bit     4, (HL) (len 2)
   ")" EndMemoryOperand
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit([HL].b, 0x10))
+  flag:z = not(test_bit([HL].b, 4))
   flag:n = 0
   flag:h = 1
 ## cb 67 00
@@ -3391,7 +3391,7 @@ text: bit     4, A (len 2)
   "A" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(A, 0x10))
+  flag:z = not(test_bit(A, 4))
   flag:n = 0
   flag:h = 1
 ## cb 68 00
@@ -3403,7 +3403,7 @@ text: bit     5, B (len 2)
   "B" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(B, 0x20))
+  flag:z = not(test_bit(B, 5))
   flag:n = 0
   flag:h = 1
 ## cb 69 00
@@ -3415,7 +3415,7 @@ text: bit     5, C (len 2)
   "C" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(C, 0x20))
+  flag:z = not(test_bit(C, 5))
   flag:n = 0
   flag:h = 1
 ## cb 6a 00
@@ -3427,7 +3427,7 @@ text: bit     5, D (len 2)
   "D" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(D, 0x20))
+  flag:z = not(test_bit(D, 5))
   flag:n = 0
   flag:h = 1
 ## cb 6b 00
@@ -3439,7 +3439,7 @@ text: bit     5, E (len 2)
   "E" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(E, 0x20))
+  flag:z = not(test_bit(E, 5))
   flag:n = 0
   flag:h = 1
 ## cb 6c 00
@@ -3451,7 +3451,7 @@ text: bit     5, H (len 2)
   "H" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(H, 0x20))
+  flag:z = not(test_bit(H, 5))
   flag:n = 0
   flag:h = 1
 ## cb 6d 00
@@ -3463,7 +3463,7 @@ text: bit     5, L (len 2)
   "L" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(L, 0x20))
+  flag:z = not(test_bit(L, 5))
   flag:n = 0
   flag:h = 1
 ## cb 6e 00
@@ -3477,7 +3477,7 @@ text: bit     5, (HL) (len 2)
   ")" EndMemoryOperand
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit([HL].b, 0x20))
+  flag:z = not(test_bit([HL].b, 5))
   flag:n = 0
   flag:h = 1
 ## cb 6f 00
@@ -3489,7 +3489,7 @@ text: bit     5, A (len 2)
   "A" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(A, 0x20))
+  flag:z = not(test_bit(A, 5))
   flag:n = 0
   flag:h = 1
 ## cb 70 00
@@ -3501,7 +3501,7 @@ text: bit     6, B (len 2)
   "B" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(B, 0x40))
+  flag:z = not(test_bit(B, 6))
   flag:n = 0
   flag:h = 1
 ## cb 71 00
@@ -3513,7 +3513,7 @@ text: bit     6, C (len 2)
   "C" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(C, 0x40))
+  flag:z = not(test_bit(C, 6))
   flag:n = 0
   flag:h = 1
 ## cb 72 00
@@ -3525,7 +3525,7 @@ text: bit     6, D (len 2)
   "D" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(D, 0x40))
+  flag:z = not(test_bit(D, 6))
   flag:n = 0
   flag:h = 1
 ## cb 73 00
@@ -3537,7 +3537,7 @@ text: bit     6, E (len 2)
   "E" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(E, 0x40))
+  flag:z = not(test_bit(E, 6))
   flag:n = 0
   flag:h = 1
 ## cb 74 00
@@ -3549,7 +3549,7 @@ text: bit     6, H (len 2)
   "H" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(H, 0x40))
+  flag:z = not(test_bit(H, 6))
   flag:n = 0
   flag:h = 1
 ## cb 75 00
@@ -3561,7 +3561,7 @@ text: bit     6, L (len 2)
   "L" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(L, 0x40))
+  flag:z = not(test_bit(L, 6))
   flag:n = 0
   flag:h = 1
 ## cb 76 00
@@ -3575,7 +3575,7 @@ text: bit     6, (HL) (len 2)
   ")" EndMemoryOperand
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit([HL].b, 0x40))
+  flag:z = not(test_bit([HL].b, 6))
   flag:n = 0
   flag:h = 1
 ## cb 77 00
@@ -3587,7 +3587,7 @@ text: bit     6, A (len 2)
   "A" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(A, 0x40))
+  flag:z = not(test_bit(A, 6))
   flag:n = 0
   flag:h = 1
 ## cb 78 00
@@ -3599,7 +3599,7 @@ text: bit     7, B (len 2)
   "B" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(B, 0x80))
+  flag:z = not(test_bit(B, 7))
   flag:n = 0
   flag:h = 1
 ## cb 79 00
@@ -3611,7 +3611,7 @@ text: bit     7, C (len 2)
   "C" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(C, 0x80))
+  flag:z = not(test_bit(C, 7))
   flag:n = 0
   flag:h = 1
 ## cb 7a 00
@@ -3623,7 +3623,7 @@ text: bit     7, D (len 2)
   "D" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(D, 0x80))
+  flag:z = not(test_bit(D, 7))
   flag:n = 0
   flag:h = 1
 ## cb 7b 00
@@ -3635,7 +3635,7 @@ text: bit     7, E (len 2)
   "E" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(E, 0x80))
+  flag:z = not(test_bit(E, 7))
   flag:n = 0
   flag:h = 1
 ## cb 7c 00
@@ -3647,7 +3647,7 @@ text: bit     7, H (len 2)
   "H" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(H, 0x80))
+  flag:z = not(test_bit(H, 7))
   flag:n = 0
   flag:h = 1
 ## cb 7d 00
@@ -3659,7 +3659,7 @@ text: bit     7, L (len 2)
   "L" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(L, 0x80))
+  flag:z = not(test_bit(L, 7))
   flag:n = 0
   flag:h = 1
 ## cb 7e 00
@@ -3673,7 +3673,7 @@ text: bit     7, (HL) (len 2)
   ")" EndMemoryOperand
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit([HL].b, 0x80))
+  flag:z = not(test_bit([HL].b, 7))
   flag:n = 0
   flag:h = 1
 ## cb 7f 00
@@ -3685,7 +3685,7 @@ text: bit     7, A (len 2)
   "A" Register
 info: len 2 
 llil: len 2
-  flag:z = not(test_bit(A, 0x80))
+  flag:z = not(test_bit(A, 7))
   flag:n = 0
   flag:h = 1
 ## cb 80 00
