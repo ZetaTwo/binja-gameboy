@@ -57,6 +57,7 @@ fn build_rom() -> Vec<u8> {
     put(&mut rom, 1, 0x4000, &[0x3E, 0x01, 0xC9]); // ld a, 1; ret
     put(&mut rom, 1, 0x4010, &[0x3E, 0x11, 0xC9]); // ld a, 0x11; ret
     put(&mut rom, 1, 0x4020, &[0x76, 0xC9]); // halt; ret
+    put(&mut rom, 1, 0x4030, &[0x31]);
 
     // call 0x4010; ld a, (0x4030); jp 0x4020
     put(
@@ -67,6 +68,7 @@ fn build_rom() -> Vec<u8> {
     );
     put(&mut rom, 2, 0x4010, &[0x3E, 0x22, 0xC9]); // ld a, 0x22; ret
     put(&mut rom, 2, 0x4020, &[0xC9]); // ret
+    put(&mut rom, 2, 0x4030, &[0x32]);
 
     put(&mut rom, 3, 0x4000, &[0x18, 0xFE]); // jr 0x4000
     rom
@@ -101,9 +103,14 @@ fn banks_are_mapped_and_resolved_as_snapshot() {
     for (start, section) in sections {
         writeln!(report, "section {start:#07x} {section}").unwrap();
     }
-    for (start, lines) in common::function_llil(&view) {
+    let mlil = common::function_mlil(&view);
+    for ((start, llil), (_, mlil)) in common::function_llil(&view).into_iter().zip(mlil) {
         writeln!(report, "\nfunction {start:#07x}").unwrap();
-        for line in lines {
+        for line in llil {
+            writeln!(report, "  {line}").unwrap();
+        }
+        writeln!(report, "  -- mlil").unwrap();
+        for line in mlil {
             writeln!(report, "  {line}").unwrap();
         }
     }

@@ -60,11 +60,22 @@ unsafe fn instruction_text(
             &raw mut count,
         )
     };
-    if !ok {
-        return "<no text>".into();
+    // SAFETY: on success the core returned `count` tokens.
+    if ok {
+        unsafe { take_tokens(tokens, count) }
+    } else {
+        "<no text>".into()
     }
-    // SAFETY: on success the core returned `count` tokens, each with a valid C string, which
-    // are freed exactly once below.
+}
+
+/// Joins the text of `count` instruction tokens, and frees them.
+///
+/// # Safety
+///
+/// `tokens` must be `count` tokens returned by the core, each with a valid C string, not yet
+/// freed.
+unsafe fn take_tokens(tokens: *mut sys::BNInstructionTextToken, count: usize) -> String {
+    // SAFETY: guaranteed by the caller; the tokens are freed exactly once, after the last read.
     unsafe {
         let text = std::slice::from_raw_parts(tokens, count)
             .iter()
@@ -125,6 +136,51 @@ pub fn function_llil(view: &binaryninja::binary_view::BinaryView) -> Vec<(u64, V
             } else {
                 let lines = il_lines(il, func, sys::BNGetFunctionArchitecture(func));
                 sys::BNFreeLowLevelILFunction(il);
+                lines
+            };
+            functions.push((sys::BNGetFunctionStart(func), lines));
+        }
+        sys::BNFreeFunctionList(list, count);
+    }
+    functions.sort_by_key(|(start, _)| *start);
+    functions
+}
+
+/// The analyzed MLIL of every function in `view`, ordered by start address.
+pub fn function_mlil(view: &binaryninja::binary_view::BinaryView) -> Vec<(u64, Vec<String>)> {
+    let mut functions = Vec::new();
+    // SAFETY: as in `function_llil`; each MLIL function is released after its last use, and
+    // every instruction index is below its count.
+    unsafe {
+        let mut count = 0;
+        let list = sys::BNGetAnalysisFunctionList(view.handle, &raw mut count);
+        for &func in std::slice::from_raw_parts(list, count) {
+            let il = sys::BNGetFunctionMediumLevelIL(func);
+            let lines = if il.is_null() {
+                vec!["<no MLIL>".into()]
+            } else {
+                let arch = sys::BNGetFunctionArchitecture(func);
+                let lines = (0..sys::BNGetMediumLevelILInstructionCount(il))
+                    .map(|i| {
+                        let mut tokens = ptr::null_mut();
+                        let mut count = 0;
+                        let ok = sys::BNGetMediumLevelILInstructionText(
+                            il,
+                            func,
+                            arch,
+                            i,
+                            &raw mut tokens,
+                            &raw mut count,
+                            ptr::null_mut(),
+                        );
+                        if ok {
+                            take_tokens(tokens, count)
+                        } else {
+                            "<no text>".into()
+                        }
+                    })
+                    .collect();
+                sys::BNFreeMediumLevelILFunction(il);
                 lines
             };
             functions.push((sys::BNGetFunctionStart(func), lines));

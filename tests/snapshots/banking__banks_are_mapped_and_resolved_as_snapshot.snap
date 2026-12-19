@@ -25,42 +25,68 @@ section 0x38000 .synthetic_builtins External
 
 function 0x00000
   <return> tailcall(0x8)
+  -- mlil
+  tailcall(0x8, stack = &__return_addr)
 
 function 0x00008
   <return> tailcall(0x10)
+  -- mlil
+  tailcall(0x10, stack = &__return_addr)
 
 function 0x00010
   <return> tailcall(0x18)
+  -- mlil
+  tailcall(0x18, stack = &__return_addr)
 
 function 0x00018
   <return> tailcall(0x20)
+  -- mlil
+  tailcall(0x20, stack = &__return_addr)
 
 function 0x00020
   <return> tailcall(0x28)
+  -- mlil
+  tailcall(0x28, stack = &__return_addr)
 
 function 0x00028
   <return> tailcall(0x30)
+  -- mlil
+  tailcall(0x30, stack = &__return_addr)
 
 function 0x00030
   <return> tailcall(0x38)
+  -- mlil
+  tailcall(0x38, stack = &__return_addr)
 
 function 0x00038
   <return> tailcall(0x40)
+  -- mlil
+  tailcall(0x40, stack = &__return_addr)
 
 function 0x00040
   <return> tailcall(0x48)
+  -- mlil
+  tailcall(0x48, stack = &__return_addr)
 
 function 0x00048
   <return> tailcall(0x50)
+  -- mlil
+  tailcall(0x50, stack = &__return_addr)
 
 function 0x00050
   <return> tailcall(0x58)
+  -- mlil
+  tailcall(0x58, stack = &__return_addr)
 
 function 0x00058
   <return> tailcall(0x60)
+  -- mlil
+  tailcall(0x60, stack = &__return_addr)
 
 function 0x00060
   <return> tailcall(0x100)
+  -- mlil
+  tailcall(0x100, stack = &__return_addr)
 
 function 0x00100
   goto 1 @ 0x150
@@ -72,29 +98,55 @@ function 0x00100
   call(0x1b0)
   goto 8 @ 0x162
   goto 8
+  -- mlil
+  goto 1 @ 0x150
+  call(0x4000, stack = &__return_addr)
+  call(0x170, stack = &__return_addr)
+  call(0x180, stack = &__return_addr)
+  call(0x190, stack = &__return_addr)
+  call(0x1a0, stack = &__return_addr)
+  call(0x1b0, stack = &__return_addr)
+  goto 8 @ 0x162
+  goto 8
 
 function 0x00170
   A = 2
   [0x2000].b = A
   call(0x24010)
   <return> jump(pop)
+  -- mlil
+  [0x2000].b = 2
+  call(0x4010, stack = &__return_addr)
+  return 
 
 function 0x00180
   HL = 0x2000
   [HL {0x2000}].b = 3
   <return> tailcall(0x34000)
+  -- mlil
+  [0x2000].b = 3
+  tailcall(0x4000, stack = &__return_addr)
 
 function 0x00190
   A = 2
   [0x2000].b = A
   A = [0x24030].b
   <return> jump(pop)
+  -- mlil
+  [0x2000].b = 2
+  A = 0x31
+  return 
 
 function 0x001a0
   A = [0xc000].b
   [0x2000].b = A
   call(0x4010)
   <return> jump(pop)
+  -- mlil
+  A = [0xc000].b
+  [0x2000].b = A
+  call(0x4010, stack = &__return_addr)
+  return 
 
 function 0x001b0
   A = 2
@@ -104,26 +156,49 @@ function 0x001b0
   halt()
   <return> jump(pop)
   <return> jump(pop)
+  -- mlil
+  [0x2000].b = 2
+  if (true) then 2 @ 0x4020 else 4 @ 0x1b9
+  halt()
+  return 
+  return 
 
 function 0x04000
   A = 1
   <return> jump(pop)
+  -- mlil
+  A = 1
+  return 
 
 function 0x04010
   A = 0x11
   <return> jump(pop)
+  -- mlil
+  A = 0x11
+  return 
 
 function 0x24000
   call(0x24010)
   A = [0x24030].b
   <return> jump(pop)
+  -- mlil
+  call(0x4010, stack = &__return_addr)
+  A = 0x31
+  return 
 
 function 0x24010
   A = 0x22
   <return> jump(pop)
+  -- mlil
+  A = 0x22
+  return 
 
 function 0x24020
   <return> jump(pop)
+  -- mlil
+  return 
 
 function 0x34000
+  goto 0
+  -- mlil
   goto 0
