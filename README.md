@@ -16,6 +16,9 @@ For a list of changes, read the [changelog](CHANGELOG).
   to LLIL, with flags computed as described by Pan Docs and gbz80(7)
 * The "Gameboy ROM" view, which recognizes ROMs by the logo in the cartridge header
 * IO register, interrupt handler and entry point symbols
+* Flag enums, named as in [hardware.inc](https://github.com/gbdev/hardware.inc), for the IO
+  registers whose bits are independent flags (LCDC, STAT, IE, IF, SC, NR52 and KEY1), so the
+  decompiler shows for example `LCDC = LCDC_ENABLE | LCDC_BG`
 * A `cartridge_header` type on the header at `0x104`, and a log message when the header or
   global checksum does not match the ROM
 * ROM banking:

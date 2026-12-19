@@ -1,14 +1,17 @@
 //! Binary view for Game Boy ROM images.
 
+use std::num::NonZeroUsize;
+
 use binaryninja::architecture::{ArchitectureExt, CoreArchitecture};
 use binaryninja::binary_view::{
     BinaryView, BinaryViewBase, CustomBinaryView, CustomBinaryViewType,
 };
 use binaryninja::platform::Platform;
+use binaryninja::rc::Ref;
 use binaryninja::section::{SectionBuilder, Semantics};
 use binaryninja::segment::{SegmentBuilder, SegmentFlags};
 use binaryninja::symbol::{SymbolBuilder, SymbolType};
-use binaryninja::types::{MemberAccess, MemberScope, StructureBuilder, Type};
+use binaryninja::types::{EnumerationBuilder, MemberAccess, MemberScope, StructureBuilder, Type};
 use binaryninja::Endianness;
 
 use crate::arch::ARCH_NAME;
@@ -17,7 +20,8 @@ use crate::cartridge::{
     HEADER_FIELDS,
 };
 use crate::hardware::{
-    bank_addresses, bank_at, BANK_SIZE, INTERRUPT_HANDLERS, IO_REGISTERS, RAM_REGIONS, START_ADDR,
+    bank_addresses, bank_at, BANK_SIZE, INTERRUPT_HANDLERS, IO_REGISTERS, IO_REGISTER_FLAGS,
+    RAM_REGIONS, START_ADDR,
 };
 
 const ROM_SIG_OFFSET: u64 = 0x104;
@@ -146,10 +150,14 @@ impl CustomBinaryView for GameboyRomView {
             );
         }
 
-        let byte = Type::int(1, true);
+        let byte = Type::int(1, false);
         for (address, name) in IO_REGISTERS {
+            let ty = match IO_REGISTER_FLAGS.iter().find(|(a, _)| *a == address) {
+                Some((_, flags)) => define_flags(view, name, flags),
+                None => byte.clone(),
+            };
             let symbol = SymbolBuilder::new(SymbolType::Data, name, address).create();
-            view.define_auto_symbol_with_type(&symbol, &platform, &*byte);
+            view.define_auto_symbol_with_type(&symbol, &platform, &*ty);
         }
 
         define_header(view, &platform);
@@ -192,6 +200,17 @@ fn check_checksums(rom: &[u8]) {
     if computed != stored {
         tracing::info!("global checksum is {stored:#06x} but the ROM sums to {computed:#06x}");
     }
+}
+
+/// Defines a flag enum for IO register `register`, and returns it as a named type.
+fn define_flags(view: &BinaryView, register: &str, flags: &[(&str, u64)]) -> Ref<Type> {
+    let mut builder = EnumerationBuilder::new();
+    for &(name, bit) in flags {
+        builder.insert(name, bit);
+    }
+    let ty = Type::enumeration(&builder.finalize(), NonZeroUsize::MIN, false);
+    let name = view.define_auto_type(format!("{register}_flags"), TYPE_SOURCE, &ty);
+    Type::named_type_from_type(name, &ty)
 }
 
 /// Types the cartridge header after the entry point.

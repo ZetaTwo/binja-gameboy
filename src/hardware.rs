@@ -175,6 +175,71 @@ pub const IO_REGISTERS: [(u64, &str); 76] = [
     (0xFFFF, "IE"),
 ];
 
+/// The flags of the IO registers whose bits are independent flags: (address, flags), with the
+/// names of the masks in hardware.inc 6.0.0. Registers with multi-bit fields, like TAC, JOYP or
+/// the palettes, are left out, and so are STAT's mode bits: a flag enum would show their values
+/// as combinations of flags that do not exist.
+pub const IO_REGISTER_FLAGS: [(u64, &[(&str, u64)]); 7] = [
+    (
+        0xFF02,
+        &[("SC_START", 0x80), ("SC_SPEED", 0x02), ("SC_SOURCE", 0x01)],
+    ),
+    (
+        0xFF0F,
+        &[
+            ("IF_JOYPAD", 0x10),
+            ("IF_SERIAL", 0x08),
+            ("IF_TIMER", 0x04),
+            ("IF_STAT", 0x02),
+            ("IF_VBLANK", 0x01),
+        ],
+    ),
+    (
+        0xFF26,
+        &[
+            ("AUDENA_ON", 0x80),
+            ("AUDENA_CH4_ON", 0x08),
+            ("AUDENA_CH3_ON", 0x04),
+            ("AUDENA_CH2_ON", 0x02),
+            ("AUDENA_CH1_ON", 0x01),
+        ],
+    ),
+    (
+        0xFF40,
+        &[
+            ("LCDC_ENABLE", 0x80),
+            ("LCDC_WIN_MAP", 0x40),
+            ("LCDC_WINDOW", 0x20),
+            ("LCDC_BLOCKS", 0x10),
+            ("LCDC_BG_MAP", 0x08),
+            ("LCDC_OBJ_SIZE", 0x04),
+            ("LCDC_OBJS", 0x02),
+            ("LCDC_BG", 0x01),
+        ],
+    ),
+    (
+        0xFF41,
+        &[
+            ("STAT_LYC", 0x40),
+            ("STAT_MODE_2", 0x20),
+            ("STAT_MODE_1", 0x10),
+            ("STAT_MODE_0", 0x08),
+            ("STAT_LYC_EQ", 0x04),
+        ],
+    ),
+    (0xFF4D, &[("SPD_DOUBLE", 0x80), ("SPD_PREPARE", 0x01)]),
+    (
+        0xFFFF,
+        &[
+            ("IE_JOYPAD", 0x10),
+            ("IE_SERIAL", 0x08),
+            ("IE_TIMER", 0x04),
+            ("IE_STAT", 0x02),
+            ("IE_VBLANK", 0x01),
+        ],
+    ),
+];
+
 /// The display name of a high memory address, as accessed by `LDH`.
 pub fn io_register_name(addr: u64) -> String {
     if (0xFF80..=0xFFFE).contains(&addr) {
@@ -237,6 +302,19 @@ mod tests {
     fn addresses_outside_rom_have_no_bank() {
         for address in [0x8000, 0xFFFF, 0x1_4000, 0x2_0000, 0x2_8000] {
             assert_eq!(bank_at(address), None, "{address:#x}");
+        }
+    }
+
+    #[test]
+    fn io_register_flags_are_distinct_bits_of_named_registers() {
+        for (address, flags) in IO_REGISTER_FLAGS {
+            assert!(IO_REGISTERS.iter().any(|(a, _)| *a == address));
+            let mut seen = 0;
+            for (_, bit) in flags {
+                assert_eq!(bit.count_ones(), 1);
+                assert_eq!(seen & bit, 0);
+                seen |= bit;
+            }
         }
     }
 
