@@ -2184,8 +2184,11 @@ text: add     SP, 0x11bb (len 2)
   "0x11bb" PossibleAddress { value: 4539, size: None, operand: Some(4294967295) }
 info: len 2 
 llil: len 2
-  SP = add.w{nhc}(SP, sx.w(-0x7b))
+  flag:h = test_bit((SP & 0xf) + 5, 4)
+  flag:c = test_bit((SP & 0xff) + 0x85, 8)
   flag:z = 0
+  flag:n = 0
+  SP = SP + sx.w(-0x7b)
 ## e9 85 ff
 text: jp      (HL) (len 1)
   "jp" Instruction
@@ -2319,8 +2322,11 @@ text: ld      HL, SP+-0x7b (len 2)
   "-0x7b" PossibleAddress { value: 18446744073709551493, size: None, operand: Some(4294967295) }
 info: len 2 
 llil: len 2
-  HL = add.w{nhc}(SP, sx.w(-0x7b))
+  flag:h = test_bit((SP & 0xf) + 5, 4)
+  flag:c = test_bit((SP & 0xff) + 0x85, 8)
   flag:z = 0
+  flag:n = 0
+  HL = SP + sx.w(-0x7b)
 ## f9 85 ff
 text: ld      SP, HL (len 1)
   "ld" Instruction

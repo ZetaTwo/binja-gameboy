@@ -186,19 +186,32 @@ pub fn lift_instruction(insn: &Instruction, addr: u64, il: &Il) -> bool {
         0x08 => il
             .store(2, il.const_ptr(insn.imm16()), il.reg(2, Register::SP))
             .append(),
-        // ADD SP, r8 and LD HL, SP+r8
+        // ADD SP, r8 and LD HL, SP+r8. H and C come from adding the unsigned offset byte to the
+        // low byte of SP, so the default flags of a 16-bit add do not apply.
         0xE8 | 0xF8 => {
+            let byte = insn.imm8();
+            let carry_from_low_bits = |bits: u64| {
+                let mask = (1 << bits) - 1;
+                let sum = il.add(
+                    2,
+                    il.and(2, il.reg(2, Register::SP), il.const_int(2, mask)),
+                    il.const_int(2, byte & mask),
+                );
+                il.test_bit(2, sum, il.const_int(2, bits))
+            };
+            il.set_flag(Flag::H, carry_from_low_bits(4)).append();
+            il.set_flag(Flag::C, carry_from_low_bits(8)).append();
+            set_flag_const(il, Flag::Z, 0);
+            set_flag_const(il, Flag::N, 0);
+
             let offset = il.sx(2, il.const_int(1, insn.rel8().cast_unsigned()));
-            let sum = il
-                .add(2, il.reg(2, Register::SP), offset)
-                .with_flag_write(FlagWrite::Nhc);
+            let sum = il.add(2, il.reg(2, Register::SP), offset);
             let dest = if opcode == 0xE8 {
                 Register::SP
             } else {
                 Register::HL
             };
             il.set_reg(2, dest, sum).append();
-            set_flag_const(il, Flag::Z, 0);
         }
         0xF9 => il
             .set_reg(2, Register::SP, il.reg(2, Register::HL))

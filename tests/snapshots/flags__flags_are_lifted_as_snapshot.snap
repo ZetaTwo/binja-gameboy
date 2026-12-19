@@ -241,23 +241,20 @@ expression: report
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)
 ## add sp, 5
-  temp0.w = SP {__return_addr}
-  temp1.w = sx.w(5)
-  SP = SP + sx.w(5)
-  flag:n = 0
-  flag:h = test_bit((0xfff & temp0.w) + (0xfff & temp1.w), 0xc)
-  flag:c = temp0.w + temp1.w u< temp0.w
+  flag:h = test_bit((SP & 0xf) + 5, 4)
+  flag:c = test_bit((SP & 0xff) + 5, 8)
   flag:z = 0
+  flag:n = 0
+  SP = SP + sx.w(5)
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)
 ## ld hl, sp+5
-  temp0.w = sx.w(5)
-  HL = SP + sx.w(5) {arg_5}
-  flag:n = 0
-  flag:h = test_bit((0xfff & SP) + (0xfff & temp0.w), 0xc)
-  flag:c = SP + temp0.w u< SP
+  flag:h = test_bit((SP & 0xf) + 5, 4)
+  flag:c = test_bit((SP & 0xff) + 5, 8)
   flag:z = 0
+  flag:n = 0
+  HL = SP + sx.w(5) {arg_5}
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)
