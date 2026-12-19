@@ -2135,7 +2135,7 @@ info: len 1
 llil: len 1
   HL = pop
 ## e2 85 ff
-text: ld      (C), A (len 2)
+text: ld      (C), A (len 1)
   "ld" Instruction
   "      " Indentation
   "(" BeginMemoryOperand
@@ -2143,8 +2143,8 @@ text: ld      (C), A (len 2)
   ")" EndMemoryOperand
   ", " OperandSeparator
   "A" Register
-info: len 2 
-llil: len 2
+info: len 1 
+llil: len 1
   [0xff00 + zx.w(C)].b = A
 ## e3 85 ff
 text: <invalid>
@@ -2265,7 +2265,7 @@ llil: len 1
   flag:c = test_bit(temp0.b, 4)
   A = pop.b
 ## f2 85 ff
-text: ld      A, (C) (len 2)
+text: ld      A, (C) (len 1)
   "ld" Instruction
   "      " Indentation
   "A" Register
@@ -2273,8 +2273,8 @@ text: ld      A, (C) (len 2)
   "(" BeginMemoryOperand
   "C" Register
   ")" EndMemoryOperand
-info: len 2 
-llil: len 2
+info: len 1 
+llil: len 1
   A = [0xff00 + zx.w(C)].b
 ## f3 85 ff
 text: di (len 1)

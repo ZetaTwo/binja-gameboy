@@ -22,11 +22,11 @@ expression: report
   undefined
 ## ldh (c), a
   [0xff00 + zx.w(C)].b = A
-  BC = BC + 1
+  A = 3
   <return> jump(pop)
 ## ldh a, (c)
   A = [0xff00 + zx.w(C)].b
-  B = B + 1
+  B = 4
   <return> jump(pop)
 ## stop
   stop()
