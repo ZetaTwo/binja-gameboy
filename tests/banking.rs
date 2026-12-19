@@ -19,7 +19,8 @@ fn put(rom: &mut [u8], bank: usize, offset: usize, code: &[u8]) {
     rom[start..start + code.len()].copy_from_slice(code);
 }
 
-/// A four-bank MBC5 ROM. Bank 0 calls into the switchable region without selecting a bank;
+/// A four-bank MBC5 ROM. Bank 0 calls into the switchable region without selecting a bank,
+/// and after selecting banks 2 and 3 with constants and once with a value it cannot know;
 /// bank 2 calls, jumps to and reads from its own switchable region. Bank 1 has different code
 /// at the same CPU addresses, so a wrong bank shows up in the LLIL.
 fn build_rom() -> Vec<u8> {
@@ -27,8 +28,26 @@ fn build_rom() -> Vec<u8> {
     rom[0x147] = 0x19; // MBC5
     rom[0x148] = 0x01; // 64 KiB, four banks
 
-    put(&mut rom, 0, 0x100, &[0xC3, 0x50, 0x01]); // jp 0x0150
-    put(&mut rom, 0, 0x150, &[0xCD, 0x00, 0x40, 0x18, 0xFE]); // call 0x4000; jr 0x0153
+    // jp 0x0150
+    put(&mut rom, 0, 0x100, &[0xC3, 0x50, 0x01]);
+    // call 0x4000; call 0x0170; call 0x0180; call 0x0190; call 0x01A0; jr 0x015F
+    let main = [
+        0xCD, 0x00, 0x40, 0xCD, 0x70, 0x01, 0xCD, 0x80, 0x01, 0xCD, 0x90, 0x01, 0xCD, 0xA0, 0x01,
+        0x18, 0xFE,
+    ];
+    put(&mut rom, 0, 0x150, &main);
+    // ld a, 2; ld (0x2000), a; call 0x4010; ret
+    let call_bank_2 = [0x3E, 0x02, 0xEA, 0x00, 0x20, 0xCD, 0x10, 0x40, 0xC9];
+    put(&mut rom, 0, 0x170, &call_bank_2);
+    // ld hl, 0x2000; ld (hl), 3; jp 0x4000
+    let jump_bank_3 = [0x21, 0x00, 0x20, 0x36, 0x03, 0xC3, 0x00, 0x40];
+    put(&mut rom, 0, 0x180, &jump_bank_3);
+    // ld a, 2; ld (0x2000), a; ld a, (0x4030); ret
+    let load_bank_2 = [0x3E, 0x02, 0xEA, 0x00, 0x20, 0xFA, 0x30, 0x40, 0xC9];
+    put(&mut rom, 0, 0x190, &load_bank_2);
+    // ld a, (0xC000); ld (0x2000), a; call 0x4010; ret: the bank is not known
+    let call_unknown_bank = [0xFA, 0x00, 0xC0, 0xEA, 0x00, 0x20, 0xCD, 0x10, 0x40, 0xC9];
+    put(&mut rom, 0, 0x1A0, &call_unknown_bank);
 
     put(&mut rom, 1, 0x4000, &[0x3E, 0x01, 0xC9]); // ld a, 1; ret
     put(&mut rom, 1, 0x4010, &[0x3E, 0x11, 0xC9]); // ld a, 0x11; ret
