@@ -156,7 +156,7 @@ function 0x0018
   <return> tailcall(0x20)
 
 function 0x0020
-  jump([HL].w)
+  jump(HL)
 
 function 0x0028
   [HL].b = A

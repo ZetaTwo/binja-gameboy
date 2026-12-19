@@ -18,8 +18,7 @@ expression: report
   <return> jump(pop)
 ## jp hl
   HL = 0x300
-  jump([HL {0x300}].w => 2 @ 0x10030)
-  undefined
+  <return> tailcall(HL)
 ## ldh (c), a
   [0xff00 + zx.w(C)].b = A
   A = 3

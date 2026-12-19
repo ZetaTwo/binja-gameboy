@@ -2198,7 +2198,7 @@ text: jp      (HL) (len 1)
   ")" EndMemoryOperand
 info: len 1 Indirect
 llil: len 1
-  jump([HL].w)
+  jump(HL)
 ## ea 85 ff
 text: ld      (0xff85), A (len 3)
   "ld" Instruction

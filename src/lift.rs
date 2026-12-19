@@ -303,8 +303,8 @@ pub fn lift_instruction(insn: &Instruction, addr: u64, il: &Il) -> bool {
         0xC2 | 0xCA | 0xD2 | 0xDA => {
             branch_conditional(il, condition(il, opcode), insn.imm16(), next);
         }
-        // JP (HL) is lifted as a jump through memory at HL, matching the Python plugin.
-        0xE9 => il.jump(il.load(2, il.reg(2, Register::HL))).append(),
+        // JP (HL) jumps to the address in HL; the parentheses are Z80 notation, not a load
+        0xE9 => il.jump(il.reg(2, Register::HL)).append(),
         0xCD => il.call(il.const_ptr(insn.imm16())).append(),
         0xC4 | 0xCC | 0xD4 | 0xDC => {
             let mut taken = LowLevelILLabel::new();
