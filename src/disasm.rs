@@ -74,7 +74,7 @@ fn atom_token(insn: &Instruction, atom: Atom, addr: u64) -> InstructionTextToken
             possible_address(signed_hex(value), value.cast_unsigned())
         }
         Atom::RstVector(vector) => InstructionTextToken::new(
-            format!("irs_usr{}", vector / 8),
+            format!("isr_usr{}", vector / 8),
             Kind::AddressDisplay {
                 address: u64::from(vector),
             },

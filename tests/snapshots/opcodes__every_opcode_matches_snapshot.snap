@@ -1908,10 +1908,10 @@ info: len 2
 llil: len 2
   A = add.b{*}(A, 0x85)
 ## c7 85 ff
-text: rst     irs_usr0 (len 1)
+text: rst     isr_usr0 (len 1)
   "rst" Instruction
   "     " Indentation
-  "irs_usr0" AddressDisplay { address: 0 }
+  "isr_usr0" AddressDisplay { address: 0 }
 info: len 1 
 llil: len 1
   call(0x0)
@@ -1973,10 +1973,10 @@ info: len 2
 llil: len 2
   A = adc.b{*}(A, 0x85, flag:c)
 ## cf 85 ff
-text: rst     irs_usr1 (len 1)
+text: rst     isr_usr1 (len 1)
   "rst" Instruction
   "     " Indentation
-  "irs_usr1" AddressDisplay { address: 8 }
+  "isr_usr1" AddressDisplay { address: 8 }
 info: len 1 
 llil: len 1
   call(0x8)
@@ -2042,10 +2042,10 @@ info: len 2
 llil: len 2
   A = sub.b{*}(A, 0x85)
 ## d7 85 ff
-text: rst     irs_usr2 (len 1)
+text: rst     isr_usr2 (len 1)
   "rst" Instruction
   "     " Indentation
-  "irs_usr2" AddressDisplay { address: 16 }
+  "isr_usr2" AddressDisplay { address: 16 }
 info: len 1 
 llil: len 1
   call(0x10)
@@ -2107,10 +2107,10 @@ info: len 2
 llil: len 2
   A = sbb.b{*}(A, 0x85, flag:c)
 ## df 85 ff
-text: rst     irs_usr3 (len 1)
+text: rst     isr_usr3 (len 1)
   "rst" Instruction
   "     " Indentation
-  "irs_usr3" AddressDisplay { address: 24 }
+  "isr_usr3" AddressDisplay { address: 24 }
 info: len 1 
 llil: len 1
   call(0x18)
@@ -2171,10 +2171,10 @@ info: len 2
 llil: len 2
   A = and.b{*}(A, 0x85)
 ## e7 85 ff
-text: rst     irs_usr4 (len 1)
+text: rst     isr_usr4 (len 1)
   "rst" Instruction
   "     " Indentation
-  "irs_usr4" AddressDisplay { address: 32 }
+  "isr_usr4" AddressDisplay { address: 32 }
 info: len 1 
 llil: len 1
   call(0x20)
@@ -2232,10 +2232,10 @@ info: len 2
 llil: len 2
   A = xor.b{*}(A, 0x85)
 ## ef 85 ff
-text: rst     irs_usr5 (len 1)
+text: rst     isr_usr5 (len 1)
   "rst" Instruction
   "     " Indentation
-  "irs_usr5" AddressDisplay { address: 40 }
+  "isr_usr5" AddressDisplay { address: 40 }
 info: len 1 
 llil: len 1
   call(0x28)
@@ -2304,10 +2304,10 @@ info: len 2
 llil: len 2
   A = or.b{*}(A, 0x85)
 ## f7 85 ff
-text: rst     irs_usr6 (len 1)
+text: rst     isr_usr6 (len 1)
   "rst" Instruction
   "     " Indentation
-  "irs_usr6" AddressDisplay { address: 48 }
+  "isr_usr6" AddressDisplay { address: 48 }
 info: len 1 
 llil: len 1
   call(0x30)
@@ -2369,10 +2369,10 @@ info: len 2
 llil: len 2
   sub.b{*}(A, 0x85)
 ## ff 85 ff
-text: rst     irs_usr7 (len 1)
+text: rst     isr_usr7 (len 1)
   "rst" Instruction
   "     " Indentation
-  "irs_usr7" AddressDisplay { address: 56 }
+  "isr_usr7" AddressDisplay { address: 56 }
 info: len 1 
 llil: len 1
   call(0x38)
