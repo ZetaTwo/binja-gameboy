@@ -2779,7 +2779,8 @@ text: swap    B (len 2)
   "B" Register
 info: len 2 
 llil: len 2
-  B = ror.b{*}(B, 4)
+  B = ror.b{znh}(B, 4)
+  flag:c = 0
 ## cb 31 00
 text: swap    C (len 2)
   "swap" Instruction
@@ -2787,7 +2788,8 @@ text: swap    C (len 2)
   "C" Register
 info: len 2 
 llil: len 2
-  C = ror.b{*}(C, 4)
+  C = ror.b{znh}(C, 4)
+  flag:c = 0
 ## cb 32 00
 text: swap    D (len 2)
   "swap" Instruction
@@ -2795,7 +2797,8 @@ text: swap    D (len 2)
   "D" Register
 info: len 2 
 llil: len 2
-  D = ror.b{*}(D, 4)
+  D = ror.b{znh}(D, 4)
+  flag:c = 0
 ## cb 33 00
 text: swap    E (len 2)
   "swap" Instruction
@@ -2803,7 +2806,8 @@ text: swap    E (len 2)
   "E" Register
 info: len 2 
 llil: len 2
-  E = ror.b{*}(E, 4)
+  E = ror.b{znh}(E, 4)
+  flag:c = 0
 ## cb 34 00
 text: swap    H (len 2)
   "swap" Instruction
@@ -2811,7 +2815,8 @@ text: swap    H (len 2)
   "H" Register
 info: len 2 
 llil: len 2
-  H = ror.b{*}(H, 4)
+  H = ror.b{znh}(H, 4)
+  flag:c = 0
 ## cb 35 00
 text: swap    L (len 2)
   "swap" Instruction
@@ -2819,7 +2824,8 @@ text: swap    L (len 2)
   "L" Register
 info: len 2 
 llil: len 2
-  L = ror.b{*}(L, 4)
+  L = ror.b{znh}(L, 4)
+  flag:c = 0
 ## cb 36 00
 text: swap    (HL) (len 2)
   "swap" Instruction
@@ -2829,7 +2835,8 @@ text: swap    (HL) (len 2)
   ")" EndMemoryOperand
 info: len 2 
 llil: len 2
-  [HL].b = ror.b{*}([HL].b, 4)
+  [HL].b = ror.b{znh}([HL].b, 4)
+  flag:c = 0
 ## cb 37 00
 text: swap    A (len 2)
   "swap" Instruction
@@ -2837,7 +2844,8 @@ text: swap    A (len 2)
   "A" Register
 info: len 2 
 llil: len 2
-  A = ror.b{*}(A, 4)
+  A = ror.b{znh}(A, 4)
+  flag:c = 0
 ## cb 38 00
 text: srl     B (len 2)
   "srl" Instruction

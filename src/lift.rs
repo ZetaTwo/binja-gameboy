@@ -412,7 +412,7 @@ fn lift_cb(opcode: u8, il: &Il) {
                 // SWAP exchanges nybbles, which is a rotate by 4
                 6 => il
                     .ror(1, src, il.const_int(1, 4))
-                    .with_flag_write(FlagWrite::All),
+                    .with_flag_write(FlagWrite::Znh),
                 _ => il.lsr(1, src, one).with_flag_write(FlagWrite::All),
             }
         }
@@ -428,6 +428,10 @@ fn lift_cb(opcode: u8, il: &Il) {
         _ => il.or(1, read8(il, op), il.const_int(1, 1 << bit)),
     };
     write8(il, op, value.build());
+    if opcode & 0xF8 == 0x30 {
+        // SWAP clears C
+        set_flag_const(il, Flag::C, 0);
+    }
 }
 
 fn operand_expr<'a>(
@@ -465,10 +469,7 @@ where
 }
 
 /// Flag values the default flag lifting does not model for this architecture.
-#[expect(
-    clippy::match_same_arms,
-    reason = "Z for XOR and C for ROR reproduce bugs in the Python plugin"
-)]
+#[expect(clippy::match_same_arms, reason = "the arms are grouped by flag")]
 pub fn lift_flag_write<'a, A>(
     arch: &A,
     flag: Flag,
@@ -565,7 +566,7 @@ where
                 .build(),
         ),
         (Flag::C, Op::Ror(size, l, _)) => Some(
-            il.test_bit(1, operand_expr(il, *size, l), il.const_int(1, 7))
+            il.test_bit(1, operand_expr(il, *size, l), il.const_int(1, 0))
                 .build(),
         ),
         _ => None,

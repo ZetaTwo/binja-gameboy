@@ -115,7 +115,7 @@ expression: report
   A = ror.b(A, 1)
   flag:n = 0
   flag:h = 0
-  flag:c = test_bit(temp0.b, 7)
+  flag:c = test_bit(temp0.b, 0)
   flag:z = 0
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
@@ -154,7 +154,7 @@ expression: report
   flag:z = ror.b(temp0.b, 1) == 0
   flag:n = 0
   flag:h = 0
-  flag:c = test_bit(temp0.b, 7)
+  flag:c = test_bit(temp0.b, 0)
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)
@@ -202,7 +202,7 @@ expression: report
   flag:z = ror.b(temp0.b, 4) == 0
   flag:n = 0
   flag:h = 0
-  flag:c = test_bit(temp0.b, 7)
+  flag:c = 0
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)
