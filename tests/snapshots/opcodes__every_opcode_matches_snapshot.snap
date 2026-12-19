@@ -295,7 +295,7 @@ text: jr      NZ, 0x11bb (len 2)
   "NZ" Text
   ", " OperandSeparator
   "0x11bb" PossibleAddress { value: 4539, size: None, operand: Some(4294967295) }
-info: len 2 True(1236) False(11bb)
+info: len 2 True(11bb) False(1236)
 llil: len 2
   if (!=) then 1 else 2
   jump(0x11bb)
@@ -447,7 +447,7 @@ text: jr      NC, 0x11bb (len 2)
   "NC" Text
   ", " OperandSeparator
   "0x11bb" PossibleAddress { value: 4539, size: None, operand: Some(4294967295) }
-info: len 2 True(1236) False(11bb)
+info: len 2 True(11bb) False(1236)
 llil: len 2
   if (not(flag:c)) then 1 else 2
   jump(0x11bb)
@@ -1864,7 +1864,7 @@ text: jp      NZ, 0xff85 (len 3)
   "NZ" Text
   ", " OperandSeparator
   "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
-info: len 3 True(1237) False(ff85)
+info: len 3 True(ff85) False(1237)
 llil: len 3
   if (!=) then 1 else 2
   jump(0xff85)
@@ -2002,7 +2002,7 @@ text: jp      NC, 0xff85 (len 3)
   "NC" Text
   ", " OperandSeparator
   "0xff85" PossibleAddress { value: 65413, size: None, operand: Some(4294967295) }
-info: len 3 True(1237) False(ff85)
+info: len 3 True(ff85) False(1237)
 llil: len 3
   if (not(flag:c)) then 1 else 2
   jump(0xff85)

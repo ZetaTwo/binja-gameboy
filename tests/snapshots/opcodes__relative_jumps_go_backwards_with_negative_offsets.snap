@@ -9,7 +9,7 @@ text: jr      NZ, 0x1234 (len 2)
   "NZ" Text
   ", " OperandSeparator
   "0x1234" PossibleAddress { value: 4660, size: None, operand: Some(4294967295) }
-info: len 2 True(1236) False(1234)
+info: len 2 True(1234) False(1236)
 llil: len 2
   if (!=) then 1 else 2
   jump(0x1234)

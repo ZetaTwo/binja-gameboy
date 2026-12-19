@@ -86,14 +86,13 @@ impl Architecture for Lr35902 {
         let mut info = InstructionInfo::new(insn.len(), 0);
         let next = insn.next_addr(addr);
 
-        // For NZ/NC the "true" edge is the fall-through.
         match data[0] {
             0x18 => info.add_branch(BranchKind::Unconditional(insn.relative_target(addr))),
-            0x28 | 0x38 => add_conditional_branch(&mut info, insn.relative_target(addr), next),
-            0x20 | 0x30 => add_conditional_branch(&mut info, next, insn.relative_target(addr)),
+            0x20 | 0x28 | 0x30 | 0x38 => {
+                add_conditional_branch(&mut info, insn.relative_target(addr), next);
+            }
             0xC3 => info.add_branch(BranchKind::Unconditional(insn.imm16())),
-            0xCA | 0xDA => add_conditional_branch(&mut info, insn.imm16(), next),
-            0xC2 | 0xD2 => add_conditional_branch(&mut info, next, insn.imm16()),
+            0xC2 | 0xCA | 0xD2 | 0xDA => add_conditional_branch(&mut info, insn.imm16(), next),
             0xE9 => info.add_branch(BranchKind::Indirect),
             0xC9 | 0xD9 => info.add_branch(BranchKind::FunctionReturn),
             // A conditional return falls through when the condition does not hold
