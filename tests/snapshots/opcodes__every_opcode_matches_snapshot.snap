@@ -2238,7 +2238,7 @@ text: rst     irs_usr5 (len 1)
   "irs_usr5" AddressDisplay { address: 40 }
 info: len 1 
 llil: len 1
-  call(0x2f)
+  call(0x28)
 ## f0 85 ff
 text: ldh     A, (HRAM_05) (len 2)
   "ldh" Instruction
@@ -2374,7 +2374,7 @@ text: rst     irs_usr7 (len 1)
   "irs_usr7" AddressDisplay { address: 56 }
 info: len 1 
 llil: len 1
-  call(0x3f)
+  call(0x38)
 ## cb 00 00
 text: rlc     B (len 2)
   "rlc" Instruction
