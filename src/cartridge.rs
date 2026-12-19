@@ -1,5 +1,67 @@
 //! The cartridge header and the bank controllers (MBCs) it names, as described by Pan Docs.
 
+use std::ops::Range;
+
+/// The header after the entry point: from the logo to the global checksum.
+pub const HEADER: Range<u64> = 0x104..0x150;
+
+/// How a header field is typed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Field {
+    Byte,
+    Bytes(u64),
+    Text(u64),
+}
+
+/// The fields of [`HEADER`], in order: (name, type).
+///
+/// Bytes 0x13F-0x142 were part of the title before the manufacturer code, and 0x143 before the
+/// CGB flag, so on older ROMs the title runs on into `cgb_flag`.
+pub const HEADER_FIELDS: [(&str, Field); 14] = [
+    ("logo", Field::Bytes(0x30)),
+    ("title", Field::Text(11)),
+    ("manufacturer_code", Field::Text(4)),
+    ("cgb_flag", Field::Byte),
+    ("new_licensee_code", Field::Text(2)),
+    ("sgb_flag", Field::Byte),
+    ("cartridge_type", Field::Byte),
+    ("rom_size", Field::Byte),
+    ("ram_size", Field::Byte),
+    ("destination_code", Field::Byte),
+    ("old_licensee_code", Field::Byte),
+    ("mask_rom_version", Field::Byte),
+    ("header_checksum", Field::Byte),
+    // Big-endian
+    ("global_checksum", Field::Bytes(2)),
+];
+
+/// Where the header checksum is in the ROM, and the bytes it covers.
+pub const HEADER_CHECKSUM: usize = 0x14D;
+const HEADER_CHECKSUMMED: Range<usize> = 0x134..0x14D;
+/// Where the global checksum is in the ROM: 2 bytes, big-endian.
+pub const GLOBAL_CHECKSUM: usize = 0x14E;
+
+/// The header checksum of `rom`, which the boot ROM checks, or `None` if the header is
+/// truncated.
+pub fn header_checksum(rom: &[u8]) -> Option<u8> {
+    let bytes = rom.get(HEADER_CHECKSUMMED)?;
+    Some(
+        bytes
+            .iter()
+            .fold(0u8, |sum, &b| sum.wrapping_sub(b).wrapping_sub(1)),
+    )
+}
+
+/// The global checksum of `rom`: the sum of every byte except the checksum itself. Nothing
+/// checks it on hardware.
+pub fn global_checksum(rom: &[u8]) -> u16 {
+    let checksum = GLOBAL_CHECKSUM..GLOBAL_CHECKSUM + 2;
+    rom.iter()
+        .enumerate()
+        .filter(|(i, _)| !checksum.contains(i))
+        .fold(0u16, |sum, (_, &b)| sum.wrapping_add(u16::from(b)))
+}
+
 /// Where the cartridge type is in the header.
 pub const CARTRIDGE_TYPE: u64 = 0x147;
 /// Where the ROM size is in the header.
@@ -72,6 +134,34 @@ pub fn rom_banks(rom_size: u8) -> Option<u64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const FIXTURE: &[u8] = include_bytes!("../tests/fixtures/test1.gb");
+
+    #[test]
+    fn header_fields_cover_the_header() {
+        let size: u64 = HEADER_FIELDS
+            .iter()
+            .map(|(_, field)| match field {
+                Field::Byte => 1,
+                Field::Bytes(n) | Field::Text(n) => *n,
+            })
+            .sum();
+        assert_eq!(HEADER.start + size, HEADER.end);
+    }
+
+    #[test]
+    fn checksums_match_the_ones_gbdk_wrote() {
+        assert_eq!(header_checksum(FIXTURE), Some(0x53));
+        assert_eq!(FIXTURE[HEADER_CHECKSUM], 0x53);
+        assert_eq!(global_checksum(FIXTURE), 0x8AC5);
+    }
+
+    #[test]
+    fn header_checksum_of_a_blank_header() {
+        // 25 bytes, each subtracting 1
+        assert_eq!(header_checksum(&[0; 0x150]), Some(0xE7));
+        assert_eq!(header_checksum(&[0; 0x14C]), None);
+    }
 
     #[test]
     fn cartridge_types_name_their_controller() {

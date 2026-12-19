@@ -16,6 +16,8 @@ For a list of changes, read the [changelog](CHANGELOG).
   to LLIL, with flags computed as described by Pan Docs and gbz80(7)
 * The "Gameboy ROM" view, which recognizes ROMs by the logo in the cartridge header
 * IO register, interrupt handler and entry point symbols
+* A `cartridge_header` type on the header at `0x104`, and a log message when the header or
+  global checksum does not match the ROM
 * ROM banking:
   * every bank in the file is mapped; banks 0 and 1 are at their CPU addresses (`0x0000` and
     `0x4000`) and bank N (N ≥ 2) at `N << 16 | 0x4000`, in sections `ROM0` and `ROMX_NN`

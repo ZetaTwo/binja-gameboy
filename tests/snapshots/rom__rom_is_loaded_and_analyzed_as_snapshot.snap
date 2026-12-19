@@ -33,6 +33,7 @@ symbol 0x0050 isr_timer Function
 symbol 0x0058 isr_serial Function
 symbol 0x0060 isr_joypad Function
 symbol 0x0100 _start Function
+symbol 0x0104 cartridge_header Data
 symbol 0xff00 P1 Data
 symbol 0xff01 SB Data
 symbol 0xff02 SC Data
@@ -115,6 +116,97 @@ symbol 0x10010 __builtin_strcpy Symbolic
 symbol 0x10018 __builtin_strncpy Symbolic
 symbol 0x10020 __builtin_wcscpy Symbolic
 symbol 0x10028 __builtin_wmemcpy Symbolic
+data 0x0104 struct cartridge_header
+data 0xff00 char
+data 0xff01 char
+data 0xff02 char
+data 0xff04 char
+data 0xff05 char
+data 0xff06 char
+data 0xff07 char
+data 0xff0f char
+data 0xff10 char
+data 0xff11 char
+data 0xff12 char
+data 0xff13 char
+data 0xff14 char
+data 0xff16 char
+data 0xff17 char
+data 0xff18 char
+data 0xff19 char
+data 0xff1a char
+data 0xff1b char
+data 0xff1c char
+data 0xff1d char
+data 0xff1e char
+data 0xff20 char
+data 0xff21 char
+data 0xff22 char
+data 0xff23 char
+data 0xff24 char
+data 0xff25 char
+data 0xff26 char
+data 0xff30 char
+data 0xff31 char
+data 0xff32 char
+data 0xff33 char
+data 0xff34 char
+data 0xff35 char
+data 0xff36 char
+data 0xff37 char
+data 0xff38 char
+data 0xff39 char
+data 0xff3a char
+data 0xff3b char
+data 0xff3c char
+data 0xff3d char
+data 0xff3e char
+data 0xff3f char
+data 0xff40 char
+data 0xff41 char
+data 0xff42 char
+data 0xff43 char
+data 0xff44 char
+data 0xff45 char
+data 0xff46 char
+data 0xff47 char
+data 0xff48 char
+data 0xff49 char
+data 0xff4a char
+data 0xff4b char
+data 0xff4c char
+data 0xff4d char
+data 0xff4f char
+data 0xff50 char
+data 0xff51 char
+data 0xff52 char
+data 0xff53 char
+data 0xff54 char
+data 0xff55 char
+data 0xff56 char
+data 0xff68 char
+data 0xff69 char
+data 0xff6a char
+data 0xff6b char
+data 0xff6c char
+data 0xff70 char
+data 0xff76 char
+data 0xff77 char
+data 0xffff char
+header 0x000 uint8_t[0x30] logo
+header 0x030 char[0xb] title
+header 0x03b char[0x4] manufacturer_code
+header 0x03f uint8_t cgb_flag
+header 0x040 char[0x2] new_licensee_code
+header 0x042 uint8_t sgb_flag
+header 0x043 uint8_t cartridge_type
+header 0x044 uint8_t rom_size
+header 0x045 uint8_t ram_size
+header 0x046 uint8_t destination_code
+header 0x047 uint8_t old_licensee_code
+header 0x048 uint8_t mask_rom_version
+header 0x049 uint8_t header_checksum
+header 0x04a uint8_t[0x2] global_checksum
 
 function 0x0000
   call(0x38)

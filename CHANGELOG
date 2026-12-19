@@ -14,6 +14,7 @@
 * Make `LD (C),A` and `LD A,(C)` one byte long
 * Give conditional returns a fall-through branch, and report the taken branch as true for NZ and NC
 * Name the KEY0, BANK, OPRI, PCM12 and PCM34 IO registers
+* Type the cartridge header, and check its header and global checksums
 * Add unit tests and snapshot tests run against a headless Binary Ninja
 
 ## v1.2

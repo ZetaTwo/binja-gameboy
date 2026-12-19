@@ -4,13 +4,18 @@ use binaryninja::architecture::{ArchitectureExt, CoreArchitecture};
 use binaryninja::binary_view::{
     BinaryView, BinaryViewBase, CustomBinaryView, CustomBinaryViewType,
 };
+use binaryninja::platform::Platform;
 use binaryninja::section::{SectionBuilder, Semantics};
 use binaryninja::segment::{SegmentBuilder, SegmentFlags};
 use binaryninja::symbol::{SymbolBuilder, SymbolType};
-use binaryninja::types::Type;
+use binaryninja::types::{MemberAccess, MemberScope, StructureBuilder, Type};
 use binaryninja::Endianness;
 
 use crate::arch::ARCH_NAME;
+use crate::cartridge::{
+    global_checksum, header_checksum, Field, GLOBAL_CHECKSUM, HEADER, HEADER_CHECKSUM,
+    HEADER_FIELDS,
+};
 use crate::hardware::{
     bank_addresses, bank_at, BANK_SIZE, INTERRUPT_HANDLERS, IO_REGISTERS, RAM_REGIONS, START_ADDR,
 };
@@ -23,6 +28,8 @@ const ROM_SIG: [u8; 0x30] = [
 ];
 const HDR_OFFSET: u64 = 0x134;
 const HDR_SIZE: usize = 0x1C;
+/// The source that the view's types are registered under.
+const TYPE_SOURCE: &str = "gameboy";
 
 pub struct GameboyRomViewType;
 
@@ -91,13 +98,18 @@ impl CustomBinaryView for GameboyRomView {
         };
         view.set_default_platform(&platform);
 
-        let header_len = view
+        let rom = view
             .parent_view()
-            .map(|parent| parent.read_vec(HDR_OFFSET, HDR_SIZE).len());
-        if header_len != Some(HDR_SIZE) {
+            .and_then(|parent| {
+                let len = usize::try_from(parent.len()).ok()?;
+                Some(parent.read_vec(0, len))
+            })
+            .unwrap_or_default();
+        if (rom.len() as u64) < HEADER.end {
             tracing::error!("ROM header is truncated");
             return false;
         }
+        check_checksums(&rom);
 
         let rom_flags = SegmentFlags::new().readable(true).executable(true);
         // ROM is not marked as code because linear sweep picks up too much data
@@ -140,6 +152,8 @@ impl CustomBinaryView for GameboyRomView {
             view.define_auto_symbol_with_type(&symbol, &platform, &*byte);
         }
 
+        define_header(view, &platform);
+
         view.define_auto_symbol(
             &SymbolBuilder::new(SymbolType::Function, "_start", START_ADDR).create(),
         );
@@ -160,4 +174,41 @@ impl CustomBinaryView for GameboyRomView {
 
         true
     }
+}
+
+/// Logs checksums in the header that do not match the ROM.
+fn check_checksums(rom: &[u8]) {
+    let stored = rom[HEADER_CHECKSUM];
+    let computed = header_checksum(rom);
+    if computed != Some(stored) {
+        tracing::warn!(
+            "header checksum is {stored:#04x} but the header sums to {:#04x}; the boot ROM \
+             would not start this ROM",
+            computed.unwrap_or_default()
+        );
+    }
+    let stored = u16::from_be_bytes([rom[GLOBAL_CHECKSUM], rom[GLOBAL_CHECKSUM + 1]]);
+    let computed = global_checksum(rom);
+    if computed != stored {
+        tracing::info!("global checksum is {stored:#06x} but the ROM sums to {computed:#06x}");
+    }
+}
+
+/// Types the cartridge header after the entry point.
+fn define_header(view: &BinaryView, platform: &Platform) {
+    let byte = Type::int(1, false);
+    let mut header = StructureBuilder::new();
+    for (name, field) in HEADER_FIELDS {
+        let ty = match field {
+            Field::Byte => byte.clone(),
+            Field::Bytes(count) => Type::array(&*byte, count),
+            Field::Text(count) => Type::array(&*Type::char(), count),
+        };
+        header.append(&*ty, name, MemberAccess::NoAccess, MemberScope::NoScope);
+    }
+    let ty = Type::structure(&header.finalize());
+    let name = view.define_auto_type("cartridge_header", TYPE_SOURCE, &ty);
+    let named = Type::named_type_from_type(name, &ty);
+    let symbol = SymbolBuilder::new(SymbolType::Data, "cartridge_header", HEADER.start).create();
+    view.define_auto_symbol_with_type(&symbol, platform, &*named);
 }

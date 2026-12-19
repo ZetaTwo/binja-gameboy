@@ -67,6 +67,30 @@ fn rom_is_loaded_and_analyzed_as_snapshot() {
         writeln!(report, "symbol {address:#06x} {symbol}").unwrap();
     }
 
+    // Only the variables the view defines: analysis finds others, which change with the core
+    let mut data_variables: Vec<(u64, String)> = view
+        .data_variables()
+        .iter()
+        .filter(|var| var.address < 0x1_0000 && view.symbol_by_address(var.address).is_some())
+        .map(|var| (var.address, var.ty.contents.to_string()))
+        .collect();
+    data_variables.sort();
+    for (address, ty) in data_variables {
+        writeln!(report, "data {address:#06x} {ty}").unwrap();
+    }
+    let header = view
+        .type_by_name("cartridge_header")
+        .and_then(|ty| ty.get_structure())
+        .expect("the header type is defined");
+    for member in header.members() {
+        writeln!(
+            report,
+            "header {:#05x} {} {}",
+            member.offset, member.ty.contents, member.name
+        )
+        .unwrap();
+    }
+
     for (start, lines) in common::function_llil(&view) {
         writeln!(report, "\nfunction {start:#06x}").unwrap();
         for line in lines {
