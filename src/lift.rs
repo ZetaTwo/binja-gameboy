@@ -292,10 +292,7 @@ pub fn lift_instruction(insn: &Instruction, addr: u64, il: &Il) -> bool {
         }
 
         // Control flow
-        0x18 => {
-            let dest = next + insn.imm8();
-            jump_to(il, dest);
-        }
+        0x18 => jump_to(il, insn.relative_target(addr)),
         0x20 | 0x28 | 0x30 | 0x38 => {
             let dest = insn.relative_target(addr);
             branch_conditional(il, condition(il, opcode), dest, next);

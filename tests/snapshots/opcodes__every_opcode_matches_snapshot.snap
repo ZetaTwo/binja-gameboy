@@ -224,7 +224,7 @@ text: jr      0x11bb (len 2)
   "0x11bb" PossibleAddress { value: 4539, size: None, operand: Some(4294967295) }
 info: len 2 Unconditional(11bb)
 llil: len 2
-  jump(0x12bb)
+  jump(0x11bb)
 ## 19 85 ff
 text: add     HL, DE (len 1)
   "add" Instruction

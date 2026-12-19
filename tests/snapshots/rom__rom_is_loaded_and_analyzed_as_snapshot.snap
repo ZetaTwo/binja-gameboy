@@ -196,23 +196,23 @@ function 0x0040
   push(BC)
   push(DE)
   goto 8 @ 0x82
-  A = [HL {0xc0a5}].b
+  A = [HL].b
   HL = HL + 1
-  A = A | [HL {0xc0a6}].b
+  A = A | [HL].b
   if (A == 0) then 12 @ 0x91 else 16 @ 0x86
   DE = pop
   BC = pop
   HL = pop
   goto 25 @ 0x94
   push(HL)
-  A = [HL {0xc0a6}].b
+  A = [HL].b
   HL = HL - 1
-  L = [HL {0xc0a5}].b
+  L = [HL].b
   H = A
   call(0x20)
   HL = pop
   HL = HL + 1
-  jump(0x182)
+  goto 8 @ 0x82
   A = [0xff41].b
   A = A & 2
   if (A != 0) then 25 @ 0x94 else 28 @ 0x9a
@@ -309,7 +309,7 @@ function 0x0060
   call(0x20)
   HL = pop
   HL = HL + 1
-  jump(0x182)
+  goto 35 @ 0x82
   A = [0xff41].b
   A = A & 2
   if (A != 0) then 52 @ 0x94 else 55 @ 0x9a
@@ -382,7 +382,7 @@ function 0x0100
   call(0x243)
   ei()
   call(0x200)
-  goto 56 @ 0x1b9
+  noreturn
   A = 0
   temp0.b = E
   E = E u>> 1
@@ -391,8 +391,6 @@ function 0x0100
   flag:z = 0
   [0xc0a1].b = A
   goto 12 @ 0x174
-  halt()
-  jump(0x2b9)
 
 function 0x01bd
   A = [0xff40].b
@@ -412,21 +410,21 @@ function 0x01bd
 function 0x01ed
   HL = 0xc0a5
   goto 2 @ 0x1f0
-  A = [HL {0xc0a5}].b
+  A = [HL].b
   HL = HL + 1
-  A = A | [HL {0xc0a6}].b
+  A = A | [HL].b
   if (A == 0) then 6 @ 0x1f7 else 11 @ 0x1f4
   A = D
-  [HL {0xc0a6}].b = A
+  [HL].b = A
   HL = HL - 1
-  [HL {0xc0a5}].b = E
+  [HL].b = E
   <return> jump(pop)
   HL = HL + 1
-  jump(0x2f0)
+  goto 2 @ 0x1f0
 
 function 0x0200
   call(0x1bd)
-  jump(0x300)
+  goto 0 @ 0x200
 
 function 0x0205
   E = A
