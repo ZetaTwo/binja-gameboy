@@ -536,13 +536,24 @@ where
             | Op::Rol(..)
             | Op::Ror(..)
             | Op::Rlc(..)
-            | Op::Rrc(..),
+            | Op::Rrc(..)
+            | Op::Lsl(..)
+            | Op::Lsr(..)
+            | Op::Asr(..),
         ) => constant(0),
 
         (Flag::H, Op::And(..)) => constant(1),
         (
             Flag::H,
-            Op::Xor(..) | Op::Or(..) | Op::Rol(..) | Op::Ror(..) | Op::Rlc(..) | Op::Rrc(..),
+            Op::Xor(..)
+            | Op::Or(..)
+            | Op::Rol(..)
+            | Op::Ror(..)
+            | Op::Rlc(..)
+            | Op::Rrc(..)
+            | Op::Lsl(..)
+            | Op::Lsr(..)
+            | Op::Asr(..),
         ) => constant(0),
         (Flag::H, Op::Add(size, l, r)) => Some(half_carry(il, *size, l, r, |a, b| {
             il.add(*size, a, b).build()
@@ -568,7 +579,7 @@ where
             il.test_bit(1, operand_expr(il, *size, l), il.const_int(1, 7))
                 .build(),
         ),
-        (Flag::C, Op::Ror(size, l, _) | Op::Rrc(size, l, ..)) => Some(
+        (Flag::C, Op::Ror(size, l, _) | Op::Rrc(size, l, ..) | Op::Asr(size, l, _)) => Some(
             il.test_bit(1, operand_expr(il, *size, l), il.const_int(1, 0))
                 .build(),
         ),

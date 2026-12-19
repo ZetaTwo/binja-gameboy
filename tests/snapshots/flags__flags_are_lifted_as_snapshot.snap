@@ -188,8 +188,8 @@ expression: report
   temp0.b = C
   C = C << 1
   flag:z = (temp0.b & 0x7f) == 0
-  flag:n = unimplemented
-  flag:h = unimplemented
+  flag:n = 0
+  flag:h = 0
   flag:c = (temp0.b & 0x80) != 0
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
@@ -198,9 +198,9 @@ expression: report
   temp0.b = C
   C = C s>> 1
   flag:z = temp0.b s>> 1 == 0
-  flag:n = unimplemented
-  flag:h = unimplemented
-  flag:c = unimplemented
+  flag:n = 0
+  flag:h = 0
+  flag:c = test_bit(temp0.b, 0)
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)
@@ -218,8 +218,8 @@ expression: report
   temp0.b = C
   C = C u>> 1
   flag:z = (temp0.b & 0xfe) == 0
-  flag:n = unimplemented
-  flag:h = unimplemented
+  flag:n = 0
+  flag:h = 0
   flag:c = (temp0.b & 1) != 0
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
