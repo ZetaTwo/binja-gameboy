@@ -423,7 +423,8 @@ fn lift_cb(opcode: u8, il: &Il) {
         }
         1 => {
             let set = il.test_bit(1, read8(il, op), il.const_int(1, 1 << bit));
-            il.set_flag(Flag::Z, set).append();
+            // Z is set when the tested bit is zero
+            il.set_flag(Flag::Z, il.not(0, set)).append();
             set_flag_const(il, Flag::N, 0);
             set_flag_const(il, Flag::H, 1);
             return;
