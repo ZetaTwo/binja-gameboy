@@ -9,11 +9,11 @@
 //! Code running from the switchable region that selects another bank switches itself out, so
 //! functions there are left alone.
 //!
-//! The architecture reports no branch target for calls and conditional jumps from bank 0 or RAM
-//! into the switchable region, so that Binary Ninja does not make functions in bank 1 that a
-//! bank switch redirects; this activity creates the functions instead. An unconditional jump
-//! has no other branch to report, so it reports an indirect one, and Binary Ninja finds its
-//! bank 1 target while it builds the basic blocks, before any activity runs.
+//! The architecture reports no branch target for calls, jumps and conditional jumps from bank 0
+//! or RAM into the switchable region, so that Binary Ninja does not make functions in bank 1
+//! that a bank switch redirects; this activity creates the functions instead. An unconditional
+//! jump reports an indirect branch instead, since it has to end its basic block; Binary Ninja
+//! cannot resolve that from the instruction alone, so the target is left to this activity too.
 
 use std::collections::HashMap;
 

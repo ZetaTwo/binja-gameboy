@@ -7,7 +7,8 @@
 * Resolve addresses in the switchable region to the bank of the code using them
 * Follow constant bank switches (MBC1, MBC2, MBC3, MBC5) from bank 0 and RAM, in calls,
   jumps, conditional jumps and loads
-* Keep banked addresses in MLIL and HLIL, which cut them back to bank 1 addresses
+* Keep banked addresses in MLIL and HLIL, which cut them back to bank 1 addresses; this also
+  removes the stray bank 1 function that a jump from bank 0 into another bank left behind
 * Rename the view type to "Gameboy ROM"; databases saved with "Gameboy Bank 0" do not open with it
 * Implement DAA, and set or clear every flag as described by Pan Docs and gbz80(7)
 * Fix `test_bit` operands, which were masks instead of bit indexes

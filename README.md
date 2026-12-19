@@ -34,8 +34,6 @@ For a list of changes, read the [changelog](CHANGELOG).
   routine that writes the bank register) are not followed; such references go to bank 1
 * The MBC1 upper bank bits (banks 0x20 and above on 1 MiB cartridges), and the MMM01, MBC6, MBC7,
   HuC1 and HuC3 controllers, are not modelled
-* An unconditional `JP` from bank 0 into the switchable region also creates a function at the
-  bank 1 address, even when the bank switch before it is resolved
 * EI's one-instruction delay and the HALT bug are not modelled
 
 ## Building

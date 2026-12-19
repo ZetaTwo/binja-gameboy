@@ -96,8 +96,9 @@ function 0x00100
   call(0x190)
   call(0x1a0)
   call(0x1b0)
-  goto 8 @ 0x162
-  goto 8
+  call(0x1c0)
+  goto 9 @ 0x165
+  goto 9
   -- mlil
   goto 1 @ 0x150
   call(0x4000, stack = &__return_addr)
@@ -106,8 +107,9 @@ function 0x00100
   call(0x190, stack = &__return_addr)
   call(0x1a0, stack = &__return_addr)
   call(0x1b0, stack = &__return_addr)
-  goto 8 @ 0x162
-  goto 8
+  call(0x1c0, stack = &__return_addr)
+  goto 9 @ 0x165
+  goto 9
 
 function 0x00170
   A = 2
@@ -163,6 +165,14 @@ function 0x001b0
   goto 4 @ 0x1b9
   return 
 
+function 0x001c0
+  A = 3
+  [0x2000].b = A
+  <return> tailcall(0x34040)
+  -- mlil
+  [0x2000].b = 3
+  A = tailcall(0x34040, stack = &__return_addr)
+
 function 0x04000
   A = 1
   <return> jump(pop)
@@ -202,3 +212,10 @@ function 0x34000
   goto 0
   -- mlil
   goto 0
+
+function 0x34040
+  A = 0x43
+  <return> jump(pop)
+  -- mlil
+  A = 0x43
+  return

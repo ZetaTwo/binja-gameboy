@@ -21,7 +21,8 @@ fn put(rom: &mut [u8], bank: usize, offset: usize, code: &[u8]) {
 
 /// A four-bank MBC5 ROM. Bank 0 calls into the switchable region without selecting a bank,
 /// and after selecting banks 2 and 3 with constants and once with a value it cannot know,
-/// and jumps there conditionally after selecting bank 2;
+/// and jumps there conditionally after selecting bank 2 and unconditionally after selecting
+/// bank 3;
 /// bank 2 calls, jumps to and reads from its own switchable region. Bank 1 has different code
 /// at the same CPU addresses, so a wrong bank shows up in the LLIL.
 fn build_rom() -> Vec<u8> {
@@ -32,10 +33,10 @@ fn build_rom() -> Vec<u8> {
     // jp 0x0150
     put(&mut rom, 0, 0x100, &[0xC3, 0x50, 0x01]);
     // call 0x4000; call 0x0170; call 0x0180; call 0x0190; call 0x01A0; call 0x01B0;
-    // jr 0x0162
+    // call 0x01C0; jr 0x0165
     let main = [
         0xCD, 0x00, 0x40, 0xCD, 0x70, 0x01, 0xCD, 0x80, 0x01, 0xCD, 0x90, 0x01, 0xCD, 0xA0, 0x01,
-        0xCD, 0xB0, 0x01, 0x18, 0xFE,
+        0xCD, 0xB0, 0x01, 0xCD, 0xC0, 0x01, 0x18, 0xFE,
     ];
     put(&mut rom, 0, 0x150, &main);
     // ld a, 2; ld (0x2000), a; call 0x4010; ret
@@ -53,11 +54,15 @@ fn build_rom() -> Vec<u8> {
     // ld a, 2; ld (0x2000), a; and a; jp nz, 0x4020; ret
     let jump_if_bank_2 = [0x3E, 0x02, 0xEA, 0x00, 0x20, 0xA7, 0xC2, 0x20, 0x40, 0xC9];
     put(&mut rom, 0, 0x1B0, &jump_if_bank_2);
+    // ld a, 3; ld (0x2000), a; jp 0x4040: nothing else refers to 0x4040 in any bank
+    let jump_bank_3 = [0x3E, 0x03, 0xEA, 0x00, 0x20, 0xC3, 0x40, 0x40];
+    put(&mut rom, 0, 0x1C0, &jump_bank_3);
 
     put(&mut rom, 1, 0x4000, &[0x3E, 0x01, 0xC9]); // ld a, 1; ret
     put(&mut rom, 1, 0x4010, &[0x3E, 0x11, 0xC9]); // ld a, 0x11; ret
     put(&mut rom, 1, 0x4020, &[0x76, 0xC9]); // halt; ret
     put(&mut rom, 1, 0x4030, &[0x31]);
+    put(&mut rom, 1, 0x4040, &[0x3E, 0x41, 0xC9]); // ld a, 0x41; ret
 
     // call 0x4010; ld a, (0x4030); jp 0x4020
     put(
@@ -71,6 +76,7 @@ fn build_rom() -> Vec<u8> {
     put(&mut rom, 2, 0x4030, &[0x32]);
 
     put(&mut rom, 3, 0x4000, &[0x18, 0xFE]); // jr 0x4000
+    put(&mut rom, 3, 0x4040, &[0x3E, 0x43, 0xC9]); // ld a, 0x43; ret
     rom
 }
 
