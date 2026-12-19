@@ -259,7 +259,27 @@ expression: report
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)
 ## daa
-  unimplemented
+  temp0.b = 0
+  if (flag:n) then 2 else 3
+  if (flag:h) then 4 else 6
+  if (flag:h || (A & 0xf) u> 9) then 7 else 9
+  temp0.b = temp0.b | 6
+  goto 6
+  if (flag:c) then 10 else 12
+  temp0.b = temp0.b | 6
+  goto 9
+  if (flag:c || A u> 0x99) then 14 else 17
+  temp0.b = temp0.b | 0x60
+  goto 12
+  A = A - temp0.b
+  goto 19
+  temp0.b = temp0.b | 0x60
+  flag:c = 1
+  goto 17
+  A = A + temp0.b
+  goto 19
+  flag:z = A == 0
+  flag:h = 0
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)

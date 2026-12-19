@@ -362,7 +362,27 @@ text: daa (len 1)
   "daa" Instruction
 info: len 1 
 llil: len 1
-  unimplemented
+  temp0.b = 0
+  if (flag:n) then 11 else 2
+  if (flag:h || (A & 0xf) u> 9) then 3 else 5
+  temp0.b = temp0.b | 6
+  goto 5
+  if (flag:c || A u> 0x99) then 6 else 9
+  temp0.b = temp0.b | 0x60
+  flag:c = 1
+  goto 9
+  A = A + temp0.b
+  goto 19
+  if (flag:h) then 12 else 14
+  temp0.b = temp0.b | 6
+  goto 14
+  if (flag:c) then 15 else 17
+  temp0.b = temp0.b | 0x60
+  goto 17
+  A = A - temp0.b
+  goto 19
+  flag:z = A == 0
+  flag:h = 0
 ## 28 85 ff
 text: jr      Z, 0x11bb (len 2)
   "jr" Instruction

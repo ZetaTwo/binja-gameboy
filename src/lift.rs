@@ -271,8 +271,7 @@ pub fn lift_instruction(insn: &Instruction, addr: u64, il: &Il) -> bool {
         0xF3 => intrinsic(il, Intrinsic::Di),
         0xFB => intrinsic(il, Intrinsic::Ei),
 
-        // TODO: DAA
-        0x27 => il.unimplemented().append(),
+        0x27 => lift_daa(il),
         0x2F => {
             il.set_reg(
                 1,
@@ -376,6 +375,69 @@ pub fn lift_instruction(insn: &Instruction, addr: u64, il: &Il) -> bool {
         _ => return false,
     }
     true
+}
+
+/// Lifts the body of `if cond { ... }`, emitted by `body`.
+fn when<'a>(il: &'a Il, cond: Expr<'a>, body: impl FnOnce()) {
+    let mut taken = LowLevelILLabel::new();
+    let mut not_taken = LowLevelILLabel::new();
+    il.if_expr(cond, &mut taken, &mut not_taken).append();
+    il.mark_label(&mut taken);
+    body();
+    il.mark_label(&mut not_taken);
+}
+
+/// DAA, as gbz80(7) describes it: after an addition (N clear), add 0x06 if H is set or the
+/// low nybble of A is above 9, and add 0x60 and set C if C is set or A is above 0x99. After a
+/// subtraction, subtract 0x06 if H is set and 0x60 if C is set.
+fn lift_daa(il: &Il) {
+    let adjustment = LowLevelILRegisterKind::<Register>::from_temp(0);
+    let a = || il.reg(1, Register::A);
+    let adjust_by = |value| {
+        let sum = il.or(1, il.reg(1, adjustment), il.const_int(1, value));
+        il.set_reg(1, adjustment, sum).append();
+    };
+    il.set_reg(1, adjustment, il.const_int(1, 0)).append();
+
+    let mut after_subtraction = LowLevelILLabel::new();
+    let mut after_addition = LowLevelILLabel::new();
+    let mut done = LowLevelILLabel::new();
+    il.if_expr(
+        il.flag(Flag::N),
+        &mut after_subtraction,
+        &mut after_addition,
+    )
+    .append();
+
+    il.mark_label(&mut after_addition);
+    let low_nybble = il.and(1, a(), il.const_int(1, 0x0F));
+    let low_overflow = il.cmp_ugt(1, low_nybble, il.const_int(1, 9));
+    when(il, il.or(0, il.flag(Flag::H), low_overflow).build(), || {
+        adjust_by(0x06);
+    });
+    let high_overflow = il.cmp_ugt(1, a(), il.const_int(1, 0x99));
+    when(
+        il,
+        il.or(0, il.flag(Flag::C), high_overflow).build(),
+        || {
+            adjust_by(0x60);
+            set_flag_const(il, Flag::C, 1);
+        },
+    );
+    il.set_reg(1, Register::A, il.add(1, a(), il.reg(1, adjustment)))
+        .append();
+    il.goto(&mut done).append();
+
+    il.mark_label(&mut after_subtraction);
+    when(il, il.flag(Flag::H), || adjust_by(0x06));
+    when(il, il.flag(Flag::C), || adjust_by(0x60));
+    il.set_reg(1, Register::A, il.sub(1, a(), il.reg(1, adjustment)))
+        .append();
+
+    il.mark_label(&mut done);
+    il.set_flag(Flag::Z, il.cmp_e(1, a(), il.const_int(1, 0)))
+        .append();
+    set_flag_const(il, Flag::H, 0);
 }
 
 /// `0xFF00 + C`
