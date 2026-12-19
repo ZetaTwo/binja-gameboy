@@ -5,11 +5,25 @@ Work that is known but not done yet, roughly in order of how much it would help.
 
 ## Analysis
 
-* **Calling convention.** The architecture registers none, so the decompiler shows arguments
-  such as `arg1.B` and cannot tell which registers a call uses or clobbers. Game Boy code has no
-  standard ABI, so the best default is a permissive one: arguments in A, BC, DE and HL, the
-  result in A or HL, and every register clobbered. A wrong convention misleads the decompiler
-  (hidden arguments, or registers treated as preserved), so it needs checking on real games.
+* **Calling convention.** The architecture registers none. A permissive default (arguments in
+  A, BC, DE and HL, every register clobbered) was tried on Super Mario Land 3 and Link's
+  Awakening, and is not worth adding before the next three items are fixed:
+  * Binary Ninja already uses each function's own clobbered registers at its call sites, so
+    the convention's clobber list barely matters; values after calls were right in every
+    variant tried.
+  * Parameters got worse: functions whose stack is off after an RST dispatcher, junk functions
+    at unused vectors, and functions starting with `push af` all came out taking all four
+    registers, and Binary Ninja stopped showing register saves (`__saved_*`).
+  * With A as the return register, every function returns whatever A last held, for example
+    the bank it restored before `ret`; without one, real results in A are lost.
+* **Unused RST and interrupt vectors.** The view makes a function at all 13 vectors, also when
+  the game puts padding or data there, and those junk functions show up everywhere (as
+  `isr_usrN` calls and as functions reading every register). Only vectors that are referenced,
+  or that hold plausible code, should become functions.
+* **`push af` / `pop af` are not seen as register saves.** AF is not a register: `push af` is
+  lifted as a push of A and a push of the flags packed into a byte. Binary Ninja does not see
+  that as saving a register, so a function that saves AF appears to take A as an argument.
+  Modelling F (or AF) as a register would fix it.
 * **Bank switches through helper routines.** Many games switch banks with `ld a, BANK` and a
   call to a routine that writes the bank register, or with a far-call trampoline that reads the
   bank and address from after the call. Those references go to bank 1 today; Mega Man V gets
@@ -18,8 +32,14 @@ Work that is known but not done yet, roughly in order of how much it would help.
   between games.
 * **RST jump tables.** Games often dispatch with `rst $00` or `rst $28` through a table of
   addresses right after the instruction. It is lifted as a plain call, so the table is
-  disassembled as code and its targets are never found. Recognizing the dispatcher is
-  pattern-based.
+  disassembled as code and its targets are never found. Worse, table entries that decode as
+  `pop` give the dispatcher's caller a wrong stack adjustment, which throws off every push and
+  pop after the call (for example Super Mario Land 3's LCD handler at 0x1D3). Recognizing the
+  dispatcher is pattern-based.
+* **Calling conventions of compiled code.** Code built with GBDK or SDCC follows real
+  conventions: an older stack-based one and the register-based `sdcccall(1)`. These could be
+  added as conventions to pick per function or per view, starting from the SDCC documentation
+  and tested on `tests/fixtures/test1.gb`, which GBDK built.
 
 ## Coverage
 
