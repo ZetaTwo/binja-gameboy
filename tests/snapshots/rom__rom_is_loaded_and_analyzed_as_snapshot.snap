@@ -382,10 +382,11 @@ function 0x0100
   call(0x243)
   ei()
   call(0x200)
-  goto 55 @ 0x1b9
+  goto 56 @ 0x1b9
   A = 0
-  A = E u>> 1
-  flag:c = (E & 1) != 0
+  temp0.b = E
+  E = E u>> 1
+  flag:c = (temp0.b & 1) != 0
   A = rlc.b(A, 1, flag:c)
   flag:z = 0
   [0xc0a1].b = A
@@ -447,21 +448,22 @@ function 0x020e
   if (A == 0) then 3 else 4
   <return> jump(pop)
   jump(0x211 => 5 @ 0x211)
-  A = B u>> 1
-  flag:c = (B & 1) != 0
-  A = rrc.b(C, 1, flag:c)
-  if (not(flag:c)) then 9 @ 0x21a else 12 @ 0x217
+  temp0.b = B
+  B = B u>> 1
+  flag:c = (temp0.b & 1) != 0
+  C = rrc.b(C, 1, flag:c)
+  if (not(flag:c)) then 10 @ 0x21a else 13 @ 0x217
   B = B + 1
   C = C + 1
-  goto 17 @ 0x224
+  goto 18 @ 0x224
   A = [HL].b
   HL = HL + 1
   [DE].b = A
   DE = DE + 1
-  goto 9 @ 0x21a
-  temp0.b = C
+  goto 10 @ 0x21a
+  temp1.b = C
   C = C - 1
-  if (temp0.b != 1) then 20 @ 0x21e else 29 @ 0x227
+  if (temp1.b != 1) then 21 @ 0x21e else 30 @ 0x227
   A = [HL].b
   HL = HL + 1
   [DE].b = A
@@ -470,10 +472,10 @@ function 0x020e
   HL = HL + 1
   [DE].b = A
   DE = DE + 1
-  goto 17 @ 0x224
-  temp1.b = B
+  goto 18 @ 0x224
+  temp2.b = B
   B = B - 1
-  if (temp1.b != 1) then 20 @ 0x21e else 32 @ 0x22a
+  if (temp2.b != 1) then 21 @ 0x21e else 33 @ 0x22a
   <return> jump(pop)
 
 function 0x022b

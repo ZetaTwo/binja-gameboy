@@ -400,13 +400,10 @@ fn lift_cb(opcode: u8, il: &Il) {
     let bit = opcode >> 3 & 7;
     let one = il.const_int(1, 1);
 
-    // Rotates and shifts store their result in A, as in the Python plugin.
-    let mut dest = op;
     let value = match opcode >> 6 {
         0 => {
             // Rotates and shifts. RL/RR rotate through carry.
             let src = read8(il, op);
-            dest = Operand8::Reg(Register::A);
             match bit {
                 0 => il.rol(1, src, one).with_flag_write(FlagWrite::All),
                 1 => il.ror(1, src, one).with_flag_write(FlagWrite::All),
@@ -435,7 +432,7 @@ fn lift_cb(opcode: u8, il: &Il) {
         2 => il.and(1, read8(il, op), il.const_int(1, u64::from(!(1u8 << bit)))),
         _ => il.or(1, read8(il, op), il.const_int(1, 1 << bit)),
     };
-    write8(il, dest, value.build());
+    write8(il, op, value.build());
 }
 
 fn operand_expr<'a>(
