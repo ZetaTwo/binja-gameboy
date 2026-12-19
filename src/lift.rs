@@ -186,17 +186,19 @@ pub fn lift_instruction(insn: &Instruction, addr: u64, il: &Il) -> bool {
         0x08 => il
             .store(2, il.const_ptr(insn.imm16()), il.reg(2, Register::SP))
             .append(),
-        0xE8 => {
+        // ADD SP, r8 and LD HL, SP+r8
+        0xE8 | 0xF8 => {
             let offset = il.sx(2, il.const_int(1, insn.rel8().cast_unsigned()));
             let sum = il
                 .add(2, il.reg(2, Register::SP), offset)
                 .with_flag_write(FlagWrite::Nhc);
-            il.set_reg(2, Register::SP, sum).append();
+            let dest = if opcode == 0xE8 {
+                Register::SP
+            } else {
+                Register::HL
+            };
+            il.set_reg(2, dest, sum).append();
             set_flag_const(il, Flag::Z, 0);
-        }
-        0xF8 => {
-            let sum = il.add(2, il.reg(2, Register::SP), il.const_int(2, insn.imm8()));
-            il.set_reg(2, Register::HL, sum).append();
         }
         0xF9 => il
             .set_reg(2, Register::SP, il.reg(2, Register::HL))

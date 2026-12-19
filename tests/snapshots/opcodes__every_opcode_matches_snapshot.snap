@@ -2322,7 +2322,8 @@ text: ld      HL, SP+-0x7b (len 2)
   "-0x7b" PossibleAddress { value: 18446744073709551493, size: None, operand: Some(4294967295) }
 info: len 2 
 llil: len 2
-  HL = SP + 0x85
+  HL = add.w{nhc}(SP, sx.w(-0x7b))
+  flag:z = 0
 ## f9 85 ff
 text: ld      SP, HL (len 1)
   "ld" Instruction
