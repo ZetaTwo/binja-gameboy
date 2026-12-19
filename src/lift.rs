@@ -448,7 +448,8 @@ fn operand_expr<'a>(
     }
 }
 
-/// The value of half-carry: bit 4 of `op` applied to the low nybbles of the operands.
+/// The value of half-carry: the carry out of bit 3 for 8-bit operations, and out of bit 11 for
+/// 16-bit ones (`ADD HL, rr`), computed by applying `op` to the low bits of the operands.
 fn half_carry<'a, F>(
     il: &'a Il,
     size: usize,
@@ -459,16 +460,17 @@ fn half_carry<'a, F>(
 where
     F: FnOnce(Expr<'a>, Expr<'a>) -> Expr<'a>,
 {
-    let nybble = |operand| {
+    let bit = if size == 1 { 4 } else { 12 };
+    let low_bits = |operand| {
         il.and(
             size,
-            il.const_int(size, 0x0F),
+            il.const_int(size, (1 << bit) - 1),
             operand_expr(il, size, operand),
         )
         .build()
     };
-    let result = op(nybble(left), nybble(right));
-    il.test_bit(size, result, il.const_int(size, 4)).build()
+    let result = op(low_bits(left), low_bits(right));
+    il.test_bit(size, result, il.const_int(size, bit)).build()
 }
 
 /// Flag values the default flag lifting does not model for this architecture.

@@ -235,7 +235,7 @@ expression: report
   temp0.w = HL
   HL = HL + BC
   flag:n = 0
-  flag:h = test_bit((0xf & temp0.w) + (0xf & BC), 4)
+  flag:h = test_bit((0xfff & temp0.w) + (0xfff & BC), 0xc)
   flag:c = temp0.w + BC u< temp0.w
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
@@ -245,7 +245,7 @@ expression: report
   temp1.w = sx.w(5)
   SP = SP + sx.w(5)
   flag:n = 0
-  flag:h = test_bit((0xf & temp0.w) + (0xf & temp1.w), 4)
+  flag:h = test_bit((0xfff & temp0.w) + (0xfff & temp1.w), 0xc)
   flag:c = temp0.w + temp1.w u< temp0.w
   flag:z = 0
   push.b(A)
@@ -255,7 +255,7 @@ expression: report
   temp0.w = sx.w(5)
   HL = SP + sx.w(5) {arg_5}
   flag:n = 0
-  flag:h = test_bit((0xf & SP) + (0xf & temp0.w), 4)
+  flag:h = test_bit((0xfff & SP) + (0xfff & temp0.w), 0xc)
   flag:c = SP + temp0.w u< SP
   flag:z = 0
   push.b(A)
