@@ -397,7 +397,7 @@ function 0x01bd
   A = A & 0x80
   if (A == 0) then 3 else 4
   <return> jump(pop)
-  jump(0x1c2 => 5 @ 0x1c2)
+  goto 5 @ 0x1c2
   A = 0
   [0xff91].b = A
   goto 8 @ 0x1c5
@@ -432,7 +432,7 @@ function 0x0205
   A = A | C
   if (A == 0) then 4 else 5
   <return> jump(pop)
-  jump(0x209 => 6 @ 0x209)
+  goto 6 @ 0x209
   [HL].b = E
   BC = BC - 1
   D = H
@@ -445,7 +445,7 @@ function 0x020e
   A = A | C
   if (A == 0) then 3 else 4
   <return> jump(pop)
-  jump(0x211 => 5 @ 0x211)
+  goto 5 @ 0x211
   temp0.b = B
   B = B u>> 1
   flag:c = (temp0.b & 1) != 0
@@ -481,7 +481,7 @@ function 0x022b
   A = A & 0x80
   if (A == 0) then 3 else 4
   <return> jump(pop)
-  jump(0x230 => 5 @ 0x230)
+  goto 5 @ 0x230
   A = [0xff44].b
   flag:c = A u< 0x92
   if (not(flag:c)) then 5 @ 0x230 else 8 @ 0x236

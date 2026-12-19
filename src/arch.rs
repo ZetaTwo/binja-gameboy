@@ -95,7 +95,12 @@ impl Architecture for Lr35902 {
             0xCA | 0xDA => add_conditional_branch(&mut info, insn.imm16(), next),
             0xC2 | 0xD2 => add_conditional_branch(&mut info, next, insn.imm16()),
             0xE9 => info.add_branch(BranchKind::Indirect),
-            0xC9 | 0xD9 | 0xC0 | 0xC8 | 0xD0 | 0xD8 => info.add_branch(BranchKind::FunctionReturn),
+            0xC9 | 0xD9 => info.add_branch(BranchKind::FunctionReturn),
+            // A conditional return falls through when the condition does not hold
+            0xC0 | 0xC8 | 0xD0 | 0xD8 => {
+                info.add_branch(BranchKind::FunctionReturn);
+                info.add_branch(BranchKind::False(next));
+            }
             0xCD | 0xC4 | 0xCC | 0xD4 | 0xDC => info.add_branch(BranchKind::Call(insn.imm16())),
             _ => {}
         }

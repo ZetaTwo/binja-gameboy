@@ -5,13 +5,13 @@ expression: report
 ## ret nz
   if (not(flag:z)) then 1 else 2
   <return> jump(pop)
-  jump(0x201 => 3 @ 0x201)
+  goto 3 @ 0x201
   A = 1
   <return> jump(pop)
 ## ret c
   if (flag:c) then 1 else 2
   <return> jump(pop)
-  jump(0x221 => 3 @ 0x221)
+  goto 3 @ 0x221
   A = 2
   <return> jump(pop)
 ## reti

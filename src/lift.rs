@@ -324,11 +324,9 @@ pub fn lift_instruction(insn: &Instruction, addr: u64, il: &Il) -> bool {
             let mut not_taken = LowLevelILLabel::new();
             il.if_expr(condition(il, opcode), &mut taken, &mut not_taken)
                 .append();
-            il.mark_label(&mut not_taken);
-            // Workaround: jump over the ret instead of falling through to it.
-            il.jump(il.const_int(2, next)).append();
             il.mark_label(&mut taken);
             il.ret(il.pop(2)).append();
+            il.mark_label(&mut not_taken);
         }
 
         // Stack

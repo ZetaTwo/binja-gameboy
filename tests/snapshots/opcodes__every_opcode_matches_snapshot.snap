@@ -1845,10 +1845,9 @@ text: ret     NZ (len 1)
   "ret" Instruction
   "     " Indentation
   "NZ" Text
-info: len 1 FunctionReturn
+info: len 1 FunctionReturn False(1235)
 llil: len 1
-  if (!=) then 2 else 1
-  jump(0x1235)
+  if (!=) then 1 else 2
   <return> jump(pop)
 ## c1 85 ff
 text: pop     BC (len 1)
@@ -1920,10 +1919,9 @@ text: ret     Z (len 1)
   "ret" Instruction
   "     " Indentation
   "Z" Text
-info: len 1 FunctionReturn
+info: len 1 FunctionReturn False(1235)
 llil: len 1
-  if (==) then 2 else 1
-  jump(0x1235)
+  if (==) then 1 else 2
   <return> jump(pop)
 ## c9 85 ff
 text: ret (len 1)
@@ -1985,10 +1983,9 @@ text: ret     NC (len 1)
   "ret" Instruction
   "     " Indentation
   "NC" Text
-info: len 1 FunctionReturn
+info: len 1 FunctionReturn False(1235)
 llil: len 1
-  if (not(flag:c)) then 2 else 1
-  jump(0x1235)
+  if (not(flag:c)) then 1 else 2
   <return> jump(pop)
 ## d1 85 ff
 text: pop     DE (len 1)
@@ -2054,10 +2051,9 @@ text: ret     C (len 1)
   "ret" Instruction
   "     " Indentation
   "C" Text
-info: len 1 FunctionReturn
+info: len 1 FunctionReturn False(1235)
 llil: len 1
-  if (flag:c) then 2 else 1
-  jump(0x1235)
+  if (flag:c) then 1 else 2
   <return> jump(pop)
 ## d9 85 ff
 text: reti (len 1)
