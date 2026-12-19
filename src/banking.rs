@@ -9,10 +9,11 @@
 //! Code running from the switchable region that selects another bank switches itself out, so
 //! functions there are left alone.
 //!
-//! The architecture reports no branch target for calls from bank 0 or RAM into the switchable
-//! region, so that Binary Ninja does not make functions in bank 1 that a bank switch redirects;
-//! this activity creates the functions instead. Jumps cannot be kept out that way: Binary Ninja
-//! finds their bank 1 targets while it builds the basic blocks, before any activity runs.
+//! The architecture reports no branch target for calls and conditional jumps from bank 0 or RAM
+//! into the switchable region, so that Binary Ninja does not make functions in bank 1 that a
+//! bank switch redirects; this activity creates the functions instead. An unconditional jump
+//! has no other branch to report, so it reports an indirect one, and Binary Ninja finds its
+//! bank 1 target while it builds the basic blocks, before any activity runs.
 
 use std::collections::HashMap;
 
@@ -281,8 +282,7 @@ fn retarget(view: &BinaryView, il: &Llil, instruction: &Instruction, bank: u64) 
             // SAFETY: the replacement is a constant pointer, like the expression it replaces.
             unsafe { il.replace_expression(target.index, pointer) };
         }
-        // Binary Ninja makes functions of unresolved jump targets itself
-        if use_ == Use::Call || (use_ == Use::Jump && resolved != address) {
+        if use_ != Use::Load {
             view.add_auto_function(resolved);
         }
     }

@@ -152,15 +152,15 @@ function 0x001b0
   A = 2
   [0x2000].b = A
   A = A
-  if (A != 0) then 4 @ 0x4020 else 6 @ 0x1b9
-  halt()
-  <return> jump(pop)
+  if (A != 0) then 4 else 5
+  <return> tailcall(0x24020)
+  goto 6 @ 0x1b9
   <return> jump(pop)
   -- mlil
   [0x2000].b = 2
-  if (true) then 2 @ 0x4020 else 4 @ 0x1b9
-  halt()
-  return 
+  if (true) then 2 else 3
+  tailcall(0x24020, stack = &__return_addr)
+  goto 4 @ 0x1b9
   return 
 
 function 0x04000

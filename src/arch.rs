@@ -99,9 +99,12 @@ impl Architecture for Lr35902 {
                 add_conditional_branch(&mut info, insn.relative_target(addr), next);
             }
             // From bank 0 or RAM the bank behind the switchable region is not known here; the
-            // bank switch activity resolves these, and creates the functions that calls reach
+            // bank switch activity resolves these, and creates the functions that they reach
             0xC3 if into_selected_bank(&insn, addr) => info.add_branch(BranchKind::Indirect),
             0xC3 => info.add_branch(BranchKind::Unconditional(insn.address16(addr))),
+            0xC2 | 0xCA | 0xD2 | 0xDA if into_selected_bank(&insn, addr) => {
+                info.add_branch(BranchKind::False(next));
+            }
             0xC2 | 0xCA | 0xD2 | 0xDA => {
                 add_conditional_branch(&mut info, insn.address16(addr), next);
             }
