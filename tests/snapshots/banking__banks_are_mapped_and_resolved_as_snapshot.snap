@@ -116,7 +116,7 @@ function 0x00170
   <return> jump(pop)
   -- mlil
   [0x2000].b = 2
-  call(0x4010, stack = &__return_addr)
+  call(0x24010, stack = &__return_addr)
   return 
 
 function 0x00180
@@ -125,7 +125,7 @@ function 0x00180
   <return> tailcall(0x34000)
   -- mlil
   [0x2000].b = 3
-  tailcall(0x4000, stack = &__return_addr)
+  tailcall(0x34000, stack = &__return_addr)
 
 function 0x00190
   A = 2
@@ -134,7 +134,7 @@ function 0x00190
   <return> jump(pop)
   -- mlil
   [0x2000].b = 2
-  A = 0x31
+  A = 0x32
   return 
 
 function 0x001a0
@@ -182,8 +182,8 @@ function 0x24000
   A = [0x24030].b
   <return> jump(pop)
   -- mlil
-  call(0x4010, stack = &__return_addr)
-  A = 0x31
+  call(0x24010, stack = &__return_addr)
+  A = 0x32
   return 
 
 function 0x24010

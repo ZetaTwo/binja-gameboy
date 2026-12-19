@@ -29,7 +29,7 @@ use binaryninja::low_level_il::{LowLevelILRegisterKind, VisitorAction};
 use binaryninja::workflow::{activity, Activity, AnalysisContext, Workflow};
 
 use crate::cartridge::{rom_banks, Mbc, CARTRIDGE_TYPE, ROM_SIZE};
-use crate::hardware::{bank_addresses, in_fixed_memory, SWITCHABLE};
+use crate::hardware::{bank_addresses, in_fixed_memory, pointer_size, SWITCHABLE};
 use crate::registers::Register;
 use crate::view::GameboyRomViewType;
 
@@ -277,8 +277,9 @@ fn retarget(view: &BinaryView, il: &Llil, instruction: &Instruction, bank: u64) 
         }
         let resolved = bank_addresses(bank).start + (address - SWITCHABLE.start);
         if resolved != address {
-            // SAFETY: the replacement is a constant of the same kind and size.
-            unsafe { il.replace_expression(target.index, il.const_ptr(resolved)) };
+            let pointer = il.const_ptr_sized(pointer_size(resolved), resolved);
+            // SAFETY: the replacement is a constant pointer, like the expression it replaces.
+            unsafe { il.replace_expression(target.index, pointer) };
         }
         // Binary Ninja makes functions of unresolved jump targets itself
         if use_ == Use::Call || (use_ == Use::Jump && resolved != address) {

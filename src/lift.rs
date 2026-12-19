@@ -10,11 +10,17 @@ use binaryninja::low_level_il::{
     LowLevelILMutableExpression, LowLevelILMutableFunction, LowLevelILRegisterKind,
 };
 
+use crate::hardware::pointer_size;
 use crate::opcodes::Instruction;
 use crate::registers::{Flag, FlagWrite, Intrinsic, Register};
 
 type Il = LowLevelILMutableFunction;
 type Expr<'a> = LowLevelILMutableExpression<'a, ValueExpr>;
+
+/// A constant pointer to view address `address`, wide enough for any bank.
+fn pointer(il: &Il, address: u64) -> Expr<'_> {
+    il.const_ptr_sized(pointer_size(address), address)
+}
 
 /// An 8-bit operand as encoded in the low three bits of most opcodes.
 #[derive(Clone, Copy)]
@@ -68,7 +74,7 @@ fn condition(il: &Il, opcode: u8) -> Expr<'_> {
 fn jump_to(il: &Il, dest: u64) {
     match il.label_for_address(dest) {
         Some(mut label) => il.goto(&mut label).append(),
-        None => il.jump(il.const_ptr(dest)).append(),
+        None => il.jump(pointer(il, dest)).append(),
     }
 }
 
@@ -85,7 +91,7 @@ fn branch_conditional<'a>(il: &'a Il, cond: Expr<'a>, dest: u64, next: u64) {
     il.mark_label(&mut new_true);
     match true_label {
         Some(mut t) => il.goto(&mut t).append(),
-        None => il.jump(il.const_ptr(dest)).append(),
+        None => il.jump(pointer(il, dest)).append(),
     }
     il.mark_label(&mut new_false);
 }
@@ -317,14 +323,14 @@ pub fn lift_instruction(insn: &Instruction, addr: u64, il: &Il) -> bool {
         }
         // JP (HL) jumps to the address in HL; the parentheses are Z80 notation, not a load
         0xE9 => il.jump(il.reg(2, Register::HL)).append(),
-        0xCD => il.call(il.const_ptr(insn.address16(addr))).append(),
+        0xCD => il.call(pointer(il, insn.address16(addr))).append(),
         0xC4 | 0xCC | 0xD4 | 0xDC => {
             let mut taken = LowLevelILLabel::new();
             let mut not_taken = LowLevelILLabel::new();
             il.if_expr(condition(il, opcode), &mut taken, &mut not_taken)
                 .append();
             il.mark_label(&mut taken);
-            il.call(il.const_ptr(insn.address16(addr))).append();
+            il.call(pointer(il, insn.address16(addr))).append();
             il.mark_label(&mut not_taken);
         }
         0xC7 | 0xCF | 0xD7 | 0xDF | 0xE7 | 0xEF | 0xF7 | 0xFF => {
@@ -373,7 +379,7 @@ pub fn lift_instruction(insn: &Instruction, addr: u64, il: &Il) -> bool {
             .set_reg(
                 1,
                 Register::A,
-                il.load(1, il.const_ptr(insn.address16(addr))),
+                il.load(1, pointer(il, insn.address16(addr))),
             )
             .append(),
 

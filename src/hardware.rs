@@ -34,6 +34,19 @@ pub fn resolve(from: u64, address: u64) -> u64 {
     }
 }
 
+/// The size of a constant pointer to view address `address`.
+///
+/// The architecture's addresses are 2 bytes, but banks 2 and above are mapped above 0xFFFF;
+/// a 2-byte pointer to them is cut back to the bank 1 address when the LLIL is translated to
+/// MLIL. Pointers into bank 0, bank 1 and RAM keep the architecture's size.
+pub fn pointer_size(address: u64) -> usize {
+    if address > 0xFFFF {
+        4
+    } else {
+        2
+    }
+}
+
 /// Whether the code at view address `address` is in bank 0 or RAM: memory that stays mapped
 /// whichever bank is selected, so its references to the switchable region depend on the bank
 /// selected at run time.
@@ -211,6 +224,13 @@ mod tests {
         assert!(in_fixed_memory(0xFF80));
         assert!(!in_fixed_memory(0x4000));
         assert!(!in_fixed_memory(0x2_4000));
+    }
+
+    #[test]
+    fn pointers_above_the_cpu_address_space_are_wider() {
+        assert_eq!(pointer_size(0x4010), 2);
+        assert_eq!(pointer_size(0xFFFF), 2);
+        assert_eq!(pointer_size(0x2_4010), 4);
     }
 
     #[test]
