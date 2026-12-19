@@ -11,7 +11,9 @@ use binaryninja::types::Type;
 use binaryninja::Endianness;
 
 use crate::arch::ARCH_NAME;
-use crate::hardware::{INTERRUPT_HANDLERS, IO_REGISTERS, RAM_REGIONS, ROM0, ROM1, START_ADDR};
+use crate::hardware::{
+    bank_addresses, bank_at, BANK_SIZE, INTERRUPT_HANDLERS, IO_REGISTERS, RAM_REGIONS, START_ADDR,
+};
 
 const ROM_SIG_OFFSET: u64 = 0x104;
 const ROM_SIG: [u8; 0x30] = [
@@ -30,8 +32,10 @@ impl CustomBinaryViewType for GameboyRomViewType {
     const NAME: &'static str = "Gameboy Bank 0";
     const LONG_NAME: &'static str = "Gameboy ROM (bank 0)";
 
-    fn create_binary_view(&self, _data: &BinaryView) -> Result<GameboyRomView, ()> {
-        Ok(GameboyRomView)
+    fn create_binary_view(&self, data: &BinaryView) -> Result<GameboyRomView, ()> {
+        // Every ROM has at least two banks; a partial last bank still counts.
+        let banks = data.len().div_ceil(BANK_SIZE).max(2);
+        Ok(GameboyRomView { banks })
     }
 
     fn is_valid_for(&self, data: &BinaryView) -> bool {
@@ -40,12 +44,14 @@ impl CustomBinaryViewType for GameboyRomViewType {
     }
 }
 
-pub struct GameboyRomView;
+pub struct GameboyRomView {
+    /// The number of ROM banks in the file.
+    banks: u64,
+}
 
 impl BinaryViewBase for GameboyRomView {
     fn offset_valid(&self, offset: u64) -> bool {
-        // Valid ROM addresses are the lower half of the address space
-        offset < 0x8000
+        bank_at(offset).is_some_and(|bank| bank < self.banks)
     }
 
     fn start(&self) -> u64 {
@@ -53,7 +59,8 @@ impl BinaryViewBase for GameboyRomView {
     }
 
     fn len(&self) -> u64 {
-        0x10000
+        // The CPU address space, and every bank mapped above it
+        bank_addresses(self.banks - 1).end.max(0x10000)
     }
 
     fn executable(&self) -> bool {
@@ -94,29 +101,27 @@ impl CustomBinaryView for GameboyRomView {
         }
 
         let rom_flags = SegmentFlags::new().readable(true).executable(true);
-        // ROM0 is not marked as code because linear sweep picks up too much data
-        view.add_segment(
-            SegmentBuilder::new(ROM0)
-                .parent_backing(ROM0)
-                .flags(rom_flags)
-                .is_auto(true),
-        );
-        view.add_section(
-            SectionBuilder::new("ROM0".into(), ROM0)
-                .semantics(Semantics::DefaultSection)
-                .is_auto(true),
-        );
-        view.add_segment(
-            SegmentBuilder::new(ROM1)
-                .parent_backing(ROM1)
-                .flags(rom_flags)
-                .is_auto(true),
-        );
-        view.add_section(
-            SectionBuilder::new("ROM1".into(), ROM1)
-                .semantics(Semantics::ReadWriteData)
-                .is_auto(true),
-        );
+        // ROM is not marked as code because linear sweep picks up too much data
+        for bank in 0..self.banks {
+            let addresses = bank_addresses(bank);
+            let file = bank * BANK_SIZE..(bank + 1) * BANK_SIZE;
+            view.add_segment(
+                SegmentBuilder::new(addresses.clone())
+                    .parent_backing(file)
+                    .flags(rom_flags)
+                    .is_auto(true),
+            );
+            let name = if bank == 0 {
+                "ROM0".to_string()
+            } else {
+                format!("ROMX_{bank:02X}")
+            };
+            view.add_section(
+                SectionBuilder::new(name, addresses)
+                    .semantics(Semantics::DefaultSection)
+                    .is_auto(true),
+            );
+        }
 
         let ram_flags = SegmentFlags::new()
             .readable(true)

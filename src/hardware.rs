@@ -5,10 +5,33 @@ use std::ops::Range;
 /// Where execution starts after the boot ROM.
 pub const START_ADDR: u64 = 0x100;
 
-/// The fixed ROM bank.
-pub const ROM0: Range<u64> = 0x0000..0x4000;
-/// The switchable ROM bank.
-pub const ROM1: Range<u64> = 0x4000..0x8000;
+/// The size of a ROM bank.
+pub const BANK_SIZE: u64 = 0x4000;
+/// Where the CPU sees the switchable ROM bank.
+pub const SWITCHABLE: Range<u64> = 0x4000..0x8000;
+
+/// Where ROM bank `bank` is mapped in the view.
+///
+/// Banks 0 and 1 are at their CPU addresses. Every other bank gets its own copy of the
+/// switchable region at `bank << 16 | 0x4000`, so the code in each bank has distinct addresses.
+pub fn bank_addresses(bank: u64) -> Range<u64> {
+    match bank {
+        0 => 0..BANK_SIZE,
+        1 => SWITCHABLE,
+        _ => bank << 16 | SWITCHABLE.start..bank << 16 | SWITCHABLE.end,
+    }
+}
+
+/// The ROM bank that a view address is in, if it is in one.
+pub fn bank_at(address: u64) -> Option<u64> {
+    let (bank, offset) = (address >> 16, address & 0xFFFF);
+    match bank {
+        0 if offset < BANK_SIZE => Some(0),
+        0 if SWITCHABLE.contains(&offset) => Some(1),
+        2.. if SWITCHABLE.contains(&offset) => Some(bank),
+        _ => None,
+    }
+}
 
 /// RAM and IO regions: (name, address, length).
 pub const RAM_REGIONS: [(&str, u64, u64); 8] = [
@@ -135,6 +158,26 @@ pub fn io_register_name(addr: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn banks_have_distinct_addresses() {
+        assert_eq!(bank_addresses(0), 0x0000..0x4000);
+        assert_eq!(bank_addresses(1), 0x4000..0x8000);
+        assert_eq!(bank_addresses(2), 0x2_4000..0x2_8000);
+        assert_eq!(bank_addresses(0x1FF), 0x1FF_4000..0x1FF_8000);
+        for bank in [0, 1, 2, 0x1FF] {
+            let range = bank_addresses(bank);
+            assert_eq!(bank_at(range.start), Some(bank));
+            assert_eq!(bank_at(range.end - 1), Some(bank));
+        }
+    }
+
+    #[test]
+    fn addresses_outside_rom_have_no_bank() {
+        for address in [0x8000, 0xFFFF, 0x1_4000, 0x2_0000, 0x2_8000] {
+            assert_eq!(bank_at(address), None, "{address:#x}");
+        }
+    }
 
     #[test]
     fn io_registers_are_named() {

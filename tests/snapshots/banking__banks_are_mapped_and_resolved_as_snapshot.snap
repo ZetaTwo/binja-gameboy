@@ -1,0 +1,89 @@
+---
+source: tests/banking.rs
+expression: report
+---
+length: 0x38030
+segment 0x00000..0x04000
+segment 0x04000..0x08000
+segment 0x08000..0x0a000
+segment 0x0a000..0x0c000
+segment 0x0c000..0x0e000
+segment 0x0e000..0x0fe00
+segment 0x0fe00..0x0fea0
+segment 0x0fea0..0x0ff00
+segment 0x0ff00..0x0ff80
+segment 0x0ff80..0x10000
+segment 0x24000..0x28000
+segment 0x34000..0x38000
+segment 0x38000..0x38030
+section 0x00000 ROM0 DefaultSection
+section 0x00100 entrypoint ReadOnlyCode
+section 0x04000 ROMX_01 DefaultSection
+section 0x24000 ROMX_02 DefaultSection
+section 0x34000 ROMX_03 DefaultSection
+section 0x38000 .synthetic_builtins External
+
+function 0x00000
+  <return> tailcall(0x8)
+
+function 0x00008
+  <return> tailcall(0x10)
+
+function 0x00010
+  <return> tailcall(0x18)
+
+function 0x00018
+  <return> tailcall(0x20)
+
+function 0x00020
+  <return> tailcall(0x28)
+
+function 0x00028
+  <return> tailcall(0x30)
+
+function 0x00030
+  <return> tailcall(0x38)
+
+function 0x00038
+  <return> tailcall(0x40)
+
+function 0x00040
+  <return> tailcall(0x48)
+
+function 0x00048
+  <return> tailcall(0x50)
+
+function 0x00050
+  <return> tailcall(0x58)
+
+function 0x00058
+  <return> tailcall(0x60)
+
+function 0x00060
+  <return> tailcall(0x100)
+
+function 0x00100
+  goto 1 @ 0x150
+  call(0x4000)
+  goto 3 @ 0x153
+  goto 3
+
+function 0x04000
+  A = 1
+  <return> jump(pop)
+
+function 0x04010
+  A = 0x11
+  <return> jump(pop)
+
+function 0x04020
+  halt()
+  <return> jump(pop)
+
+function 0x24000
+  call(0x4010)
+  A = [0x4030].b
+  <return> tailcall(0x4020)
+
+function 0x34000
+  goto 0

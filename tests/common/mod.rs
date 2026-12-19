@@ -135,6 +135,28 @@ pub fn function_llil(view: &binaryninja::binary_view::BinaryView) -> Vec<(u64, V
     functions
 }
 
+/// An empty ROM of `size` bytes with the header logo the view recognizes ROMs by.
+pub fn rom_with_header(size: usize) -> Vec<u8> {
+    let fixture = std::fs::read(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/test1.gb"
+    ))
+    .expect("failed to read the test ROM");
+    let mut rom = vec![0; size];
+    rom[0x104..0x134].copy_from_slice(&fixture[0x104..0x134]);
+    rom
+}
+
+/// Writes `rom` to the test's temporary directory and loads it with analysis.
+pub fn load_rom(
+    name: &str,
+    rom: &[u8],
+) -> binaryninja::rc::Ref<binaryninja::binary_view::BinaryView> {
+    let path = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    std::fs::write(&path, rom).expect("failed to write the ROM");
+    binaryninja::load(&path).expect("failed to load the ROM")
+}
+
 /// Where [`analyze_cases`] puts the code that calls every case.
 const MAIN: usize = 0x150;
 /// Where [`analyze_cases`] puts the first case; the rest follow every [`CASE_STRIDE`] bytes.
@@ -150,14 +172,7 @@ fn case_addr(index: usize) -> usize {
 pub fn analyze_cases(rom_name: &str, cases: &[(&str, Vec<u8>)]) -> String {
     use std::fmt::Write;
 
-    let fixture = std::fs::read(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/fixtures/test1.gb"
-    ))
-    .expect("failed to read the test ROM");
-    let mut rom = vec![0; 0x8000];
-    // The view recognizes ROMs by the logo in the header.
-    rom[0x104..0x134].copy_from_slice(&fixture[0x104..0x134]);
+    let mut rom = rom_with_header(0x8000);
 
     // _start: JP main
     let [lo, hi, ..] = MAIN.to_le_bytes();
@@ -177,9 +192,7 @@ pub fn analyze_cases(rom_name: &str, cases: &[(&str, Vec<u8>)]) -> String {
         rom[addr..addr + code.len()].copy_from_slice(code);
     }
 
-    let path = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(rom_name);
-    std::fs::write(&path, rom).expect("failed to write the ROM");
-    let view = binaryninja::load(&path).expect("failed to load the ROM");
+    let view = load_rom(rom_name, &rom);
     let functions = function_llil(&view);
     view.file().close();
 

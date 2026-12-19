@@ -17,7 +17,7 @@ segment 0xff80..0x10000 r=true w=true x=true
 segment 0x10000..0x10030 r=false w=false x=false
 section .synthetic_builtins 0x10000..0x10030 External
 section ROM0 0x0000..0x4000 DefaultSection
-section ROM1 0x4000..0x8000 ReadWriteData
+section ROMX_01 0x4000..0x8000 DefaultSection
 section entrypoint 0x0100..0x0108 ReadOnlyCode
 symbol 0x0000 isr_usr0 Function
 symbol 0x0008 isr_usr1 Function
