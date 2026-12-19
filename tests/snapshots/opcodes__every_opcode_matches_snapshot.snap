@@ -215,7 +215,7 @@ text: rla (len 1)
   "rla" Instruction
 info: len 1 
 llil: len 1
-  A = rlc.b{nh}(A, 1, flag:c)
+  A = rlc.b{nhc}(A, 1, flag:c)
   flag:z = 0
 ## 18 85 ff
 text: jr      0x11bb (len 2)
@@ -286,7 +286,7 @@ text: rra (len 1)
   "rra" Instruction
 info: len 1 
 llil: len 1
-  A = rrc.b{nh}(A, 1, flag:c)
+  A = rrc.b{nhc}(A, 1, flag:c)
   flag:z = 0
 ## 20 85 ff
 text: jr      NZ, 0x11bb (len 2)
@@ -2512,7 +2512,7 @@ text: rl      B (len 2)
   "B" Register
 info: len 2 
 llil: len 2
-  B = rlc.b{znh}(B, 1, flag:c)
+  B = rlc.b{*}(B, 1, flag:c)
 ## cb 11 00
 text: rl      C (len 2)
   "rl" Instruction
@@ -2520,7 +2520,7 @@ text: rl      C (len 2)
   "C" Register
 info: len 2 
 llil: len 2
-  C = rlc.b{znh}(C, 1, flag:c)
+  C = rlc.b{*}(C, 1, flag:c)
 ## cb 12 00
 text: rl      D (len 2)
   "rl" Instruction
@@ -2528,7 +2528,7 @@ text: rl      D (len 2)
   "D" Register
 info: len 2 
 llil: len 2
-  D = rlc.b{znh}(D, 1, flag:c)
+  D = rlc.b{*}(D, 1, flag:c)
 ## cb 13 00
 text: rl      E (len 2)
   "rl" Instruction
@@ -2536,7 +2536,7 @@ text: rl      E (len 2)
   "E" Register
 info: len 2 
 llil: len 2
-  E = rlc.b{znh}(E, 1, flag:c)
+  E = rlc.b{*}(E, 1, flag:c)
 ## cb 14 00
 text: rl      H (len 2)
   "rl" Instruction
@@ -2544,7 +2544,7 @@ text: rl      H (len 2)
   "H" Register
 info: len 2 
 llil: len 2
-  H = rlc.b{znh}(H, 1, flag:c)
+  H = rlc.b{*}(H, 1, flag:c)
 ## cb 15 00
 text: rl      L (len 2)
   "rl" Instruction
@@ -2552,7 +2552,7 @@ text: rl      L (len 2)
   "L" Register
 info: len 2 
 llil: len 2
-  L = rlc.b{znh}(L, 1, flag:c)
+  L = rlc.b{*}(L, 1, flag:c)
 ## cb 16 00
 text: rl      (HL) (len 2)
   "rl" Instruction
@@ -2562,7 +2562,7 @@ text: rl      (HL) (len 2)
   ")" EndMemoryOperand
 info: len 2 
 llil: len 2
-  [HL].b = rlc.b{znh}([HL].b, 1, flag:c)
+  [HL].b = rlc.b{*}([HL].b, 1, flag:c)
 ## cb 17 00
 text: rl      A (len 2)
   "rl" Instruction
@@ -2570,7 +2570,7 @@ text: rl      A (len 2)
   "A" Register
 info: len 2 
 llil: len 2
-  A = rlc.b{znh}(A, 1, flag:c)
+  A = rlc.b{*}(A, 1, flag:c)
 ## cb 18 00
 text: rr      B (len 2)
   "rr" Instruction
@@ -2578,7 +2578,7 @@ text: rr      B (len 2)
   "B" Register
 info: len 2 
 llil: len 2
-  B = rrc.b{znh}(B, 1, flag:c)
+  B = rrc.b{*}(B, 1, flag:c)
 ## cb 19 00
 text: rr      C (len 2)
   "rr" Instruction
@@ -2586,7 +2586,7 @@ text: rr      C (len 2)
   "C" Register
 info: len 2 
 llil: len 2
-  C = rrc.b{znh}(C, 1, flag:c)
+  C = rrc.b{*}(C, 1, flag:c)
 ## cb 1a 00
 text: rr      D (len 2)
   "rr" Instruction
@@ -2594,7 +2594,7 @@ text: rr      D (len 2)
   "D" Register
 info: len 2 
 llil: len 2
-  D = rrc.b{znh}(D, 1, flag:c)
+  D = rrc.b{*}(D, 1, flag:c)
 ## cb 1b 00
 text: rr      E (len 2)
   "rr" Instruction
@@ -2602,7 +2602,7 @@ text: rr      E (len 2)
   "E" Register
 info: len 2 
 llil: len 2
-  E = rrc.b{znh}(E, 1, flag:c)
+  E = rrc.b{*}(E, 1, flag:c)
 ## cb 1c 00
 text: rr      H (len 2)
   "rr" Instruction
@@ -2610,7 +2610,7 @@ text: rr      H (len 2)
   "H" Register
 info: len 2 
 llil: len 2
-  H = rrc.b{znh}(H, 1, flag:c)
+  H = rrc.b{*}(H, 1, flag:c)
 ## cb 1d 00
 text: rr      L (len 2)
   "rr" Instruction
@@ -2618,7 +2618,7 @@ text: rr      L (len 2)
   "L" Register
 info: len 2 
 llil: len 2
-  L = rrc.b{znh}(L, 1, flag:c)
+  L = rrc.b{*}(L, 1, flag:c)
 ## cb 1e 00
 text: rr      (HL) (len 2)
   "rr" Instruction
@@ -2628,7 +2628,7 @@ text: rr      (HL) (len 2)
   ")" EndMemoryOperand
 info: len 2 
 llil: len 2
-  [HL].b = rrc.b{znh}([HL].b, 1, flag:c)
+  [HL].b = rrc.b{*}([HL].b, 1, flag:c)
 ## cb 1f 00
 text: rr      A (len 2)
   "rr" Instruction
@@ -2636,7 +2636,7 @@ text: rr      A (len 2)
   "A" Register
 info: len 2 
 llil: len 2
-  A = rrc.b{znh}(A, 1, flag:c)
+  A = rrc.b{*}(A, 1, flag:c)
 ## cb 20 00
 text: sla     B (len 2)
   "sla" Instruction

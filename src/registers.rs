@@ -186,11 +186,10 @@ pub enum FlagWrite {
     All,
     Znh,
     Nhc,
-    Nh,
 }
 
 impl FlagWrite {
-    pub const ALL: [FlagWrite; 4] = [Self::All, Self::Znh, Self::Nhc, Self::Nh];
+    pub const ALL: [FlagWrite; 3] = [Self::All, Self::Znh, Self::Nhc];
 }
 
 impl architecture::FlagWrite for FlagWrite {
@@ -202,7 +201,6 @@ impl architecture::FlagWrite for FlagWrite {
             Self::All => "*",
             Self::Znh => "znh",
             Self::Nhc => "nhc",
-            Self::Nh => "nh",
         }
         .into()
     }
@@ -221,7 +219,6 @@ impl architecture::FlagWrite for FlagWrite {
             Self::All => vec![Flag::Z, Flag::N, Flag::H, Flag::C],
             Self::Znh => vec![Flag::Z, Flag::N, Flag::H],
             Self::Nhc => vec![Flag::N, Flag::H, Flag::C],
-            Self::Nh => vec![Flag::N, Flag::H],
         }
     }
 }

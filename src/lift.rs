@@ -244,10 +244,10 @@ pub fn lift_instruction(insn: &Instruction, addr: u64, il: &Il) -> bool {
                 0x0F => il.ror(1, a, one).with_flag_write(FlagWrite::Nhc),
                 0x17 => il
                     .rlc(1, a, one, il.flag(Flag::C))
-                    .with_flag_write(FlagWrite::Nh),
+                    .with_flag_write(FlagWrite::Nhc),
                 _ => il
                     .rrc(1, a, one, il.flag(Flag::C))
-                    .with_flag_write(FlagWrite::Nh),
+                    .with_flag_write(FlagWrite::Nhc),
             };
             il.set_reg(1, Register::A, value).append();
             set_flag_const(il, Flag::Z, 0);
@@ -406,10 +406,10 @@ fn lift_cb(opcode: u8, il: &Il) {
                 1 => il.ror(1, src, one).with_flag_write(FlagWrite::All),
                 2 => il
                     .rlc(1, src, one, il.flag(Flag::C))
-                    .with_flag_write(FlagWrite::Znh),
+                    .with_flag_write(FlagWrite::All),
                 3 => il
                     .rrc(1, src, one, il.flag(Flag::C))
-                    .with_flag_write(FlagWrite::Znh),
+                    .with_flag_write(FlagWrite::All),
                 4 => il.lsl(1, src, one).with_flag_write(FlagWrite::All),
                 5 => il.asr(1, src, one).with_flag_write(FlagWrite::All),
                 // SWAP exchanges nybbles, which is a rotate by 4
@@ -564,11 +564,11 @@ where
             let result = il.sbb(*size, lhs, operand_expr(il, *size, r), il.flag(Flag::C));
             Some(il.cmp_ugt(*size, result, lhs).build())
         }
-        (Flag::C, Op::Rol(size, l, _)) => Some(
+        (Flag::C, Op::Rol(size, l, _) | Op::Rlc(size, l, ..)) => Some(
             il.test_bit(1, operand_expr(il, *size, l), il.const_int(1, 7))
                 .build(),
         ),
-        (Flag::C, Op::Ror(size, l, _)) => Some(
+        (Flag::C, Op::Ror(size, l, _) | Op::Rrc(size, l, ..)) => Some(
             il.test_bit(1, operand_expr(il, *size, l), il.const_int(1, 0))
                 .build(),
         ),

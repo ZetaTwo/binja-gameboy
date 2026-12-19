@@ -122,18 +122,22 @@ expression: report
   <return> jump(pop)
 ## rla
   temp0.b = A
-  A = rlc.b(temp0.b, 1, flag:c)
+  cond:0 = flag:c
+  A = rlc.b(temp0.b, 1, cond:0)
   flag:n = 0
   flag:h = 0
+  flag:c = test_bit(temp0.b, 7)
   flag:z = 0
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)
 ## rra
   temp0.b = A
-  A = rrc.b(temp0.b, 1, flag:c)
+  cond:0 = flag:c
+  A = rrc.b(temp0.b, 1, cond:0)
   flag:n = 0
   flag:h = 0
+  flag:c = test_bit(temp0.b, 0)
   flag:z = 0
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
@@ -160,19 +164,23 @@ expression: report
   <return> jump(pop)
 ## rl c
   temp0.b = C
-  C = rlc.b(temp0.b, 1, flag:c)
-  flag:z = rlc.b(temp0.b, 1, flag:c) == 0
+  cond:0 = flag:c
+  C = rlc.b(temp0.b, 1, cond:0)
+  flag:z = rlc.b(temp0.b, 1, cond:0) == 0
   flag:n = 0
   flag:h = 0
+  flag:c = test_bit(temp0.b, 7)
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)
 ## rr c
   temp0.b = C
-  C = rrc.b(temp0.b, 1, flag:c)
-  flag:z = rrc.b(temp0.b, 1, flag:c) == 0
+  cond:0 = flag:c
+  C = rrc.b(temp0.b, 1, cond:0)
+  flag:z = rrc.b(temp0.b, 1, cond:0) == 0
   flag:n = 0
   flag:h = 0
+  flag:c = test_bit(temp0.b, 0)
   push.b(A)
   push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
   <return> jump(pop)
