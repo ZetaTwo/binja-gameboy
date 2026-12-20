@@ -123,9 +123,69 @@ fn banks_are_mapped_and_resolved_as_snapshot() {
     insta::assert_snapshot!(report);
 }
 
+/// A four-bank MBC5 ROM where code in bank 2 runs on into the start of another function, once
+/// after a conditional return and once after an ordinary instruction. Bank 1 has different code
+/// at the same CPU addresses.
+fn build_fall_through_rom() -> Vec<u8> {
+    let mut rom = common::rom_with_header(4 * BANK);
+    rom[0x147] = 0x19; // MBC5
+    rom[0x148] = 0x01; // 64 KiB, four banks
+
+    // jp 0x0150
+    put(&mut rom, 0, 0x100, &[0xC3, 0x50, 0x01]);
+    // ld a, 2; ld (0x2000), a; call 0x4000; call 0x4006; call 0x4010; call 0x4014; jr 0x0163
+    let main = [
+        0x3E, 0x02, 0xEA, 0x00, 0x20, 0xCD, 0x00, 0x40, 0xCD, 0x06, 0x40, 0xCD, 0x10, 0x40, 0xCD,
+        0x14, 0x40, 0x18, 0xFE,
+    ];
+    put(&mut rom, 0, 0x150, &main);
+
+    put(&mut rom, 1, 0x4006, &[0x3E, 0x11, 0xC9]); // ld a, 0x11; ret
+    put(&mut rom, 1, 0x4014, &[0x3E, 0x12, 0xC9]); // ld a, 0x12; ret
+
+    // ld a, (0xC000); cp 0x38; ret c; then 0x4006: ld a, 0x21; ret
+    let return_if_carry = [0xFA, 0x00, 0xC0, 0xFE, 0x38, 0xD8, 0x3E, 0x21, 0xC9];
+    put(&mut rom, 2, 0x4000, &return_if_carry);
+    // ld a, (0xC000); ld b, a; then 0x4014: ld a, 0x22; ret
+    let run_on = [0xFA, 0x00, 0xC0, 0x47, 0x3E, 0x22, 0xC9];
+    put(&mut rom, 2, 0x4010, &run_on);
+    rom
+}
+
+fn fall_through_stays_in_bank_as_snapshot() {
+    let view = common::load_rom("fall_through.gb", &build_fall_through_rom());
+
+    let mut report = String::new();
+    for (start, llil) in common::function_llil(&view) {
+        writeln!(report, "function {start:#07x}").unwrap();
+        for line in llil {
+            writeln!(report, "  {line}").unwrap();
+        }
+        for function in &view.functions_at(start) {
+            for branch in &function.indirect_branches() {
+                writeln!(
+                    report,
+                    "  indirect branch {:#07x} -> {:#07x}",
+                    branch.source.addr, branch.dest.addr
+                )
+                .unwrap();
+            }
+        }
+    }
+
+    view.file().close();
+    insta::assert_snapshot!(report);
+}
+
 fn main() {
-    common::run(&[(
-        "banks_are_mapped_and_resolved_as_snapshot",
-        banks_are_mapped_and_resolved_as_snapshot,
-    )]);
+    common::run(&[
+        (
+            "banks_are_mapped_and_resolved_as_snapshot",
+            banks_are_mapped_and_resolved_as_snapshot,
+        ),
+        (
+            "fall_through_stays_in_bank_as_snapshot",
+            fall_through_stays_in_bank_as_snapshot,
+        ),
+    ]);
 }
