@@ -81,7 +81,15 @@ Work that is known but not done yet, roughly in order of how much it would help.
 * **Results vary a little between runs.** Analysis order changes what is found in about 3% of
   ROMs: two runs of the same build over 1612 ROMs differed in the function count of 51, by up
   to a few dozen functions, and Super Mario Land 2 (Rev 2) gives 1305 or 1308. Heisei Tensai
-  Bakabon (Japan) varies the most: 310 or 284 functions over 8 runs of the same build. Where it comes
+  Bakabon (Japan) varies the most: 281, 284 or 310 functions over runs of the same build. There
+  the `rst $00` dispatcher at 0x0 is not recognized, because it is split into functions at 0x4,
+  0x6, 0x7 and the `rst $08` vector at 0x8, so no one function holds the whole data flow from
+  the return address to `jp hl`. The tables after `rst $00` are then decoded as code, and
+  entries such as 0x03DF decode as `rst $18`, which makes a function at 0x18 in the middle of
+  the routine at 0x10. Its pieces tail-call each other in a cycle (0x16 and 0x18), and whether
+  that cycle returns depends on which piece is analyzed first; 29 functions past calls to 0x10
+  depend on it. Recognizing a dispatcher across the tail calls that splits leave, or not making
+  functions of vectors inside other code, would remove this case. Where it comes
   from is not known yet; `tools/corpus.py compare` shows it as noise between runs.
 * **Calling conventions of compiled code.** Code built with GBDK or SDCC follows real
   conventions: an older stack-based one and the register-based `sdcccall(1)`. These could be
