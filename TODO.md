@@ -52,8 +52,13 @@ Work that is known but not done yet, roughly in order of how much it would help.
     Binary Ninja has no way to say that a call returns a few bytes after itself.
   * Helpers that switch, copy data and switch back (Metroid II, Kirby's Dream Land): these would
     add data references only.
-  * Helpers in Final Fantasy Adventure, Harvest Moon, Final Fantasy Legend II and Wario Blast,
-    whose function counts did not change.
+  * Far calls to a constant bank, such as Wario Blast's 0x3BF0, which selects bank 7 and calls
+    HL: the summary has no way to say the bank is a constant.
+  * Helpers in Final Fantasy Adventure, Harvest Moon and Final Fantasy Legend II, whose function
+    counts did not change.
+* **Code addresses kept in RAM.** Wario Blast's main loop ends in `jp hl` with HL loaded from
+  0xC161, where each state stores the address of the next one. The constants stored to such a
+  variable would give the targets.
 * **Dispatch table limits.** Dispatchers and their tables are found (`src/dispatch.rs`), but:
   * A table's length is not recorded anywhere, so entries are read until one is not a ROM
     address, points into the table, or the table reaches the first target after it. A table
@@ -70,7 +75,8 @@ Work that is known but not done yet, roughly in order of how much it would help.
     the same value.
 * **Results vary a little between runs.** Analysis order changes what is found in about 3% of
   ROMs: two runs of the same build over 1612 ROMs differed in the function count of 51, by up
-  to a few dozen functions, and Super Mario Land 2 (Rev 2) gives 1305 or 1308. Where it comes
+  to a few dozen functions, and Super Mario Land 2 (Rev 2) gives 1305 or 1308. Heisei Tensai
+  Bakabon (Japan) varies the most: 310 or 284 functions over 8 runs of the same build. Where it comes
   from is not known yet; `tools/corpus.py compare` shows it as noise between runs.
 * **Calling conventions of compiled code.** Code built with GBDK or SDCC follows real
   conventions: an older stack-based one and the register-based `sdcccall(1)`. These could be
