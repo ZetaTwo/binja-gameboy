@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased (v2.0)
+## v2.0
 
 * Rewritten as a native Rust plugin; the Python plugin is removed
 * Map every ROM bank: banks 0 and 1 at their CPU addresses, bank N at `N << 16 | 0x4000`
@@ -13,8 +13,8 @@
 * Keep code in bank 2 and above that runs on into another function in its own bank; it went on
   into bank 1's code, and so did a conditional return just before it
 * Recognize bank switch helpers: routines that select the bank given in a register, and far
-  calls that call an address in a bank given in registers; follow them at calls, and show far
-  calls as calls to the routine they reach
+  calls that call an address in a bank, each given in a register or fixed; follow them at
+  calls, and show far calls as calls to the routine they reach
 * Make functions of the targets of calls from bank 0 into the switchable region in raw views,
   and when bank switch resolution (`analysis.gameboy.resolveBankSwitches`) is turned off
 * Describe the analysis and development in `docs/`
@@ -30,7 +30,8 @@
 * Type the cartridge header, and check its header and global checksums
 * Make functions only at the RST and interrupt vectors in use, instead of at all 13
 * Recognize routines that dispatch through a table after the call, stop calls to them from
-  falling through into the table, and make functions of the table's targets
+  falling through into the table, and make functions of the table's targets; a table ends at
+  an entry into the vectors (other than a vector's own address) or the cartridge header
 * Type LCDC, STAT, IE, IF, SC, NR52 and KEY1 as flag enums, and the other IO registers as
   unsigned bytes
 * Add unit tests and snapshot tests run against a headless Binary Ninja
