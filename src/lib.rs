@@ -11,6 +11,7 @@ mod interrupts;
 mod lift;
 mod opcodes;
 mod registers;
+mod targets;
 mod view;
 
 use binaryninja::architecture::register_architecture;
@@ -26,6 +27,9 @@ pub fn register() {
     register_binary_view_type(view::GameboyRomViewType);
     if banking::register_activity().is_err() {
         tracing::error!("failed to add the bank switch activity to the analysis workflow");
+    }
+    if targets::register_activity().is_err() {
+        tracing::error!("failed to add the switchable target activity to the analysis workflow");
     }
     if dispatch::register_activity().is_err() {
         tracing::error!("failed to add the dispatcher activity to the analysis workflow");

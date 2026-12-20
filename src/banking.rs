@@ -13,9 +13,9 @@
 //!
 //! The architecture reports no branch target for calls, jumps and conditional jumps from bank 0
 //! or RAM into the switchable region, so that Binary Ninja does not make functions in bank 1
-//! that a bank switch redirects; this activity creates the functions instead. An unconditional
-//! jump reports an indirect branch instead, since it has to end its basic block; Binary Ninja
-//! cannot resolve that from the instruction alone, so the target is left to this activity too.
+//! that a bank switch redirects (an unconditional jump reports an indirect branch, since it has
+//! to end its basic block). The targets activity (`src/targets.rs`) runs after this one and
+//! makes functions of the targets as rewritten here, so this activity can be turned off.
 
 use binaryninja::binary_view::{BinaryView, BinaryViewBase, CustomBinaryViewType as _};
 use binaryninja::low_level_il::expression::{ExpressionHandler as _, LowLevelILExpressionKind};
@@ -28,7 +28,7 @@ use crate::constants::{Constants, Instruction, Llil};
 use crate::hardware::{bank_addresses, in_fixed_memory, pointer_size, resolve, SWITCHABLE};
 use crate::view::GameboyRomViewType;
 
-const ACTIVITY: &str = "analysis.gameboy.resolveBankSwitches";
+pub const ACTIVITY: &str = "analysis.gameboy.resolveBankSwitches";
 
 /// Adds the activity to the function analysis workflow.
 pub fn register_activity() -> Result<(), ()> {
@@ -131,7 +131,7 @@ fn resolve_bank_switches(context: &AnalysisContext) {
                 // The lifter's choice for code in bank 0
                 _ => 1,
             };
-            retarget(&view, &il, &instruction, bank);
+            retarget(&il, &instruction, bank);
             selected = transfer(cartridge.as_ref(), &instruction, selected, &mut constants);
         }
     }
@@ -217,32 +217,25 @@ fn transfer(
     after
 }
 
-/// Points the switchable-region targets of `instruction` at `bank`, and makes sure that the
-/// targets of calls are functions: the architecture leaves them out of the branch information,
-/// because it cannot know the bank.
-fn retarget(view: &BinaryView, il: &Llil, instruction: &Instruction, bank: u64) {
-    #[derive(PartialEq)]
-    enum Use {
-        Call,
-        Jump,
-        Load,
-    }
+/// Points the switchable-region targets of the calls, jumps and loads in `instruction` at
+/// `bank`. The targets activity makes functions of them afterwards.
+fn retarget(il: &Llil, instruction: &Instruction, bank: u64) {
     let mut targets = Vec::new();
     match instruction.kind() {
         LowLevelILInstructionKind::Call(op) | LowLevelILInstructionKind::TailCall(op) => {
-            targets.push((op.target(), Use::Call));
+            targets.push(op.target());
         }
-        LowLevelILInstructionKind::Jump(op) => targets.push((op.target(), Use::Jump)),
+        LowLevelILInstructionKind::Jump(op) => targets.push(op.target()),
         _ => {}
     }
     instruction.visit_tree(&mut |expr| {
         if let LowLevelILExpressionKind::Load(op) = expr.kind() {
-            targets.push((op.source_expr(), Use::Load));
+            targets.push(op.source_expr());
         }
         VisitorAction::Descend
     });
 
-    for (target, use_) in targets {
+    for target in targets {
         let LowLevelILExpressionKind::ConstPtr(op) = target.kind() else {
             continue;
         };
@@ -255,9 +248,6 @@ fn retarget(view: &BinaryView, il: &Llil, instruction: &Instruction, bank: u64) 
             let pointer = il.const_ptr_sized(pointer_size(resolved), resolved);
             // SAFETY: the replacement is a constant pointer, like the expression it replaces.
             unsafe { il.replace_expression(target.index, pointer) };
-        }
-        if use_ != Use::Load {
-            view.add_auto_function(resolved);
         }
     }
 }

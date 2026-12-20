@@ -37,7 +37,7 @@ function 0x001b0
   [0x2000].b = A
   A = A
   if (A != 0) then 4 else 5
-  jump(0x4020)
+  <return> tailcall(0x4020)
   goto 6 @ 0x1b9
   <return> jump(pop)
 function 0x001c0
@@ -46,6 +46,12 @@ function 0x001c0
   <return> tailcall(0x4040)
 function 0x04000
   A = 1
+  <return> jump(pop)
+function 0x04010
+  A = 0x11
+  <return> jump(pop)
+function 0x04020
+  halt()
   <return> jump(pop)
 function 0x04040
   A = 0x41
