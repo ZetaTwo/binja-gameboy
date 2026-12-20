@@ -15,7 +15,8 @@ Known work that is not done yet is listed in [TODO.md](TODO.md).
 
 * The `LR35902` architecture: disassembly, branch information and lifting of every instruction
   to LLIL, with flags computed as described by Pan Docs and gbz80(7)
-* The "Gameboy ROM" view, which recognizes ROMs by the logo in the cartridge header
+* The "Gameboy ROM" view, which recognizes ROMs by the logo in the cartridge header; for a ROM
+  without the logo, such as an unlicensed cartridge, pick it with "Open with Options"
 * IO register, interrupt handler and entry point symbols
 * Functions at the RST and interrupt vectors that are in use: an RST vector when code calls it
   with `rst`, an interrupt vector when code enables the interrupt in IE (all five when IE is

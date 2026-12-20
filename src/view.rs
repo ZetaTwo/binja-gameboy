@@ -41,6 +41,9 @@ impl CustomBinaryViewType for GameboyRomViewType {
     type CustomBinaryView = GameboyRomView;
     const NAME: &'static str = "Gameboy ROM";
     const LONG_NAME: &'static str = "Game Boy ROM (all banks)";
+    /// Unlicensed cartridges have no Nintendo logo, so the view is not offered for them; this
+    /// lets the user pick it when opening a file with options.
+    const FORCE_LOADABLE: bool = true;
 
     fn create_binary_view(&self, data: &BinaryView) -> Result<GameboyRomView, ()> {
         // Every ROM has at least two banks; a partial last bank still counts.

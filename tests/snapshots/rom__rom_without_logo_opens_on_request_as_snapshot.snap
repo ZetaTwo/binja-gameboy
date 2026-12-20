@@ -3,7 +3,7 @@ source: tests/rom.rs
 expression: report
 ---
 offered: ["Raw"]
-force loadable: false
+force loadable: true
 view: Gameboy ROM
 segment 0x00000..0x04000
 segment 0x04000..0x08000

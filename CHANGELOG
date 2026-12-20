@@ -12,6 +12,7 @@
 * Keep code in bank 2 and above that runs on into another function in its own bank; it went on
   into bank 1's code, and so did a conditional return just before it
 * Rename the view type to "Gameboy ROM"; databases saved with "Gameboy Bank 0" do not open with it
+* Let the view be picked for ROMs without the Nintendo logo, such as unlicensed cartridges
 * Implement DAA, and set or clear every flag as described by Pan Docs and gbz80(7)
 * Fix `test_bit` operands, which were masks instead of bit indexes
 * Fix RST 28H/38H targets, CB-prefixed rotates and shifts writing to A, `LD (HL-),A`,
