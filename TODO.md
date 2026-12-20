@@ -18,14 +18,23 @@ Work that is known but not done yet, roughly in order of how much it would help.
     showing register saves (`__saved_*`).
   * With A as the return register, every function returns whatever A last held, for example
     the bank it restored before `ret`; without one, real results in A are lost.
-* **`rst $38` from padding.** Unused ROM is usually filled with `0xFF`, which decodes as
-  `rst $38`, so analysis that strays into padding at any point leaves a function at 0x38, even
-  if nothing refers to it in the end (the test ROM and Link's Awakening both have one). Over
-  the ROM set, 556 of 1597 ROMs have a function at 0x38, 180 of them with `0xFF` there itself
-  (an unused vector, where `rst $38` would call itself forever); each of those also has an
-  `rst $38` outside a run of `0xFF`, from data decoded as code elsewhere. 489 functions in 198
-  ROMs consist of `0xFF` bytes only. Options: no function at 0x38 when the byte there is
-  `0xFF`, since nothing real can run there; or treat a run of `0xFF` as not code.
+* **Decoding into `0xFF` padding.** Unused ROM is usually `0xFF`, which decodes as `rst $38`.
+  This is a symptom, not a problem of its own: in a ROM whose byte at 0x38 is `0xFF`, any
+  `rst $38` that analysis reaches is in code that cannot be real, so it marks a bad reference
+  upstream. Over the 221 ROMs with such a function at 0x38 or functions of `0xFF` only, 679
+  functions reach padding and 229 consist of it. How they were entered:
+  * a reference from bank 0 into the switchable region with the bank unknown, taken as bank 1
+    (148 functions, 61 ROMs; Pokémon Red's `jp z, 0x7095` at 0x2B54, into text in bank 1).
+    Dispatch table entries in that case are skipped instead;
+  * calls into 0x0000-0x014F, mostly an `rst` to an unused vector from code that is itself
+    data (Pokémon Red's text at 0x7460 decodes as `rst $20`), and the entry point region: Link's
+    Awakening has a function at 0x102, inside the `jp` at 0x101, that decodes the logo;
+  * table entries (93), such as Link's Awakening's 0x26C1F pointing into the `0xFF` free space
+    at 0xF8 (the free space after the vectors holds code in other games);
+  * jumps and calls in the same bank (about 300, most in a few ROMs such as Snoopy no Hajimete
+    no Otsukai), not traced further.
+  Each of these needs the bad reference fixed, not the padding hidden. `tools/corpus.py` could
+  count reached `rst $38` into `0xFF` as junk, a firmer sign than its invalid opcode check.
 * **Interrupt handlers enabled from code that analysis does not reach.** An interrupt vector
   becomes a function only when an analyzed function enables its interrupt. Reading dispatch
   tables found the code that enables Super Mario Land 3's LCD handler; other games may still
