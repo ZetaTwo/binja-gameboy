@@ -29,14 +29,32 @@ function 0x1000
   A = [0xc000].b
   call(0x28)
   noreturn
+function 0x1008
+  A = 1
+  <return> jump(pop)
+function 0x100c
+  A = 2
+  <return> jump(pop)
 function 0x1100
   A = [0xc000].b
   call(0x0)
   noreturn
+function 0x1110
+  A = 3
+  <return> jump(pop)
+function 0x1114
+  A = 4
+  <return> jump(pop)
 function 0x1200
   A = [0xc000].b
   call(0x28)
   noreturn
+function 0x120a
+  A = 5
+  <return> jump(pop)
+function 0x120d
+  A = 6
+  <return> jump(pop)
 function 0x1300
   call(0x2200)
   A = 7
@@ -74,3 +92,6 @@ function 0x2300
   HL = HL + 1
   push(HL)
   <return> jump(pop)
+data 0x1004 void*[0x2]
+data 0x1104 void*[0x2]
+data 0x1206 void*[0x2]

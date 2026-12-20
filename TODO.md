@@ -7,8 +7,8 @@ Work that is known but not done yet, roughly in order of how much it would help.
 
 * **Calling convention.** The architecture registers none. A permissive default (arguments in
   A, BC, DE and HL, every register clobbered) was tried on Super Mario Land 3 and Link's
-  Awakening, and is not worth adding before the RST, `push af` and padding items below are
-  fixed:
+  Awakening, and is not worth adding before the `push af` and padding items below are fixed
+  (the RST dispatchers that were a third blocker are now recognized):
   * Binary Ninja already uses each function's own clobbered registers at its call sites, so
     the convention's clobber list barely matters; values after calls were right in every
     variant tried.
@@ -22,10 +22,13 @@ Work that is known but not done yet, roughly in order of how much it would help.
   `rst $38`, so analysis that strays into padding at any point leaves a function at 0x38, even
   if nothing refers to it in the end (the test ROM and Link's Awakening both have one).
 * **Interrupt handlers enabled from code that analysis does not reach.** An interrupt vector
-  becomes a function only when an analyzed function enables its interrupt. Super Mario Land 3
-  enables the LCD interrupt (`ld hl, $ffff; set 1, (hl)`) only in bank 1 code that no analyzed
-  code calls directly, so its LCD handler at 0x48 is not a function. Better coverage of banked
-  code, for example through the RST jump tables below, would find it.
+  becomes a function only when an analyzed function enables its interrupt. Reading dispatch
+  tables found the code that enables Super Mario Land 3's LCD handler; other games may still
+  enable interrupts only from code that is never reached.
+* **IE restored from a saved copy.** Games save IE in RAM, change it, and later write the saved
+  copy back (Super Mario Land 3 at 0x11C1, Link's Awakening at 0x2895). The restored value
+  cannot be known, so it counts as enabling all five interrupts, and unused vectors become
+  functions again. Following the value through memory would need to know what was saved there.
 * **`push af` / `pop af` are not seen as register saves.** AF is not a register: `push af` is
   lifted as a push of A and a push of the flags packed into a byte. Binary Ninja does not see
   that as saving a register, so a function that saves AF appears to take A as an argument.
@@ -33,15 +36,30 @@ Work that is known but not done yet, roughly in order of how much it would help.
 * **Bank switches through helper routines.** Many games switch banks with `ld a, BANK` and a
   call to a routine that writes the bank register, or with a far-call trampoline that reads the
   bank and address from after the call. Those references go to bank 1 today; Mega Man V gets
-  almost nothing from banking because of this. One approach: recognize a function that writes A
-  to the bank register, and treat a call to it as a bank write of A. The patterns differ
-  between games.
-* **RST jump tables.** Games often dispatch with `rst $00` or `rst $28` through a table of
-  addresses right after the instruction. It is lifted as a plain call, so the table is
-  disassembled as code and its targets are never found. Worse, table entries that decode as
-  `pop` give the dispatcher's caller a wrong stack adjustment, which throws off every push and
-  pop after the call (for example Super Mario Land 3's LCD handler at 0x1D3). Recognizing the
-  dispatcher is pattern-based.
+  almost nothing from banking because of this. The plan is the same as for dispatchers: summarize
+  what a routine does from its own MLIL (sets the bank from a register, or calls through a bank
+  and address it is given) in the dispatcher activity, and apply the summary at each call in the
+  bank switch activity. Survey the helpers of several games before writing the rules. Arguments
+  placed after the call are harder: Binary Ninja has no way to say that a call returns a few
+  bytes after itself.
+* **Dispatch table limits.** Dispatchers and their tables are found (`src/dispatch.rs`), but:
+  * A table's length is not recorded anywhere, so entries are read until one is not a ROM
+    address, points into the table, or the table reaches the first target after it. A table
+    followed by code that none of its entries point to picks up junk entries: Super Mario Land
+    3's table at 0x12451A gets a fifth entry 0x0011 from the `ld de, $4000` after it. The range
+    of A at the call, when Binary Ninja knows it, would bound some tables.
+  * Entries in the switchable region of a table in bank 0 are skipped, as the selected bank is
+    not known there; the bank switch activity knows it in many cases. Link's Awakening has many
+    such tables.
+  * A dispatcher is no longer recognized once a function is made inside it. In Super Mario Land
+    2 the junk below makes a function at 0x30, inside the `rst $28` dispatcher, which then ends
+    in a tail call to it and stops matching; which code is found then depends on the order of
+    analysis (the same ROM gives 1315 or 1305 functions).
+* **Jump targets that Binary Ninja resolves are not given a bank.** When Binary Ninja's data
+  flow resolves an indirect jump itself, the 16-bit target is used as is, so in banks 2 and up
+  it lands in bank 1. In Super Mario Land 2, Binary Ninja decides that the `ret c` at 0x243C9
+  returns to a pushed constant 0x43CA rather than to the caller, and decodes bank 1 there; the
+  stack must already be off before that point, for a reason not found yet.
 * **Calling conventions of compiled code.** Code built with GBDK or SDCC follows real
   conventions: an older stack-based one and the register-based `sdcccall(1)`. These could be
   added as conventions to pick per function or per view, starting from the SDCC documentation

@@ -20,6 +20,10 @@ Known work that is not done yet is listed in [TODO.md](TODO.md).
 * Functions at the RST and interrupt vectors that are in use: an RST vector when code calls it
   with `rst`, an interrupt vector when code enables the interrupt in IE (all five when IE is
   written with a value that cannot be known)
+* Dispatch tables: a routine that jumps through a table of addresses placed right after the
+  call to it (as `rst $28` does in many games) is recognized from its data flow; calls to it do
+  not fall through into the table, the table is typed as an array of code pointers, and its
+  targets become functions
 * Flag enums, named as in [hardware.inc](https://github.com/gbdev/hardware.inc), for the IO
   registers whose bits are independent flags (LCDC, STAT, IE, IF, SC, NR52 and KEY1), so the
   decompiler shows for example `LCDC = LCDC_ENABLE | LCDC_BG`

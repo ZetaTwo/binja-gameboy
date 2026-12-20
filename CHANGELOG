@@ -19,6 +19,8 @@
 * Name the KEY0, BANK, OPRI, PCM12 and PCM34 IO registers
 * Type the cartridge header, and check its header and global checksums
 * Make functions only at the RST and interrupt vectors in use, instead of at all 13
+* Recognize routines that dispatch through a table after the call, stop calls to them from
+  falling through into the table, and make functions of the table's targets
 * Type LCDC, STAT, IE, IF, SC, NR52 and KEY1 as flag enums, and the other IO registers as
   unsigned bytes
 * Add unit tests and snapshot tests run against a headless Binary Ninja
