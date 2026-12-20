@@ -80,9 +80,7 @@ fn build_rom() -> Vec<u8> {
     rom
 }
 
-#[test]
 fn banks_are_mapped_and_resolved_as_snapshot() {
-    let _session = common::session();
     let view = common::load_rom("banking.gb", &build_rom());
     // Nothing calls bank 2's own code, so analyze it explicitly.
     view.add_user_function(0x2_4000);
@@ -123,4 +121,11 @@ fn banks_are_mapped_and_resolved_as_snapshot() {
 
     view.file().close();
     insta::assert_snapshot!(report);
+}
+
+fn main() {
+    common::run(&[(
+        "banks_are_mapped_and_resolved_as_snapshot",
+        banks_are_mapped_and_resolved_as_snapshot,
+    )]);
 }

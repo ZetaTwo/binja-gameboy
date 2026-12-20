@@ -12,10 +12,7 @@ use binaryninja::binary_view::BinaryViewBase;
 
 const ROM: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/test1.gb");
 
-#[test]
 fn rom_is_loaded_and_analyzed_as_snapshot() {
-    let _session = common::session();
-
     let view = binaryninja::load(Path::new(ROM)).expect("failed to load the test ROM");
     let mut report = String::new();
 
@@ -100,4 +97,11 @@ fn rom_is_loaded_and_analyzed_as_snapshot() {
 
     view.file().close();
     insta::assert_snapshot!(report);
+}
+
+fn main() {
+    common::run(&[(
+        "rom_is_loaded_and_analyzed_as_snapshot",
+        rom_is_loaded_and_analyzed_as_snapshot,
+    )]);
 }

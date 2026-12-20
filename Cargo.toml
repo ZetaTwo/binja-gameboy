@@ -20,6 +20,7 @@ tracing = "0.1"
 
 [dev-dependencies]
 insta = "1"
+libtest-mimic = "0.8.2"
 
 [lints.clippy]
 correctness = { level = "deny", priority = -1 }
@@ -35,3 +36,27 @@ module_name_repetitions = "allow"
 must_use_candidate = "allow"
 similar_names = "allow"
 too_many_lines = "allow"
+
+[[test]]
+name = "banking"
+harness = false
+
+[[test]]
+name = "control_flow"
+harness = false
+
+[[test]]
+name = "flags"
+harness = false
+
+[[test]]
+name = "opcodes"
+harness = false
+
+[[test]]
+name = "rom"
+harness = false
+
+[[test]]
+name = "vectors"
+harness = false

@@ -10,22 +10,42 @@
 
 use std::ffi::CStr;
 use std::ptr;
-use std::sync::Once;
 
 use binaryninja::headless::{InitializationOptions, Session};
 use binaryninjacore_sys as sys;
+use libtest_mimic::{Arguments, Trial};
 
 pub const ARCH_NAME: &str = "LR35902";
 
-/// Starts a headless session with only bundled plugins, and registers this plugin.
-pub fn session() -> Session {
-    static REGISTER: Once = Once::new();
+/// Runs `tests` with the usual test command line and output, in one headless session with
+/// only bundled plugins and this plugin registered, and exits with the result.
+///
+/// The test targets do not use the default harness: it has no setup or teardown, and the core
+/// must be initialized exactly once per process and shut down at the end. Initializing it again
+/// while another test analyzes a ROM leaves that ROM's functions without IL, and it cannot start
+/// again once it has shut down.
+pub fn run(tests: &[(&'static str, fn())]) -> ! {
+    let args = Arguments::from_args();
+    let trials = tests
+        .iter()
+        .map(|&(name, test)| {
+            Trial::test(name, move || {
+                test();
+                Ok(())
+            })
+        })
+        .collect();
+    if args.list {
+        libtest_mimic::run(&args, trials).exit();
+    }
     let options = InitializationOptions::default()
         .with_user_plugins(false)
         .with_repo_plugins(false);
     let session = Session::new_with_opts(options).expect("failed to start a headless session");
-    REGISTER.call_once(gameboy::register);
-    session
+    gameboy::register();
+    let conclusion = libtest_mimic::run(&args, trials);
+    drop(session);
+    conclusion.exit()
 }
 
 fn architecture() -> *mut sys::BNArchitecture {

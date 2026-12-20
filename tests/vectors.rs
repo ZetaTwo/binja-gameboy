@@ -31,9 +31,7 @@ fn report(name: &str, rom: &[u8]) -> String {
     report
 }
 
-#[test]
 fn vectors_with_known_references_as_snapshot() {
-    let _session = common::session();
     // rst 0x08; ld a, 0x05; ldh (IE), a; ld hl, 0xFFFF; ld (hl), 0x10; ei; jr $
     let main = [
         0xCF, 0x3E, 0x05, 0xE0, 0xFF, 0x21, 0xFF, 0xFF, 0x36, 0x10, 0xFB, 0x18, 0xFE,
@@ -46,9 +44,7 @@ fn vectors_with_known_references_as_snapshot() {
     insta::assert_snapshot!(report("vectors_known.gb", &rom));
 }
 
-#[test]
 fn vectors_with_an_unknown_interrupt_enable_as_snapshot() {
-    let _session = common::session();
     // ld a, (0xC000); ldh (IE), a; ei; jr $
     let main = [0xFA, 0x00, 0xC0, 0xE0, 0xFF, 0xFB, 0x18, 0xFE];
     let reti: &[u8] = &[0xD9];
@@ -57,4 +53,17 @@ fn vectors_with_an_unknown_interrupt_enable_as_snapshot() {
         .map(|address| (address, reti))
         .collect();
     insta::assert_snapshot!(report("vectors_unknown.gb", &build_rom(&main, &handlers)));
+}
+
+fn main() {
+    common::run(&[
+        (
+            "vectors_with_known_references_as_snapshot",
+            vectors_with_known_references_as_snapshot,
+        ),
+        (
+            "vectors_with_an_unknown_interrupt_enable_as_snapshot",
+            vectors_with_an_unknown_interrupt_enable_as_snapshot,
+        ),
+    ]);
 }

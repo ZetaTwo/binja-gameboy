@@ -58,9 +58,7 @@ fn encodings() -> impl Iterator<Item = Vec<u8>> {
     unprefixed.chain(prefixed)
 }
 
-#[test]
 fn every_opcode_matches_snapshot() {
-    let _session = common::session();
     let arch = CoreArchitecture::by_name(common::ARCH_NAME).expect("architecture registered");
 
     let report: String = encodings().map(|data| describe(arch, &data)).collect();
@@ -68,9 +66,7 @@ fn every_opcode_matches_snapshot() {
     insta::assert_snapshot!(report);
 }
 
-#[test]
 fn relative_jumps_go_backwards_with_negative_offsets() {
-    let _session = common::session();
     let arch = CoreArchitecture::by_name(common::ARCH_NAME).expect("architecture registered");
 
     // JR NZ, -2 jumps to itself.
@@ -79,9 +75,7 @@ fn relative_jumps_go_backwards_with_negative_offsets() {
     insta::assert_snapshot!(report);
 }
 
-#[test]
 fn truncated_instructions_are_invalid() {
-    let _session = common::session();
     let arch = CoreArchitecture::by_name(common::ARCH_NAME).expect("architecture registered");
 
     // LD BC, d16 needs three bytes; a lone CB prefix needs two.
@@ -89,4 +83,21 @@ fn truncated_instructions_are_invalid() {
         assert!(arch.instruction_info(data, ADDR).is_none(), "{data:02x?}");
         assert!(arch.instruction_text(data, ADDR).is_none(), "{data:02x?}");
     }
+}
+
+fn main() {
+    common::run(&[
+        (
+            "every_opcode_matches_snapshot",
+            every_opcode_matches_snapshot,
+        ),
+        (
+            "relative_jumps_go_backwards_with_negative_offsets",
+            relative_jumps_go_backwards_with_negative_offsets,
+        ),
+        (
+            "truncated_instructions_are_invalid",
+            truncated_instructions_are_invalid,
+        ),
+    ]);
 }

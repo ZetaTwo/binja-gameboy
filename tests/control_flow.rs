@@ -4,9 +4,7 @@
 
 mod common;
 
-#[test]
 fn control_flow_is_analyzed_as_snapshot() {
-    let _session = common::session();
     let cases: Vec<(&str, Vec<u8>)> = vec![
         // ret nz; ld a, 1; ret
         ("ret nz", vec![0xC0, 0x3E, 0x01, 0xC9]),
@@ -32,4 +30,11 @@ fn control_flow_is_analyzed_as_snapshot() {
     let report = common::analyze_cases("control_flow.gb", &cases);
 
     insta::assert_snapshot!(report);
+}
+
+fn main() {
+    common::run(&[(
+        "control_flow_is_analyzed_as_snapshot",
+        control_flow_is_analyzed_as_snapshot,
+    )]);
 }

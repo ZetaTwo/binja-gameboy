@@ -37,9 +37,7 @@ const CASES: &[(&str, &[u8])] = &[
     ("ccf", &[0x3F]),
 ];
 
-#[test]
 fn flags_are_lifted_as_snapshot() {
-    let _session = common::session();
     let cases: Vec<(&str, Vec<u8>)> = CASES
         .iter()
         .map(|&(name, code)| (name, [code, &[0xF5, 0xC9]].concat())) // <case>; PUSH AF; RET
@@ -48,4 +46,8 @@ fn flags_are_lifted_as_snapshot() {
     let report = common::analyze_cases("flags.gb", &cases);
 
     insta::assert_snapshot!(report);
+}
+
+fn main() {
+    common::run(&[("flags_are_lifted_as_snapshot", flags_are_lifted_as_snapshot)]);
 }
