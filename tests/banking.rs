@@ -177,6 +177,26 @@ fn fall_through_stays_in_bank_as_snapshot() {
     insta::assert_snapshot!(report);
 }
 
+/// With bank switches not resolved, references from bank 0 into the switchable region are to
+/// bank 1, the way the lifter reads them, and calls there still reach functions.
+fn without_bank_switches_calls_reach_bank_1_as_snapshot() {
+    let path = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("no_bank_switches.gb");
+    std::fs::write(&path, build_rom()).expect("failed to write the ROM");
+    let options = r#"{"analysis.gameboy.resolveBankSwitches": false}"#;
+    let view = binaryninja::load_with_options(&path, true, Some(options)).expect("failed to load");
+
+    let mut report = String::new();
+    for (start, llil) in common::function_llil(&view) {
+        writeln!(report, "function {start:#07x}").unwrap();
+        for line in llil {
+            writeln!(report, "  {line}").unwrap();
+        }
+    }
+
+    view.file().close();
+    insta::assert_snapshot!(report);
+}
+
 fn main() {
     common::run(&[
         (
@@ -186,6 +206,10 @@ fn main() {
         (
             "fall_through_stays_in_bank_as_snapshot",
             fall_through_stays_in_bank_as_snapshot,
+        ),
+        (
+            "without_bank_switches_calls_reach_bank_1_as_snapshot",
+            without_bank_switches_calls_reach_bank_1_as_snapshot,
         ),
     ]);
 }
