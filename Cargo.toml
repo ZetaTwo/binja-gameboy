@@ -60,3 +60,7 @@ harness = false
 [[test]]
 name = "vectors"
 harness = false
+
+[[test]]
+name = "dispatch"
+harness = false
