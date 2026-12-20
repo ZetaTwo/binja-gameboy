@@ -5,6 +5,7 @@ mod banking;
 mod cartridge;
 mod constants;
 mod disasm;
+mod dispatch;
 mod hardware;
 mod interrupts;
 mod lift;
@@ -25,6 +26,9 @@ pub fn register() {
     register_binary_view_type(view::GameboyRomViewType);
     if banking::register_activity().is_err() {
         tracing::error!("failed to add the bank switch activity to the analysis workflow");
+    }
+    if dispatch::register_activity().is_err() {
+        tracing::error!("failed to add the dispatcher activity to the analysis workflow");
     }
     if interrupts::register_activity().is_err() {
         tracing::error!("failed to add the interrupt handler activity to the analysis workflow");

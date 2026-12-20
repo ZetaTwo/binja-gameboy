@@ -2,9 +2,9 @@
 source: tests/dispatch.rs
 expression: "report(\"dispatch.gb\", &build_rom())"
 ---
-function 0x0000
+function 0x0000 (does not return)
   <return> tailcall(0x2100)
-function 0x0028
+function 0x0028 (does not return)
   A = A + A
   HL = pop
   E = A
@@ -28,28 +28,15 @@ function 0x0100 (does not return)
 function 0x1000
   A = [0xc000].b
   call(0x28)
-  [0xc10].w = SP {__return_addr}
-  stop()
-  BC = 0xc9
-  A = 2
-  <return> jump(pop)
+  noreturn
 function 0x1100
   A = [0xc000].b
   call(0x0)
-  stop()
-  D = D + 1
-  DE = 0xc123
-  A = 3
-  <return> jump(pop)
+  noreturn
 function 0x1200
   A = [0xc000].b
   call(0x28)
-  A = [BC].b
-  [DE].b = A
-  C = C - 1
-  [DE].b = A
-  A = 5
-  <return> jump(pop)
+  noreturn
 function 0x1300
   call(0x2200)
   A = 7
@@ -60,7 +47,7 @@ function 0x1400
   [DE].b = A
   A = 8
   <return> jump(pop)
-function 0x2100
+function 0x2100 (does not return)
   E = A
   D = 0
   temp0.b = E
