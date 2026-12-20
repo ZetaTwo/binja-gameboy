@@ -28,7 +28,9 @@ fn put(rom: &mut [u8], bank: usize, offset: usize, code: &[u8]) {
 /// * 0x0250 calls HL in the bank in A by calling the selector, as Kirby's Dream Land 2 does: HL
 ///   has to be known to survive the call;
 /// * 0x0260 calls HL in the bank in A through a `jp (hl)` routine at 0x0280, keeping the bank it
-///   replaces, read from 0x4000, as Harvest Moon GB does.
+///   replaces, read from 0x4000, as Harvest Moon GB does;
+/// * 0x02A0 calls HL in bank 3, a constant, and selects bank 1 again on return, as Wario Blast
+///   does with bank 7.
 fn build_rom() -> Vec<u8> {
     let mut rom = common::rom_with_header(4 * BANK);
     rom[0x147] = 0x19; // MBC5
@@ -36,11 +38,11 @@ fn build_rom() -> Vec<u8> {
 
     // jp 0x0150
     put(&mut rom, 0, 0x100, &[0xC3, 0x50, 0x01]);
-    // call 0x0170; call 0x0180; call 0x0190; call 0x01A0; call 0x01B0; ld a, 2;
-    // ld (0x2000), a; call 0x4000; jr 0x016A
+    // call 0x0170; call 0x0180; call 0x0190; call 0x01A0; call 0x01B0; call 0x01C0; ld a, 2;
+    // ld (0x2000), a; call 0x4000; jr 0x016D
     let main = [
         0xCD, 0x70, 0x01, 0xCD, 0x80, 0x01, 0xCD, 0x90, 0x01, 0xCD, 0xA0, 0x01, 0xCD, 0xB0, 0x01,
-        0x3E, 0x02, 0xEA, 0x00, 0x20, 0xCD, 0x00, 0x40, 0x18, 0xFE,
+        0xCD, 0xC0, 0x01, 0x3E, 0x02, 0xEA, 0x00, 0x20, 0xCD, 0x00, 0x40, 0x18, 0xFE,
     ];
     put(&mut rom, 0, 0x150, &main);
     // ld a, 2; call 0x0200; call 0x4030; ret: the selector leaves bank 2 selected
@@ -79,6 +81,13 @@ fn build_rom() -> Vec<u8> {
         0x1B0,
         &[0x3E, 0x03, 0x21, 0x30, 0x40, 0xCD, 0x60, 0x02, 0xC9],
     );
+    // ld hl, 0x4010; call 0x02A0; ret: a far call to 0x4010 in bank 3
+    put(
+        &mut rom,
+        0,
+        0x1C0,
+        &[0x21, 0x10, 0x40, 0xCD, 0xA0, 0x02, 0xC9],
+    );
 
     // ld (0xC100), a; ld (0x2000), a; ret
     put(
@@ -112,6 +121,13 @@ fn build_rom() -> Vec<u8> {
     put(&mut rom, 0, 0x260, &far_call_keeping_bank);
     // jp (hl)
     put(&mut rom, 0, 0x280, &[0xE9]);
+    // push af; ld a, 3; ld (0x2000), a; pop af; ld bc, 0x02AC; push bc; jp (hl);
+    // 0x02AC: ld a, 1; ld (0x2000), a; ret
+    let far_call_to_bank_3 = [
+        0xF5, 0x3E, 0x03, 0xEA, 0x00, 0x20, 0xF1, 0x01, 0xAC, 0x02, 0xC5, 0xE9, 0x3E, 0x01, 0xEA,
+        0x00, 0x20, 0xC9,
+    ];
+    put(&mut rom, 0, 0x2A0, &far_call_to_bank_3);
 
     for bank in 1..4u8 {
         let tens = bank << 4;
