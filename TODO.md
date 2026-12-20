@@ -68,11 +68,16 @@ Work that is known but not done yet, roughly in order of how much it would help.
   * Entries in the switchable region of a table in bank 0 are skipped, as the selected bank is
     not known there. Over the 352 ROMs with dispatchers, 2649 of 49,684 entries are skipped (119
     ROMs), but the bank switch activity knows the bank at only 109 of the 2849 dispatch calls
-    in bank 0, which would resolve 245 of them (24 ROMs, such as Donkey Kong). Most tables run
-    in a bank their function's caller selected, so the bank on entry to a function (from what
-    its callers select) would do more, for ordinary calls too. Link's Awakening's largest table
-    (0x3952, 125 entries) gives each entry its own bank, read from a table at 0x4000 indexed by
-    the same value.
+    in bank 0, which would resolve 245 of them (24 ROMs, such as Donkey Kong). Link's
+    Awakening's largest table (0x3952, 125 entries) gives each entry its own bank, read from a
+    table at 0x4000 indexed by the same value.
+* **The bank on entry to a function** could come from its callers: code in bank N calls with
+  bank N selected, and the bank switch activity knows the bank at some calls from bank 0. It
+  would take analysis across functions, for little: of 203,286 functions in bank 0 over the
+  ROM set, the known callers of only 9,960 agree on one bank other than bank 1, and those
+  functions have 837 references into the switchable region (191 ROMs) and 187 skipped table
+  entries. Most functions in bank 0 have a caller whose bank is not known (129,999) or no
+  caller that analysis sees (43,045).
 * **Results vary a little between runs.** Analysis order changes what is found in about 3% of
   ROMs: two runs of the same build over 1612 ROMs differed in the function count of 51, by up
   to a few dozen functions, and Super Mario Land 2 (Rev 2) gives 1305 or 1308. Heisei Tensai
