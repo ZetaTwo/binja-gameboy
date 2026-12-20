@@ -73,6 +73,9 @@ pub enum Mbc {
     /// No controller: the whole 32 KiB ROM is always mapped.
     None,
     Mbc1,
+    /// MBC1 on a cartridge of 1 MiB or more, where 0x4000-0x5FFF holds bits 5 and 6 of the ROM
+    /// bank. The mode register at 0x6000-0x7FFF does not change the bank at 0x4000-0x7FFF.
+    LargeMbc1,
     Mbc2,
     Mbc3,
     Mbc5,
@@ -110,6 +113,7 @@ impl Mbc {
         match self {
             Self::None => None,
             Self::Mbc1
+            | Self::LargeMbc1
             | Self::Mbc3
             | Self::Mbc5
             | Self::Mbc7
@@ -122,9 +126,6 @@ impl Mbc {
 
     /// The ROM bank selected by writing `value` to `address`, given the `current` bank.
     /// `None` if the write does not select a ROM bank.
-    ///
-    /// The MBC1 bits written to 0x4000-0x5FFF, which select banks 0x20 and above on 1 MiB
-    /// cartridges, are not modelled.
     pub fn select_bank(self, address: u64, value: u8, current: u64) -> Option<u64> {
         let value = u64::from(value);
         // Most controllers turn bank 0 into bank 1, as bank 0 is always mapped at 0x0000
@@ -134,6 +135,13 @@ impl Mbc {
             Self::Mbc1 => (0x2000..0x4000)
                 .contains(&address)
                 .then(|| not_zero(value & 0x1F)),
+            // Bank 0 becomes bank 1 on the low 5 bits alone, so 0x20, 0x40 and 0x60 become
+            // 0x21, 0x41 and 0x61
+            Self::LargeMbc1 => match address {
+                0x2000..0x4000 => Some(current & 0x60 | not_zero(value & 0x1F)),
+                0x4000..0x6000 => Some((value & 3) << 5 | not_zero(current & 0x1F)),
+                _ => None,
+            },
             // Bit 8 of the address tells the ROM bank register from RAM enable
             Self::Mbc2 => {
                 (address < 0x4000 && address & 0x100 != 0).then(|| not_zero(value & 0x0F))
@@ -228,6 +236,17 @@ mod tests {
         assert_eq!(Mbc::Mbc1.select_bank(0x2000, 0x00, 5), Some(1));
         assert_eq!(Mbc::Mbc1.select_bank(0x1FFF, 0x05, 1), None); // RAM enable
         assert_eq!(Mbc::Mbc1.select_bank(0x4000, 0x01, 1), None); // RAM bank
+    }
+
+    #[test]
+    fn large_mbc1_selects_upper_bits_at_0x4000() {
+        let mbc = Mbc::LargeMbc1;
+        assert_eq!(mbc.select_bank(0x4000, 0x01, 0x02), Some(0x22));
+        assert_eq!(mbc.select_bank(0x5FFF, 0x07, 0x02), Some(0x62));
+        assert_eq!(mbc.select_bank(0x2000, 0x05, 0x41), Some(0x45));
+        assert_eq!(mbc.select_bank(0x2000, 0x00, 0x41), Some(0x41));
+        assert_eq!(mbc.select_bank(0x2000, 0x20, 0x01), Some(0x01));
+        assert_eq!(mbc.select_bank(0x6000, 0x01, 0x01), None); // mode
     }
 
     #[test]

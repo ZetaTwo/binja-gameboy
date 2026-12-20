@@ -53,8 +53,9 @@ Options": `analysis.gameboy.resolveBankSwitches`, `analysis.gameboy.findBankHelp
 
 * Bank switch helpers that take their arguments from a table (like Pokémon's `Predef`) or from
   the bytes after the call are not followed; such references go to bank 1
-* The MBC1 upper bank bits (banks 0x20 and above on 1 MiB cartridges), MBC1 multicarts, and the
-  MMM01, MBC6 and TAMA5 controllers are not modelled
+* MBC1 multicarts (told by the logo of a second game in bank 0x10), and the MMM01, MBC6 and
+  TAMA5 controllers, are not modelled; MBC1 mode 1, which maps other banks at 0x0000, is not
+  either
 * EI's one-instruction delay and the HALT bug are not modelled
 
 ## Building

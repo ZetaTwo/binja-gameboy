@@ -6,7 +6,8 @@
 * Map every ROM bank: banks 0 and 1 at their CPU addresses, bank N at `N << 16 | 0x4000`
 * Resolve addresses in the switchable region to the bank of the code using them
 * Follow constant bank switches (MBC1, MBC2, MBC3, MBC5, MBC7, HuC1, HuC3 and the Game Boy
-  Camera's) from bank 0 and RAM, in calls, jumps, conditional jumps and loads
+  Camera's) from bank 0 and RAM, in calls, jumps, conditional jumps and loads, including the
+  upper bank bits of MBC1 cartridges of 1 MiB
 * Keep banked addresses in MLIL and HLIL, which cut them back to bank 1 addresses; this also
   removes the stray bank 1 function that a jump from bank 0 into another bank left behind
 * Keep code in bank 2 and above that runs on into another function in its own bank; it went on

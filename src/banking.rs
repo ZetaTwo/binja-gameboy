@@ -56,6 +56,14 @@ pub fn register_activity() -> Result<(), ()> {
     Ok(())
 }
 
+/// Whether bank 0x10 has the same header logo as bank 0, as on an MBC1 multicart.
+fn is_multicart(view: &BinaryView) -> bool {
+    const LOGO: u64 = 0x104;
+    const LENGTH: usize = 0x30;
+    let logo = view.read_vec(LOGO, LENGTH);
+    logo.len() == LENGTH && view.read_vec(bank_addresses(0x10).start + LOGO, LENGTH) == logo
+}
+
 /// What is known about the selected ROM bank at a point in a function.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Selected {
@@ -86,11 +94,14 @@ impl Cartridge {
     pub fn of(view: &BinaryView) -> Option<Self> {
         let byte = |address| view.read_vec(address, 1).first().copied();
         let (cartridge_type, rom_size) = (byte(CARTRIDGE_TYPE)?, byte(ROM_SIZE)?);
-        let mbc = Mbc::from_cartridge_type(cartridge_type)?;
-        (mbc != Mbc::None).then(|| Self {
-            mbc,
-            banks: rom_banks(rom_size),
-        })
+        let mut mbc = Mbc::from_cartridge_type(cartridge_type)?;
+        let banks = rom_banks(rom_size);
+        // An MBC1 multicart wires the bits at 0x4000-0x5FFF to other bank bits, and is not
+        // modelled: Pan Docs tells one by the header logo of a second game in bank 0x10
+        if mbc == Mbc::Mbc1 && banks.is_some_and(|banks| banks >= 64) && !is_multicart(view) {
+            mbc = Mbc::LargeMbc1;
+        }
+        (mbc != Mbc::None).then_some(Self { mbc, banks })
     }
 
     /// Whether a store to `address` selects a ROM bank.

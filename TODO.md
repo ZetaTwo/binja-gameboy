@@ -81,9 +81,6 @@ Work that is known but not done yet, roughly in order of how much it would help.
 
 * **More bank controllers.** Counts are from a set of 1612 original Game Boy ROMs, which has no
   Game Boy Color games.
-  * MBC1's upper bank bits (banks 0x20 and above, 8 MBC1 ROMs of 1 MiB). The same register
-    selects the RAM bank on smaller cartridges, so it must only count as a ROM bank write when
-    the ROM has more than 32 banks; otherwise unknown RAM bank writes would lose the ROM bank.
   * What writing 0 to the ROM bank register does on HuC1 and MBC7 is not documented in Pan Docs;
     it is taken to select bank 0.
   * Hard, as they do not fit a fixed bank 0 and one switchable 16 KiB bank, so the view would

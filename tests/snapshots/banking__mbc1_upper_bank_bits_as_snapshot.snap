@@ -13,18 +13,18 @@ function 0x000170
   [0x4000].b = A
   A = 2
   [0x2000].b = A
-  call(0x24010)
+  call(0x224010)
   <return> jump(pop)
 function 0x000180
   A = 1
   [0x4000].b = A
   A = 0
   [0x2000].b = A
-  call(0x4010)
+  call(0x214010)
   <return> jump(pop)
-function 0x004010
-  A = 1
+function 0x214010
+  A = 0x21
   <return> jump(pop)
-function 0x024010
-  A = 2
+function 0x224010
+  A = 0x22
   <return> jump(pop)
