@@ -8,7 +8,8 @@
 `run` loads every ROM in a headless Binary Ninja with only the given plugin (by default the
 release build), and writes one JSON line per ROM: whether the "Gameboy ROM" view opened it,
 the analysis time, the number of functions and of functions that do not return, the
-dispatchers and dispatch tables found, and table targets that look like junk. Each worker
+dispatchers and dispatch tables found, table targets that look like junk, and the bank switch
+helpers found (selectors, far calls, calls through a register) and far calls followed. Each worker
 process analyzes a batch of ROMs; a batch that crashes or times out is run again one ROM at a
 time, so one bad ROM costs only its own result.
 
@@ -42,11 +43,15 @@ ENDS = {0xC9, 0xD9, 0xC3, 0x18, 0xE9}
 # Worker: runs inside a process with Binary Ninja on its path
 
 
-def is_dispatcher(function):
+def has_metadata(function, key):
     try:
-        return function.query_metadata("gameboy.dispatcher") is not None
+        return function.query_metadata(key) is not None
     except KeyError:
         return False
+
+
+def is_dispatcher(function):
+    return has_metadata(function, "gameboy.dispatcher")
 
 
 def looks_like_junk(view, address, dispatchers):
@@ -109,6 +114,12 @@ def analyze(bn, path):
         result["targets"] = len(targets)
         result["junk"] = len(junk)
         result["junk_examples"] = junk[:10]
+        for key in ("selects_bank", "far_call", "calls_through"):
+            result[key] = sum(1 for f in functions if has_metadata(f, f"gameboy.{key}"))
+        # Function tags are (architecture, address, tag)
+        result["far_calls_followed"] = sum(
+            1 for f in functions for _, _, tag in f.tags if tag.type.name == "Far call"
+        )
     finally:
         view.file.close()
     return result
@@ -228,6 +239,10 @@ def summary(args):
         f"dispatchers in {len(with_dispatchers)} ROMs, tables {total('tables')}, "
         f"entries {total('entries')}, targets {total('targets')}, junk {total('junk')}"
     )
+    print(
+        f"helpers: selectors {total('selects_bank')}, far calls {total('far_call')}, "
+        f"calls through {total('calls_through')}, far calls followed {total('far_calls_followed')}"
+    )
     slowest = sorted(opened, key=lambda r: -r.get("seconds", 0))[:5]
     print("slowest: " + ", ".join(f"{r['rom']} {r['seconds']}s" for r in slowest))
     junky = sorted((r for r in opened if r.get("junk")), key=lambda r: -r["junk"])[:10]
@@ -257,6 +272,14 @@ def compare(args):
     print(f"functions: {sum(c[1] for c in changes)} -> {sum(c[2] for c in changes)}; "
           f"more in {grown} ROMs, fewer in {len(shrunk)}")
     print(f"junk: {sum(c[3] for c in changes)} -> {sum(c[4] for c in changes)}")
+    common = [rom for rom, *_ in changes]
+    for key in ("selects_bank", "far_call", "calls_through", "far_calls_followed"):
+        print(f"{key}: {sum(before[r].get(key, 0) for r in common)} -> "
+              f"{sum(after[r].get(key, 0) for r in common)}")
+    gained = sorted(changes, key=lambda c: c[1] - c[2])[:10]
+    for rom, b, a, _, _ in gained:
+        if a > b:
+            print(f"  more functions {rom}: {b} -> {a}")
     for rom, b, a, _, _ in shrunk[:15]:
         print(f"  fewer functions {rom}: {b} -> {a}")
 
