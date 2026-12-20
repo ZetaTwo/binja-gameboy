@@ -61,8 +61,13 @@ Work that is known but not done yet, roughly in order of how much it would help.
     3's table at 0x12451A gets a fifth entry 0x0011 from the `ld de, $4000` after it. The range
     of A at the call, when Binary Ninja knows it, would bound some tables.
   * Entries in the switchable region of a table in bank 0 are skipped, as the selected bank is
-    not known there; the bank switch activity knows it in many cases. Link's Awakening has many
-    such tables.
+    not known there. Over the 352 ROMs with dispatchers, 2649 of 49,684 entries are skipped (119
+    ROMs), but the bank switch activity knows the bank at only 109 of the 2849 dispatch calls
+    in bank 0, which would resolve 245 of them (24 ROMs, such as Donkey Kong). Most tables run
+    in a bank their function's caller selected, so the bank on entry to a function (from what
+    its callers select) would do more, for ordinary calls too. Link's Awakening's largest table
+    (0x3952, 125 entries) gives each entry its own bank, read from a table at 0x4000 indexed by
+    the same value.
 * **Results vary a little between runs.** Analysis order changes what is found in about 3% of
   ROMs: two runs of the same build over 1612 ROMs differed in the function count of 51, by up
   to a few dozen functions, and Super Mario Land 2 (Rev 2) gives 1305 or 1308. Where it comes
