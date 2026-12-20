@@ -25,7 +25,12 @@ Work that is known but not done yet, roughly in order of how much it would help.
   functions reach padding and 229 consist of it. How they were entered:
   * a reference from bank 0 into the switchable region with the bank unknown, taken as bank 1
     (148 functions, 61 ROMs; Pokémon Red's `jp z, 0x7095` at 0x2B54, into text in bank 1).
-    Dispatch table entries in that case are skipped instead;
+    Dispatch table entries in that case are skipped instead. Making no function for such a
+    target on a cartridge with a bank controller was tried (branch `exp-no-bank1-guess`): reached
+    padding fell from 3101 to 1284 places and junk table targets from 163 to 119, but functions
+    fell from 338,851 to 298,623 (748 ROMs; Wario Land 1655 to 122, WWF Superstars 591 to 144).
+    The guess is usually right, as the controller selects bank 1 at power-on and many games keep
+    their main code there, so it stays; telling the wrong guesses apart needs something else;
   * calls into 0x0000-0x014F, mostly an `rst` to an unused vector from code that is itself
     data (Pokémon Red's text at 0x7460 decodes as `rst $20`), and the entry point region: Link's
     Awakening has a function at 0x102, inside the `jp` at 0x101, that decodes the logo;
