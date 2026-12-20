@@ -76,6 +76,14 @@ pub enum Mbc {
     Mbc2,
     Mbc3,
     Mbc5,
+    /// MBC7, which has the same ROM bank register as MBC5 without its ninth bit.
+    Mbc7,
+    /// Hudson Soft's HuC-1.
+    HuC1,
+    /// Hudson Soft's HuC-3.
+    HuC3,
+    /// The Game Boy Camera's controller.
+    Camera,
 }
 
 impl Mbc {
@@ -87,7 +95,11 @@ impl Mbc {
             0x05 | 0x06 => Some(Self::Mbc2),
             0x0F..=0x13 => Some(Self::Mbc3),
             0x19..=0x1E => Some(Self::Mbc5),
-            // MMM01, MBC6, MBC7, HuC1, HuC3, the camera and TAMA5
+            0x22 => Some(Self::Mbc7),
+            0xFC => Some(Self::Camera),
+            0xFE => Some(Self::HuC3),
+            0xFF => Some(Self::HuC1),
+            // MMM01, MBC6 and TAMA5
             _ => None,
         }
     }
@@ -97,7 +109,13 @@ impl Mbc {
     pub fn bank_register(self) -> Option<u64> {
         match self {
             Self::None => None,
-            Self::Mbc1 | Self::Mbc3 | Self::Mbc5 => Some(0x2000),
+            Self::Mbc1
+            | Self::Mbc3
+            | Self::Mbc5
+            | Self::Mbc7
+            | Self::HuC1
+            | Self::HuC3
+            | Self::Camera => Some(0x2000),
             Self::Mbc2 => Some(0x2100),
         }
     }
@@ -129,6 +147,12 @@ impl Mbc {
                 0x3000..0x4000 => Some(current & 0xFF | (value & 1) << 8),
                 _ => None,
             },
+            // Bank 0 can be selected. Pan Docs gives HuC-1 "at least 6 bits", and does not say
+            // what writing 0 does to it or to MBC7, so they are taken as written.
+            Self::HuC1 | Self::Camera => {
+                (0x2000..0x4000).contains(&address).then_some(value & 0x3F)
+            }
+            Self::Mbc7 | Self::HuC3 => (0x2000..0x4000).contains(&address).then_some(value & 0x7F),
         }
     }
 }
@@ -181,7 +205,11 @@ mod tests {
         assert_eq!(Mbc::from_cartridge_type(0x10), Some(Mbc::Mbc3));
         assert_eq!(Mbc::from_cartridge_type(0x1B), Some(Mbc::Mbc5));
         assert_eq!(Mbc::from_cartridge_type(0x0B), None); // MMM01
-        assert_eq!(Mbc::from_cartridge_type(0xFF), None); // HuC1
+        assert_eq!(Mbc::from_cartridge_type(0x22), Some(Mbc::Mbc7));
+        assert_eq!(Mbc::from_cartridge_type(0xFC), Some(Mbc::Camera));
+        assert_eq!(Mbc::from_cartridge_type(0xFD), None); // TAMA5
+        assert_eq!(Mbc::from_cartridge_type(0xFE), Some(Mbc::HuC3));
+        assert_eq!(Mbc::from_cartridge_type(0xFF), Some(Mbc::HuC1));
     }
 
     #[test]
@@ -214,6 +242,26 @@ mod tests {
     fn mbc3_selects_seven_bits_and_never_bank_zero() {
         assert_eq!(Mbc::Mbc3.select_bank(0x2000, 0x7F, 1), Some(0x7F));
         assert_eq!(Mbc::Mbc3.select_bank(0x2000, 0x80, 1), Some(1));
+    }
+
+    #[test]
+    fn huc1_and_camera_select_six_bits_including_bank_zero() {
+        for mbc in [Mbc::HuC1, Mbc::Camera] {
+            assert_eq!(mbc.select_bank(0x2000, 0x3F, 1), Some(0x3F));
+            assert_eq!(mbc.select_bank(0x3FFF, 0x41, 1), Some(1));
+            assert_eq!(mbc.select_bank(0x2000, 0x00, 5), Some(0));
+            assert_eq!(mbc.select_bank(0x4000, 0x01, 1), None); // RAM bank
+        }
+    }
+
+    #[test]
+    fn mbc7_and_huc3_select_seven_bits_including_bank_zero() {
+        for mbc in [Mbc::Mbc7, Mbc::HuC3] {
+            assert_eq!(mbc.select_bank(0x2000, 0x7F, 1), Some(0x7F));
+            assert_eq!(mbc.select_bank(0x3FFF, 0x81, 1), Some(1));
+            assert_eq!(mbc.select_bank(0x2000, 0x00, 5), Some(0));
+            assert_eq!(mbc.select_bank(0x4000, 0x01, 1), None);
+        }
     }
 
     #[test]

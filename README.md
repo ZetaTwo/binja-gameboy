@@ -35,7 +35,8 @@ Known work that is not done yet is listed in [TODO.md](TODO.md).
     `0x4000`) and bank N (N ≥ 2) at `N << 16 | 0x4000`, in sections `ROM0` and `ROMX_NN`
   * code in a bank refers to the switchable region (`0x4000-0x7FFF`) of its own bank
   * code in bank 0 or RAM refers to bank 1, unless it selected another bank by writing a
-    constant to the bank controller first (MBC1, MBC2, MBC3 and MBC5, read from the header)
+    constant to the bank controller first (MBC1, MBC2, MBC3, MBC5, MBC7, HuC1, HuC3 and the
+    Game Boy Camera's, read from the header)
   * bank switch helpers are recognized from their data flow and followed at calls with known
     arguments: a routine that selects the bank given in a register (like `ld (0x2000), a;
     ret`), and a far call that calls an address in a bank given in registers (like Pokémon's
@@ -52,8 +53,8 @@ Options": `analysis.gameboy.resolveBankSwitches`, `analysis.gameboy.findBankHelp
 
 * Bank switch helpers that take their arguments from a table (like Pokémon's `Predef`) or from
   the bytes after the call are not followed; such references go to bank 1
-* The MBC1 upper bank bits (banks 0x20 and above on 1 MiB cartridges), and the MMM01, MBC6, MBC7,
-  HuC1 and HuC3 controllers, are not modelled
+* The MBC1 upper bank bits (banks 0x20 and above on 1 MiB cartridges), MBC1 multicarts, and the
+  MMM01, MBC6 and TAMA5 controllers are not modelled
 * EI's one-instruction delay and the HALT bug are not modelled
 
 ## Building
