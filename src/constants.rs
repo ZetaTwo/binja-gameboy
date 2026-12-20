@@ -41,15 +41,21 @@ impl<T: Copy> Registers<T> {
     }
 
     /// Records the value of `register` after it is written, and forgets the registers whose
-    /// storage the write changes.
+    /// storage the write changes: the pair a half belongs to, or the halves of a pair. The
+    /// other half of a pair keeps its value.
     pub fn set(&mut self, register: LowLevelILRegisterKind<CoreRegister>, value: Option<T>) {
-        // Writing a register changes its whole register pair
-        let storage = |id| Register::try_from(id).map(|r| r.parent().unwrap_or(r));
         match register {
             LowLevelILRegisterKind::Arch(_) => {
-                let written = storage(register.id());
-                self.0
-                    .retain(|&id, _| storage(id).is_err() || storage(id) != written);
+                if let Ok(written) = Register::try_from(register.id()) {
+                    let overlaps = |other: Register| {
+                        other == written
+                            || written.parent() == Some(other)
+                            || other.parent() == Some(written)
+                    };
+                    self.0.retain(|&id, _| {
+                        Register::try_from(id).map_or(true, |other| !overlaps(other))
+                    });
+                }
             }
             LowLevelILRegisterKind::Temp(_) => {
                 self.0.remove(&register.id());

@@ -39,8 +39,9 @@ function 0x001a0
 function 0x001b0
   A = 3
   HL = 0x4030
-  call(0x260)
+  call(0x34030)
   <return> jump(pop)
+  tag 0x001b5: far call through 0x0260 to bank 3
 function 0x00200
   gameboy.selects_bank: A
   [0xc100].b = A
@@ -73,6 +74,7 @@ function 0x00250
   jump(HL)
   tag 0x00253: Jump to unhandled/unknown possible value set
 function 0x00260
+  gameboy.far_call: bank=A target=HL
   push(BC)
   B = A
   A = [0x4000].b
@@ -113,4 +115,7 @@ function 0x34010
   <return> jump(pop)
 function 0x34020
   A = 0x32
+  <return> jump(pop)
+function 0x34030
+  A = 0x33
   <return> jump(pop)
