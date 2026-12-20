@@ -15,23 +15,15 @@
 //! jump reports an indirect branch instead, since it has to end its basic block; Binary Ninja
 //! cannot resolve that from the instruction alone, so the target is left to this activity too.
 
-use std::collections::HashMap;
-
-use binaryninja::architecture::{CoreRegister, RegisterId, RegisterInfo as _};
 use binaryninja::binary_view::{BinaryView, BinaryViewBase, CustomBinaryViewType as _};
-use binaryninja::low_level_il::expression::{
-    ExpressionHandler as _, LowLevelILExpression, LowLevelILExpressionKind, ValueExpr,
-};
-use binaryninja::low_level_il::function::{LowLevelILFunction, Mutable, NonSSA};
-use binaryninja::low_level_il::instruction::{
-    InstructionHandler as _, LowLevelILInstruction, LowLevelILInstructionKind,
-};
-use binaryninja::low_level_il::{LowLevelILRegisterKind, VisitorAction};
+use binaryninja::low_level_il::expression::{ExpressionHandler as _, LowLevelILExpressionKind};
+use binaryninja::low_level_il::instruction::{InstructionHandler as _, LowLevelILInstructionKind};
+use binaryninja::low_level_il::VisitorAction;
 use binaryninja::workflow::{activity, Activity, AnalysisContext, Workflow};
 
 use crate::cartridge::{rom_banks, Mbc, CARTRIDGE_TYPE, ROM_SIZE};
+use crate::constants::{Constants, Instruction, Llil};
 use crate::hardware::{bank_addresses, in_fixed_memory, pointer_size, SWITCHABLE};
-use crate::registers::Register;
 use crate::view::GameboyRomViewType;
 
 const ACTIVITY: &str = "analysis.gameboy.resolveBankSwitches";
@@ -113,9 +105,6 @@ impl Cartridge {
     }
 }
 
-type Llil = LowLevelILFunction<Mutable, NonSSA>;
-type Instruction<'a> = LowLevelILInstruction<'a, Mutable, NonSSA>;
-
 fn resolve_bank_switches(context: &AnalysisContext) {
     if !in_fixed_memory(context.function().start()) {
         return;
@@ -177,40 +166,6 @@ fn solve(il: &Llil, cartridge: Option<&Cartridge>) -> Vec<Selected> {
     entries
 }
 
-/// Registers known to hold constants, within a basic block.
-#[derive(Default)]
-struct Constants(HashMap<RegisterId, u64>);
-
-impl Constants {
-    fn value(&self, expr: &LowLevelILExpression<Mutable, NonSSA, ValueExpr>) -> Option<u64> {
-        match expr.kind() {
-            LowLevelILExpressionKind::Const(op) | LowLevelILExpressionKind::ConstPtr(op) => {
-                Some(op.value())
-            }
-            LowLevelILExpressionKind::Reg(op) => self.0.get(&op.source_reg().id()).copied(),
-            _ => None,
-        }
-    }
-
-    fn set(&mut self, register: LowLevelILRegisterKind<CoreRegister>, value: Option<u64>) {
-        // Writing a register changes its whole register pair
-        let storage = |id| Register::try_from(id).map(|r| r.parent().unwrap_or(r));
-        match register {
-            LowLevelILRegisterKind::Arch(_) => {
-                let written = storage(register.id());
-                self.0
-                    .retain(|&id, _| storage(id).is_err() || storage(id) != written);
-            }
-            LowLevelILRegisterKind::Temp(_) => {
-                self.0.remove(&register.id());
-            }
-        }
-        if let Some(value) = value {
-            self.0.insert(register.id(), value);
-        }
-    }
-}
-
 /// The selected bank after `instruction`, updating the known constants.
 fn transfer(
     cartridge: Option<&Cartridge>,
@@ -218,29 +173,18 @@ fn transfer(
     selected: Selected,
     constants: &mut Constants,
 ) -> Selected {
-    match instruction.kind() {
-        LowLevelILInstructionKind::SetReg(op) => {
+    let mut after = selected;
+    if let (LowLevelILInstructionKind::Store(op), Some(cartridge)) = (instruction.kind(), cartridge)
+    {
+        if let Some(address) = constants.value(&op.dest_expr()) {
             let value = constants.value(&op.source_expr());
-            constants.set(op.dest_reg(), value);
-            selected
-        }
-        // The callee may change any register
-        LowLevelILInstructionKind::Call(_) => {
-            constants.0.clear();
-            selected
-        }
-        LowLevelILInstructionKind::Store(op) => {
-            let (Some(cartridge), Some(address)) = (cartridge, constants.value(&op.dest_expr()))
-            else {
-                return selected;
-            };
-            let value = constants.value(&op.source_expr());
-            cartridge
+            after = cartridge
                 .store(address, value, selected)
-                .unwrap_or(selected)
+                .unwrap_or(selected);
         }
-        _ => selected,
     }
+    constants.track(instruction);
+    after
 }
 
 /// Points the switchable-region targets of `instruction` at `bank`, and makes sure that the

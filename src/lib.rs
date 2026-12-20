@@ -3,6 +3,7 @@
 mod arch;
 mod banking;
 mod cartridge;
+mod constants;
 mod disasm;
 mod hardware;
 mod lift;
