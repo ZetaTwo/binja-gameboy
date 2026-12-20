@@ -15,21 +15,16 @@ function 0x00100
 function 0x24000
   A = [0xc000].b
   flag:c = A u< 0x38
-  if (flag:c) then 3 else 5
-  temp0.w = pop
-  goto 5
-  jump(temp0.w => 6 @ 0x4006)
-  A = 0x11
+  if (flag:c) then 3 else 4
   <return> jump(pop)
-  indirect branch 0x24005 -> 0x04006
+  <return> tailcall(0x24006)
 function 0x24006
   A = 0x21
   <return> jump(pop)
 function 0x24010
   A = [0xc000].b
   B = A
-  jump(0x24014)
-  indirect branch 0x24013 -> 0x04014
+  <return> tailcall(0x24014)
 function 0x24014
   A = 0x22
   <return> jump(pop)

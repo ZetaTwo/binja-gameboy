@@ -7,7 +7,9 @@
 //! pointed at the bank that the write selected.
 //!
 //! Code running from the switchable region that selects another bank switches itself out, so
-//! functions there are left alone.
+//! functions there are left alone, except for one repair that applies to every function: a jump
+//! that Binary Ninja adds where a block runs on into another function holds a two-byte address,
+//! which is pointed back at the bank the jump is in.
 //!
 //! The architecture reports no branch target for calls, jumps and conditional jumps from bank 0
 //! or RAM into the switchable region, so that Binary Ninja does not make functions in bank 1
@@ -23,7 +25,7 @@ use binaryninja::workflow::{activity, Activity, AnalysisContext, Workflow};
 
 use crate::cartridge::{rom_banks, Mbc, CARTRIDGE_TYPE, ROM_SIZE};
 use crate::constants::{Constants, Instruction, Llil};
-use crate::hardware::{bank_addresses, in_fixed_memory, pointer_size, SWITCHABLE};
+use crate::hardware::{bank_addresses, in_fixed_memory, pointer_size, resolve, SWITCHABLE};
 use crate::view::GameboyRomViewType;
 
 const ACTIVITY: &str = "analysis.gameboy.resolveBankSwitches";
@@ -106,17 +108,18 @@ impl Cartridge {
 }
 
 fn resolve_bank_switches(context: &AnalysisContext) {
+    // The lifted IL is rewritten, so that tail calls are translated from the resolved targets.
+    // SAFETY: the activity runs inside the analysis of this function, which owns its IL.
+    let Some(il) = (unsafe { context.lifted_il_function() }) else {
+        return;
+    };
+    widen_jumps(&il);
     if !in_fixed_memory(context.function().start()) {
         return;
     }
     let view = context.view();
     // Without a modelled bank controller no bank is ever known, but calls still need functions
     let cartridge = Cartridge::of(&view);
-    // The lifted IL is rewritten, so that tail calls are translated from the resolved targets.
-    // SAFETY: the activity runs inside the analysis of this function, which owns its IL.
-    let Some(il) = (unsafe { context.lifted_il_function() }) else {
-        return;
-    };
 
     let entries = solve(&il, cartridge.as_ref());
     for block in &il.basic_blocks() {
@@ -130,6 +133,33 @@ fn resolve_bank_switches(context: &AnalysisContext) {
             };
             retarget(&view, &il, &instruction, bank);
             selected = transfer(cartridge.as_ref(), &instruction, selected, &mut constants);
+        }
+    }
+}
+
+/// Points jumps to a two-byte constant address at the bank they are in. Binary Ninja ends a
+/// block that runs on into another function with a jump of the architecture's address size, two
+/// bytes, which cuts an address in bank 2 or above down to bank 1; the code runs on in its own
+/// bank.
+fn widen_jumps(il: &Llil) {
+    for block in &il.basic_blocks() {
+        for instruction in block.iter() {
+            let LowLevelILInstructionKind::Jump(op) = instruction.kind() else {
+                continue;
+            };
+            let target = op.target();
+            let LowLevelILExpressionKind::ConstPtr(constant) = target.kind() else {
+                continue;
+            };
+            if constant.size() != 2 {
+                continue;
+            }
+            let address = resolve(instruction.address(), constant.value());
+            if address != constant.value() {
+                let pointer = il.const_ptr_sized(pointer_size(address), address);
+                // SAFETY: the replacement is a constant pointer, like the expression it replaces.
+                unsafe { il.replace_expression(target.index, pointer) };
+            }
         }
     }
 }
