@@ -74,7 +74,10 @@ Work that is known but not done yet, roughly in order of how much it would help.
     address, points into the table, or the table reaches the first target after it. A table
     followed by code that none of its entries point to picks up junk entries: Super Mario Land
     3's table at 0x12451A gets a fifth entry 0x0011 from the `ld de, $4000` after it, and Side
-    Pocket's table at 0x24002 has 8 code addresses followed by 31 data pointers 0x405 apart. The range
+    Pocket's table at 0x24002 has 8 code addresses followed by 31 data pointers 0x405 apart.
+    Entries into a vector slot (other than the vector) or the header end a table; that removed
+    over 1300 junk functions, but also code that was only reached through them, such as Mario's
+    Picross's 0x2111, whose real caller is not found. The range
     of A at the call, when Binary Ninja knows it, would bound some tables.
   * Entries in the switchable region of a table in bank 0 are skipped, as the selected bank is
     not known there. Over the 352 ROMs with dispatchers, 2649 of 49,684 entries are skipped (119
@@ -92,15 +95,11 @@ Work that is known but not done yet, roughly in order of how much it would help.
 * **Results vary a little between runs.** Analysis order changes what is found in about 3% of
   ROMs: two runs of the same build over 1612 ROMs differed in the function count of 51, by up
   to a few dozen functions, and Super Mario Land 2 (Rev 2) gives 1305 or 1308. Heisei Tensai
-  Bakabon (Japan) varies the most: 281, 284 or 310 functions over runs of the same build. There
-  the `rst $00` dispatcher at 0x0 is not recognized, because it is split into functions at 0x4,
-  0x6, 0x7 and the `rst $08` vector at 0x8, so no one function holds the whole data flow from
-  the return address to `jp hl`. The tables after `rst $00` are then decoded as code, and
-  entries such as 0x03DF decode as `rst $18`, which makes a function at 0x18 in the middle of
-  the routine at 0x10. Its pieces tail-call each other in a cycle (0x16 and 0x18), and whether
-  that cycle returns depends on which piece is analyzed first; 29 functions past calls to 0x10
-  depend on it. Recognizing a dispatcher across the tail calls that splits leave, or not making
-  functions of vectors inside other code, would remove this case. Where it comes
+  Bakabon (Japan) varied the most (281 to 310 functions): dispatch tables ran on into values
+  like 0x0004, whose functions split the routines at the vectors, and pieces of the routine at
+  0x10 tail-called each other in a cycle whose result depended on analysis order. Tables now end
+  at such entries, and it finds 291 functions every time. Its `rst $00` routine is still split
+  at the `rst $08` vector, which one table entry, probably junk, points at. Where it comes
   from is not known yet; `tools/corpus.py compare` shows it as noise between runs.
 * **Calling conventions of compiled code.** Code built with GBDK or SDCC follows real
   conventions: an older stack-based one and the register-based `sdcccall(1)`. These could be
