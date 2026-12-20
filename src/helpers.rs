@@ -19,6 +19,7 @@
 
 use std::collections::HashMap;
 
+use binaryninja::architecture::CoreRegister;
 use binaryninja::binary_view::MetadataStoreFlags;
 use binaryninja::binary_view::{BinaryView, CustomBinaryViewType as _};
 use binaryninja::function::{Function, FunctionUpdateType};
@@ -27,6 +28,7 @@ use binaryninja::low_level_il::expression::{
 };
 use binaryninja::low_level_il::function::{Mutable, NonSSA};
 use binaryninja::low_level_il::instruction::{InstructionHandler as _, LowLevelILInstructionKind};
+use binaryninja::low_level_il::LowLevelILRegisterKind;
 use binaryninja::metadata::Metadata;
 use binaryninja::rc::Ref;
 use binaryninja::workflow::{activity, Activity, AnalysisContext, Workflow};
@@ -245,9 +247,18 @@ impl State {
         self.registers.get(register.id())
     }
 
-    /// Forgets what a call may change: every register and the memory.
-    fn forget(&mut self) {
-        self.registers.clear();
+    /// Forgets what a call may change: the memory, and the registers in `clobbered`, or every
+    /// register if those are not known.
+    fn forget(&mut self, clobbered: Option<Vec<CoreRegister>>) {
+        match clobbered {
+            Some(clobbered) => {
+                for register in clobbered {
+                    self.registers
+                        .set(LowLevelILRegisterKind::Arch(register), None);
+                }
+            }
+            None => self.registers.clear(),
+        }
         self.memory.clear();
     }
 }
@@ -413,9 +424,10 @@ fn transfer(
             }
         }
         LowLevelILInstructionKind::Call(op) => {
-            let summary = constant(&op.target()).and_then(|t| Summary::at(view, t));
+            let target = constant(&op.target());
+            let summary = target.and_then(|t| Summary::at(view, t));
             apply_call(summary, state, exits, false);
-            state.forget();
+            state.forget(target.and_then(|t| clobbered_registers(view, t)));
         }
         LowLevelILInstructionKind::TailCall(op) => {
             let summary = constant(&op.target()).and_then(|t| Summary::at(view, t));
@@ -473,6 +485,13 @@ fn apply_call(summary: Option<Summary>, state: &mut State, exits: &mut Exits, ta
         None if tail => exits.returns.push(state.bank),
         None => {}
     }
+}
+
+/// The registers that the function at `address` may change, once Binary Ninja knows them.
+fn clobbered_registers(view: &BinaryView, address: u64) -> Option<Vec<CoreRegister>> {
+    let function = view.function_at(&*view.default_platform()?, address)?;
+    let clobbered = function.clobbered_registers();
+    (clobbered.confidence > 0).then(|| clobbered.contents.iter().collect())
 }
 
 /// The address `expr` is, if it is a constant.
