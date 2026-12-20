@@ -6,7 +6,7 @@ A native Binary Ninja plugin, written in Rust, that loads Game Boy ROMs and disa
 lifts Game Boy CPU code (Sharp LR35902 / SM83).
 
 Based on [bnGB](https://github.com/icecr4ck/bnGB) by [Hugo Porcher (icecr4ck)](https://github.com/icecr4ck).
-Extended by [Carl Svensson (ZetaTwo)](https://github.com/ZetaTwo) and Sam Russell.
+Extended by [Carl Svensson (ZetaTwo)](https://github.com/ZetaTwo) and [Sam Russell (samrussell)](https://github.com/samrussell).
 
 For a list of changes, read the [changelog](CHANGELOG).
 Known work that is not done yet is listed in [TODO.md](TODO.md).
