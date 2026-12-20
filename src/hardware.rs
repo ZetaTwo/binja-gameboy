@@ -4,8 +4,11 @@ use std::ops::Range;
 
 /// Where execution starts after the boot ROM.
 pub const START_ADDR: u64 = 0x100;
-/// The end of the cartridge header, where the code after the entry point usually starts.
+/// The cartridge header, after the entry point; the code after it usually starts at its end.
+pub const HEADER_START: u64 = 0x104;
 pub const HEADER_END: u64 = 0x150;
+/// The end of the RST and interrupt vectors; the last, joypad, is at 0x60.
+pub const VECTORS_END: u64 = 0x68;
 
 /// The size of a ROM bank.
 pub const BANK_SIZE: u64 = 0x4000;

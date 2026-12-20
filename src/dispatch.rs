@@ -36,7 +36,7 @@ use binaryninja::workflow::{activity, Activity, AnalysisContext, Workflow};
 
 use crate::arch::ARCH_NAME;
 use crate::hardware::{
-    in_fixed_memory, resolve, HEADER_END, INTERRUPT_HANDLERS, START_ADDR, SWITCHABLE,
+    in_fixed_memory, resolve, HEADER_END, HEADER_START, INTERRUPT_HANDLERS, SWITCHABLE, VECTORS_END,
 };
 
 const ACTIVITY: &str = "analysis.gameboy.findDispatchers";
@@ -210,16 +210,15 @@ fn table_entries(table: u64, read: impl Fn(u64) -> Option<u16>) -> Vec<Option<u6
     entries
 }
 
-/// Whether code can start at `address`, as far as the layout of bank 0 tells: below the end of
-/// the cartridge header, only the vectors and the entry point can be jumped to. The vectors
-/// are entered only at their addresses, though their code may run on past the next one, and
-/// the header from 0x104 is data.
+/// Whether code can start at `address`, as far as the layout of bank 0 tells. The vectors
+/// (0x00-0x67) are entered only at their addresses, though their code may run on past the next
+/// one, and the cartridge header (0x104-0x14F) is data. Games put code anywhere else, the free
+/// space between the vectors and the entry point included.
 fn can_be_entered(address: u64) -> bool {
-    address >= HEADER_END
-        || address == START_ADDR
-        || INTERRUPT_HANDLERS
-            .iter()
-            .any(|&(_, vector)| vector == address)
+    let vector = INTERRUPT_HANDLERS.iter().any(|&(_, v)| v == address);
+    let in_vectors = address < VECTORS_END && !vector;
+    let in_header = (HEADER_START..HEADER_END).contains(&address);
+    !in_vectors && !in_header
 }
 
 /// Whether `call`, a call or tail call, goes to a constant address where a dispatcher starts.
@@ -374,6 +373,10 @@ mod tests {
         let bytes = [0x00, 0x20, 0x34, 0x01, 0x00, 0x20];
         let entries = table_entries(0x1004, reader(0x1004, &bytes));
         assert_eq!(entries, [Some(0x2000)]);
+        // The free space after the vectors holds code
+        let bytes = [0x80, 0x00, 0xD3, 0x00, 0x00, 0x20];
+        let entries = table_entries(0x1004, reader(0x1004, &bytes));
+        assert_eq!(entries, [Some(0x80), Some(0xD3), Some(0x2000)]);
     }
 
     #[test]
