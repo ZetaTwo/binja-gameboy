@@ -78,6 +78,16 @@ pub const RAM_REGIONS: [(&str, u64, u64); 8] = [
     ("HRAM", 0xFF80, 0x80),
 ];
 
+/// The interrupt enable register.
+pub const IE: u64 = 0xFFFF;
+/// The interrupts in IE: bits 0-4, for `VBlank`, LCD, timer, serial and joypad.
+pub const INTERRUPTS: u64 = 0x1F;
+
+/// The vector of the interrupt with bit `bit` in IE.
+pub const fn interrupt_vector(bit: u32) -> u64 {
+    0x40 + 8 * bit as u64
+}
+
 /// RST and interrupt vectors: (name, address).
 pub const INTERRUPT_HANDLERS: [(&str, u64); 13] = [
     ("isr_usr0", 0x00),
@@ -316,6 +326,30 @@ mod tests {
                 seen |= bit;
             }
         }
+    }
+
+    #[test]
+    fn interrupt_vectors_follow_the_ie_bits() {
+        let names: Vec<_> = (0..5)
+            .map(|bit| {
+                let vector = interrupt_vector(bit);
+                INTERRUPT_HANDLERS
+                    .iter()
+                    .find(|(_, a)| *a == vector)
+                    .unwrap()
+                    .0
+            })
+            .collect();
+        assert_eq!(
+            names,
+            [
+                "isr_vblank",
+                "isr_lcd",
+                "isr_timer",
+                "isr_serial",
+                "isr_joypad"
+            ]
+        );
     }
 
     #[test]

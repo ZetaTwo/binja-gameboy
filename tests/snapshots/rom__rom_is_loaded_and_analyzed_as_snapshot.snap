@@ -208,60 +208,8 @@ header 0x048 uint8_t mask_rom_version
 header 0x049 uint8_t header_checksum
 header 0x04a uint8_t[0x2] global_checksum
 
-function 0x0000
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  <return> tailcall(0x8)
-
-function 0x0008
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  <return> tailcall(0x10)
-
-function 0x0010
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  <return> tailcall(0x18)
-
-function 0x0018
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  <return> tailcall(0x20)
-
 function 0x0020
   jump(HL)
-
-function 0x0028
-  [HL].b = A
-  HL = HL + 1
-  temp0.b = C
-  C = C - 1
-  if (temp0.b != 1) then 0 @ 0x28 else 5 @ 0x2c
-  <return> jump(pop)
 
 function 0x0030
   A = [DE].b
@@ -322,104 +270,6 @@ function 0x0040
   ei()
   <return> jump(pop)
 
-function 0x0048
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  <return> tailcall(0x50)
-
-function 0x0050
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  <return> tailcall(0x58)
-
-function 0x0058
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  <return> tailcall(0x60)
-
-function 0x0060
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  call(0x38)
-  push(BC)
-  push(DE)
-  goto 35 @ 0x82
-  A = [HL].b
-  HL = HL + 1
-  A = A | [HL].b
-  if (A == 0) then 39 @ 0x91 else 43 @ 0x86
-  DE = pop
-  BC = pop
-  HL = pop
-  goto 52 @ 0x94
-  push(HL)
-  A = [HL].b
-  HL = HL - 1
-  L = [HL].b
-  H = A
-  call(0x20)
-  HL = pop
-  HL = HL + 1
-  goto 35 @ 0x82
-  A = [0xff41].b
-  A = A & 2
-  if (A != 0) then 52 @ 0x94 else 55 @ 0x9a
-  temp0.b = pop.b
-  flag:z = test_bit(temp0.b, 7)
-  flag:n = test_bit(temp0.b, 6)
-  flag:h = test_bit(temp0.b, 5)
-  flag:c = test_bit(temp0.b, 4)
-  A = pop.b
-  ei()
-  <return> jump(pop)
-
 function 0x00b6
   A = 0
   BC = 0x11
@@ -431,7 +281,13 @@ function 0x00b6
   A = 0
   L = A
   C = 0xa0
-  <return> tailcall(0x28)
+  goto 11 @ 0x28
+  [HL].b = A
+  HL = HL + 1
+  temp0.b = C
+  C = C - 1
+  if (temp0.b != 1) then 11 @ 0x28 else 16 @ 0x2c
+  <return> jump(pop)
 
 function 0x0100
   goto 1 @ 0x157

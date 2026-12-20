@@ -173,11 +173,12 @@ impl CustomBinaryView for GameboyRomView {
                 .is_auto(false),
         );
 
+        // Named, but only the vectors that code uses become functions: RST calls them, and
+        // the interrupt handler activity finds the interrupts that are enabled
         for (name, address) in INTERRUPT_HANDLERS {
             view.define_auto_symbol(
                 &SymbolBuilder::new(SymbolType::Function, name, address).create(),
             );
-            view.add_entry_point(address);
         }
 
         true

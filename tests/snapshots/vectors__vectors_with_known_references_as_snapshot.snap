@@ -2,32 +2,14 @@
 source: tests/vectors.rs
 expression: "report(\"vectors_known.gb\", &rom)"
 ---
-function 0x0000
-  <return> tailcall(0x8)
 function 0x0008
   <return> jump(pop)
-function 0x0010
-  <return> tailcall(0x18)
-function 0x0018
-  <return> tailcall(0x20)
-function 0x0020
-  <return> tailcall(0x28)
-function 0x0028
-  <return> tailcall(0x30)
-function 0x0030
-  <return> tailcall(0x38)
-function 0x0038
-  <return> tailcall(0x40)
 function 0x0040
   ei()
   <return> jump(pop)
-function 0x0048
-  <return> tailcall(0x50)
 function 0x0050
   ei()
   <return> jump(pop)
-function 0x0058
-  <return> tailcall(0x60)
 function 0x0060
   ei()
   <return> jump(pop)

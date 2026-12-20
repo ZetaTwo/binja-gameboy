@@ -7,19 +7,20 @@ Work that is known but not done yet, roughly in order of how much it would help.
 
 * **Calling convention.** The architecture registers none. A permissive default (arguments in
   A, BC, DE and HL, every register clobbered) was tried on Super Mario Land 3 and Link's
-  Awakening, and is not worth adding before the next three items are fixed:
+  Awakening, and is not worth adding before the RST, `push af` and padding items below are
+  fixed:
   * Binary Ninja already uses each function's own clobbered registers at its call sites, so
     the convention's clobber list barely matters; values after calls were right in every
     variant tried.
   * Parameters got worse: functions whose stack is off after an RST dispatcher, junk functions
-    at unused vectors, and functions starting with `push af` all came out taking all four
-    registers, and Binary Ninja stopped showing register saves (`__saved_*`).
+    at unused vectors (since fixed: only vectors in use are functions now), and functions
+    starting with `push af` all came out taking all four registers, and Binary Ninja stopped
+    showing register saves (`__saved_*`).
   * With A as the return register, every function returns whatever A last held, for example
     the bank it restored before `ret`; without one, real results in A are lost.
-* **Unused RST and interrupt vectors.** The view makes a function at all 13 vectors, also when
-  the game puts padding or data there, and those junk functions show up everywhere (as
-  `isr_usrN` calls and as functions reading every register). Only vectors that are referenced,
-  or that hold plausible code, should become functions.
+* **`rst $38` from padding.** Unused ROM is usually filled with `0xFF`, which decodes as
+  `rst $38`, so analysis that strays into padding at any point leaves a function at 0x38, even
+  if nothing refers to it in the end (the test ROM and Link's Awakening both have one).
 * **`push af` / `pop af` are not seen as register saves.** AF is not a register: `push af` is
   lifted as a push of A and a push of the flags packed into a byte. Binary Ninja does not see
   that as saving a register, so a function that saves AF appears to take A as an argument.

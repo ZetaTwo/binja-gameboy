@@ -17,6 +17,9 @@ Known work that is not done yet is listed in [TODO.md](TODO.md).
   to LLIL, with flags computed as described by Pan Docs and gbz80(7)
 * The "Gameboy ROM" view, which recognizes ROMs by the logo in the cartridge header
 * IO register, interrupt handler and entry point symbols
+* Functions at the RST and interrupt vectors that are in use: an RST vector when code calls it
+  with `rst`, an interrupt vector when code enables the interrupt in IE (all five when IE is
+  written with a value that cannot be known)
 * Flag enums, named as in [hardware.inc](https://github.com/gbdev/hardware.inc), for the IO
   registers whose bits are independent flags (LCDC, STAT, IE, IF, SC, NR52 and KEY1), so the
   decompiler shows for example `LCDC = LCDC_ENABLE | LCDC_BG`

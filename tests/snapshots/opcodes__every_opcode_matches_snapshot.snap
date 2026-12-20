@@ -1931,7 +1931,7 @@ text: rst     isr_usr0 (len 1)
   "rst" Instruction
   "     " Indentation
   "isr_usr0" AddressDisplay { address: 0 }
-info: len 1 
+info: len 1 Call(0)
 llil: len 1
   call(0x0)
 ## c8 85 ff
@@ -1995,7 +1995,7 @@ text: rst     isr_usr1 (len 1)
   "rst" Instruction
   "     " Indentation
   "isr_usr1" AddressDisplay { address: 8 }
-info: len 1 
+info: len 1 Call(8)
 llil: len 1
   call(0x8)
 ## d0 85 ff
@@ -2063,7 +2063,7 @@ text: rst     isr_usr2 (len 1)
   "rst" Instruction
   "     " Indentation
   "isr_usr2" AddressDisplay { address: 16 }
-info: len 1 
+info: len 1 Call(10)
 llil: len 1
   call(0x10)
 ## d8 85 ff
@@ -2128,7 +2128,7 @@ text: rst     isr_usr3 (len 1)
   "rst" Instruction
   "     " Indentation
   "isr_usr3" AddressDisplay { address: 24 }
-info: len 1 
+info: len 1 Call(18)
 llil: len 1
   call(0x18)
 ## e0 85 ff
@@ -2192,7 +2192,7 @@ text: rst     isr_usr4 (len 1)
   "rst" Instruction
   "     " Indentation
   "isr_usr4" AddressDisplay { address: 32 }
-info: len 1 
+info: len 1 Call(20)
 llil: len 1
   call(0x20)
 ## e8 85 ff
@@ -2256,7 +2256,7 @@ text: rst     isr_usr5 (len 1)
   "rst" Instruction
   "     " Indentation
   "isr_usr5" AddressDisplay { address: 40 }
-info: len 1 
+info: len 1 Call(28)
 llil: len 1
   call(0x28)
 ## f0 85 ff
@@ -2328,7 +2328,7 @@ text: rst     isr_usr6 (len 1)
   "rst" Instruction
   "     " Indentation
   "isr_usr6" AddressDisplay { address: 48 }
-info: len 1 
+info: len 1 Call(30)
 llil: len 1
   call(0x30)
 ## f8 85 ff
@@ -2396,7 +2396,7 @@ text: rst     isr_usr7 (len 1)
   "rst" Instruction
   "     " Indentation
   "isr_usr7" AddressDisplay { address: 56 }
-info: len 1 
+info: len 1 Call(38)
 llil: len 1
   call(0x38)
 ## cb 00 00

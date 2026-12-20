@@ -115,6 +115,10 @@ impl Architecture for Lr35902 {
                 info.add_branch(BranchKind::FunctionReturn);
                 info.add_branch(BranchKind::False(next));
             }
+            // RST calls its vector in bank 0, which makes the vectors in use functions
+            0xC7 | 0xCF | 0xD7 | 0xDF | 0xE7 | 0xEF | 0xF7 | 0xFF => {
+                info.add_branch(BranchKind::Call(u64::from(data[0] & 0x38)));
+            }
             0xCD | 0xC4 | 0xCC | 0xD4 | 0xDC if into_selected_bank(&insn, addr) => {}
             0xCD | 0xC4 | 0xCC | 0xD4 | 0xDC => {
                 info.add_branch(BranchKind::Call(insn.address16(addr)));
