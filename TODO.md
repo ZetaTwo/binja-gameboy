@@ -75,8 +75,16 @@ Work that is known but not done yet, roughly in order of how much it would help.
     Pocket's table at 0x24002 has 8 code addresses followed by 31 data pointers 0x405 apart.
     Entries into a vector slot (other than the vector) or the header end a table; that removed
     over 1300 junk functions, but also code that was only reached through them, such as Mario's
-    Picross's 0x2111, whose real caller is not found. The range
-    of A at the call, when Binary Ninja knows it, would bound some tables.
+    Picross's 0x2111, whose real caller is not found. Bounds measured over the 352 ROMs with
+    dispatchers, and not taken:
+    * The value of A at the call is known at only 44 of 6024 dispatch calls (46 entries cut).
+    * Ending a table at an address that other code refers to: code refers to table addresses
+      as plain constants (Side Pocket's 0x1FA table, cut after 3 of its 8 entries by two
+      `0x0200` constants), and Side Pocket's 0x24002 is not cut by it.
+    Most of the 163 junk targets left are not a length problem: SeaQuest DSV's and Spider-Man
+    - X-Men's tables end where their code starts, and their "junk" targets are code that calls
+    a helper with inline arguments (SeaQuest's 0x03A5), read as instructions (see the helper
+    item above). Side Pocket (28) indexes one table from the dispatcher and from elsewhere.
   * Entries in the switchable region of a table in bank 0 are skipped, as the selected bank is
     not known there. Over the 352 ROMs with dispatchers, 2649 of 49,684 entries are skipped (119
     ROMs), but the bank switch activity knows the bank at only 109 of the 2849 dispatch calls
