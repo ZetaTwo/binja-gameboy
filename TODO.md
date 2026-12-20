@@ -31,17 +31,29 @@ Work that is known but not done yet, roughly in order of how much it would help.
   functions again. Following the value through memory would need to know what was saved there.
 * **`push af` / `pop af` are not seen as register saves.** AF is not a register: `push af` is
   lifted as a push of A and a push of the flags packed into a byte. Binary Ninja does not see
-  that as saving a register, so a function that saves AF appears to take A as an argument.
-  Modelling F (or AF) as a register would fix it.
-* **Bank switches through helper routines.** Many games switch banks with `ld a, BANK` and a
-  call to a routine that writes the bank register, or with a far-call trampoline that reads the
-  bank and address from after the call. Those references go to bank 1 today; Mega Man V gets
-  almost nothing from banking because of this. The plan is the same as for dispatchers: summarize
-  what a routine does from its own MLIL (sets the bank from a register, or calls through a bank
-  and address it is given) in the dispatcher activity, and apply the summary at each call in the
-  bank switch activity. Survey the helpers of several games before writing the rules. Arguments
-  placed after the call are harder: Binary Ninja has no way to say that a call returns a few
-  bytes after itself.
+  that as saving a register, so a function that saves AF appears to take A as an argument (7 of
+  the 12 functions in Link's Awakening that start with `push af`). Tried and dropped: AF as a
+  register pair of A and a synthetic F, which only `push af` writes (from the flags) and only
+  `pop af` reads (setting the flags from it). The A parameters went away (7 to 0), but:
+  * the push still was not a register save, since F is written just before it, so the
+    decompiler showed the flag packing, a copy of AF to a local, and a copy back at the end;
+  * with AF live across the function, Binary Ninja named every use of A `AF:1.b` (as it does
+    D in `DE:1.b`), so `char A_3 = data_c19f & 0x7f` became `AF:1.b = data_c19f; AF:1.b &= 0x7f`.
+  Pushing an F that is not synced with the flags would avoid the first, but loses the flags
+  that `pop af` restores.
+* **Bank switches through helper routines.** Done for the two common kinds (`src/helpers.rs`):
+  routines that select the bank given in a register, and far-call routines given the bank and
+  target in registers, such as Pokémon's `Bankswitch`. Over the 1612-ROM set, functions rose from
+  308,495 to 337,551 (Pokémon Red 337 to 457, Mega Man IV 245 to 513, Link's Awakening 458 to
+  920), and 47 ROMs lost functions that were found from bank 1 code called in the wrong bank
+  (Marble Madness 143 to 34, checked). Not followed yet:
+  * Calls through a table, such as Pokémon's `Predef` (an index in A).
+  * Arguments placed after the call, or read through the stack pointer (Donkey Kong Land 2);
+    Binary Ninja has no way to say that a call returns a few bytes after itself.
+  * Helpers that switch, copy data and switch back (Metroid II, Kirby's Dream Land): these would
+    add data references only.
+  * Helpers in Final Fantasy Adventure, Harvest Moon, Final Fantasy Legend II and Wario Blast,
+    whose function counts did not change.
 * **Dispatch table limits.** Dispatchers and their tables are found (`src/dispatch.rs`), but:
   * A table's length is not recorded anywhere, so entries are read until one is not a ROM
     address, points into the table, or the table reaches the first target after it. A table
