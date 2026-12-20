@@ -133,7 +133,6 @@ Work that is known but not done yet, roughly in order of how much it would help.
 
 ## Release
 
-* Merge the Rust port into `master`.
 * Cut a release. `plugin.json` already says 2.0, and the
   [sample plugin's](https://github.com/Vector35/sample_plugin) release workflow bumps the version
   itself: either run the workflow from 1.2, or tag 2.0 by hand.
