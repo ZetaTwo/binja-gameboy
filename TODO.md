@@ -55,12 +55,10 @@ Work that is known but not done yet, roughly in order of how much it would help.
   * Calls through a table, such as Pokémon's `Predef` (an index in A).
   * Arguments placed after the call, or read through the stack pointer (Donkey Kong Land 2);
     Binary Ninja has no way to say that a call returns a few bytes after itself.
-  * Helpers that switch, copy data and switch back (Metroid II, Kirby's Dream Land): these would
-    add data references only.
+  * Helpers that switch, copy data and switch back (Metroid II, Kirby's Dream Land, Harvest
+    Moon's 0x3F7F with the bank in D): these would add data references only.
   * Far calls to a constant bank, such as Wario Blast's 0x3BF0, which selects bank 7 and calls
     HL: the summary has no way to say the bank is a constant.
-  * Helpers that switch, copy data and switch back are not summarized, which is right for data
-    but leaves Harvest Moon's 0x3F7F (bank in D) as an unknown bank switch.
   * Helpers in Final Fantasy Adventure and Final Fantasy Legend II, whose function counts did
     not change; not looked at yet.
 * **Code copied to RAM.** Final Fantasy Legend (23 functions) runs much of its code from RAM:
