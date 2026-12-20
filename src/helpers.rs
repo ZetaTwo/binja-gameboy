@@ -297,7 +297,11 @@ fn find_helpers(context: &AnalysisContext) {
 
 /// The summary of the routine of `il`, if it is a bank switch helper.
 fn summarize(il: &Llil, view: &BinaryView, cartridge: &Cartridge) -> Option<Summary> {
-    let exits = walk(il, view, cartridge);
+    classify(&walk(il, view, cartridge))
+}
+
+/// The summary of a routine that is left the ways `exits` gives, if it is one.
+fn classify(exits: &Exits) -> Option<Summary> {
     // A far call: the first transfer to a known target with the bank from a register
     let far_call = exits.transfers.iter().find_map(|&(target, bank)| {
         let Bank::Selected(Value::Entry(bank)) = bank else {
@@ -501,5 +505,98 @@ fn constant(expr: &LowLevelILExpression<Mutable, NonSSA, ValueExpr>) -> Option<u
             Some(op.value())
         }
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const A: Register = Register::A;
+    const B: Register = Register::B;
+    const HL: Register = Register::HL;
+
+    fn exits(returns: &[Bank], transfers: &[(Value, Bank)], other: bool) -> Exits {
+        Exits {
+            returns: returns.to_vec(),
+            transfers: transfers.to_vec(),
+            other,
+        }
+    }
+
+    #[test]
+    fn a_routine_that_returns_with_the_bank_from_a_register_selects_it() {
+        let selected = Bank::Selected(Value::Entry(A));
+        assert_eq!(
+            classify(&exits(&[selected, selected], &[], false)),
+            Some(Summary::SelectsBank(A))
+        );
+    }
+
+    #[test]
+    fn a_selector_must_select_the_same_register_at_every_return() {
+        let returns = [Bank::Selected(Value::Entry(A)), Bank::Unchanged];
+        assert_eq!(classify(&exits(&returns, &[], false)), None);
+        let returns = [
+            Bank::Selected(Value::Entry(A)),
+            Bank::Selected(Value::Entry(B)),
+        ];
+        assert_eq!(classify(&exits(&returns, &[], false)), None);
+        let returns = [Bank::Selected(Value::Const(3))];
+        assert_eq!(classify(&exits(&returns, &[], false)), None);
+    }
+
+    #[test]
+    fn a_selector_that_also_jumps_away_is_not_one() {
+        let selected = Bank::Selected(Value::Entry(A));
+        let jump = (Value::Entry(HL), Bank::Unchanged);
+        assert_eq!(classify(&exits(&[selected], &[jump], false)), None);
+        assert_eq!(classify(&exits(&[selected], &[], true)), None);
+    }
+
+    #[test]
+    fn a_transfer_with_the_bank_from_a_register_is_a_far_call() {
+        let bank = Bank::Selected(Value::Entry(B));
+        // Pokémon's Bankswitch also returns, through the code it pushes to restore the bank
+        let returns = [Bank::Unknown];
+        assert_eq!(
+            classify(&exits(&returns, &[(Value::Entry(HL), bank)], true)),
+            Some(Summary::FarCall {
+                bank: B,
+                target: Target::Register(HL)
+            })
+        );
+        assert_eq!(
+            classify(&exits(&[], &[(Value::Const(0x4100), bank)], false)),
+            Some(Summary::FarCall {
+                bank: B,
+                target: Target::Address(0x4100)
+            })
+        );
+    }
+
+    #[test]
+    fn a_far_call_needs_a_bank_from_a_register_and_a_switchable_target() {
+        let fixed_target = (Value::Const(0x0200), Bank::Selected(Value::Entry(B)));
+        assert_eq!(classify(&exits(&[], &[fixed_target], false)), None);
+        let constant_bank = (Value::Entry(HL), Bank::Selected(Value::Const(7)));
+        assert_eq!(classify(&exits(&[], &[constant_bank], false)), None);
+    }
+
+    #[test]
+    fn a_routine_that_only_jumps_through_a_register_calls_through_it() {
+        let jump = (Value::Entry(HL), Bank::Unchanged);
+        assert_eq!(
+            classify(&exits(&[], &[jump, jump], false)),
+            Some(Summary::CallsThrough(HL))
+        );
+        assert_eq!(classify(&exits(&[Bank::Unchanged], &[jump], false)), None);
+        assert_eq!(classify(&exits(&[], &[jump], true)), None);
+    }
+
+    #[test]
+    fn a_routine_with_no_exits_has_no_summary() {
+        assert_eq!(classify(&exits(&[], &[], false)), None);
+        assert_eq!(classify(&exits(&[Bank::Unchanged], &[], false)), None);
     }
 }
