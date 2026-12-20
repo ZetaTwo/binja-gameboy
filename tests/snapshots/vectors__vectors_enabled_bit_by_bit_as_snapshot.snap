@@ -1,0 +1,35 @@
+---
+source: tests/vectors.rs
+expression: "report(\"vectors_bits.gb\", &build_rom(&main, &handlers))"
+---
+function 0x0040
+  ei()
+  <return> jump(pop)
+function 0x0048
+  ei()
+  <return> jump(pop)
+function 0x0050
+  ei()
+  <return> jump(pop)
+function 0x0058
+  ei()
+  <return> jump(pop)
+function 0x0060
+  ei()
+  <return> jump(pop)
+function 0x0100
+  goto 1 @ 0x150
+  A = 0
+  [0xffff].b = A
+  A = [0xffff].b
+  A = A | 2
+  [0xffff].b = A
+  A = [0xffff].b
+  A = A & 0xfe
+  [0xffff].b = A
+  HL = 0xffff
+  [HL {0xffff}].b = [HL {0xffff}].b | 8
+  [HL {0xffff}].b = [HL {0xffff}].b & 0xef
+  ei()
+  goto 14 @ 0x167
+  goto 14
