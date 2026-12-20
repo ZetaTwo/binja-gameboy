@@ -2,19 +2,10 @@
 source: tests/vectors.rs
 expression: "report(\"vectors_bits.gb\", &build_rom(&main, &handlers))"
 ---
-function 0x0040
-  ei()
-  <return> jump(pop)
 function 0x0048
   ei()
   <return> jump(pop)
-function 0x0050
-  ei()
-  <return> jump(pop)
 function 0x0058
-  ei()
-  <return> jump(pop)
-function 0x0060
   ei()
   <return> jump(pop)
 function 0x0100

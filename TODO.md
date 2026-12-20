@@ -21,6 +21,11 @@ Work that is known but not done yet, roughly in order of how much it would help.
 * **`rst $38` from padding.** Unused ROM is usually filled with `0xFF`, which decodes as
   `rst $38`, so analysis that strays into padding at any point leaves a function at 0x38, even
   if nothing refers to it in the end (the test ROM and Link's Awakening both have one).
+* **Interrupt handlers enabled from code that analysis does not reach.** An interrupt vector
+  becomes a function only when an analyzed function enables its interrupt. Super Mario Land 3
+  enables the LCD interrupt (`ld hl, $ffff; set 1, (hl)`) only in bank 1 code that no analyzed
+  code calls directly, so its LCD handler at 0x48 is not a function. Better coverage of banked
+  code, for example through the RST jump tables below, would find it.
 * **`push af` / `pop af` are not seen as register saves.** AF is not a register: `push af` is
   lifted as a push of A and a push of the flags packed into a byte. Binary Ninja does not see
   that as saving a register, so a function that saves AF appears to take A as an argument.

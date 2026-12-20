@@ -18,23 +18,24 @@ use crate::registers::Register;
 pub type Llil = LowLevelILFunction<Mutable, NonSSA>;
 pub type Instruction<'a> = LowLevelILInstruction<'a, Mutable, NonSSA>;
 
-/// Registers known to hold constants, within a basic block.
-#[derive(Default)]
-pub struct Constants(HashMap<RegisterId, u64>);
+/// Values known for registers, within a basic block.
+pub struct Registers<T>(HashMap<RegisterId, T>);
 
-impl Constants {
-    /// The value of `expr`, if it is a constant or a register known to hold one.
-    pub fn value(&self, expr: &LowLevelILExpression<Mutable, NonSSA, ValueExpr>) -> Option<u64> {
-        match expr.kind() {
-            LowLevelILExpressionKind::Const(op) | LowLevelILExpressionKind::ConstPtr(op) => {
-                Some(op.value())
-            }
-            LowLevelILExpressionKind::Reg(op) => self.0.get(&op.source_reg().id()).copied(),
-            _ => None,
-        }
+impl<T> Default for Registers<T> {
+    fn default() -> Self {
+        Self(HashMap::new())
+    }
+}
+
+impl<T: Copy> Registers<T> {
+    /// The value known for `register`.
+    pub fn get(&self, register: RegisterId) -> Option<T> {
+        self.0.get(&register).copied()
     }
 
-    fn set(&mut self, register: LowLevelILRegisterKind<CoreRegister>, value: Option<u64>) {
+    /// Records the value of `register` after it is written, and forgets the registers whose
+    /// storage the write changes.
+    pub fn set(&mut self, register: LowLevelILRegisterKind<CoreRegister>, value: Option<T>) {
         // Writing a register changes its whole register pair
         let storage = |id| Register::try_from(id).map(|r| r.parent().unwrap_or(r));
         match register {
@@ -52,12 +53,45 @@ impl Constants {
         }
     }
 
+    /// Forgets every register.
+    pub fn clear(&mut self) {
+        self.0.clear();
+    }
+}
+
+/// Registers known to hold constants, within a basic block.
+#[derive(Default)]
+pub struct Constants(Registers<u64>);
+
+impl Constants {
+    /// The value of `expr`, if it is a constant, a register known to hold one, or a register
+    /// combined with itself to 0, as `xor a` and `sub a` do.
+    pub fn value(&self, expr: &LowLevelILExpression<Mutable, NonSSA, ValueExpr>) -> Option<u64> {
+        match expr.kind() {
+            LowLevelILExpressionKind::Const(op) | LowLevelILExpressionKind::ConstPtr(op) => {
+                Some(op.value())
+            }
+            LowLevelILExpressionKind::Reg(op) => self.0.get(op.source_reg().id()),
+            LowLevelILExpressionKind::Xor(op) | LowLevelILExpressionKind::Sub(op) => {
+                match (op.left().kind(), op.right().kind()) {
+                    (LowLevelILExpressionKind::Reg(left), LowLevelILExpressionKind::Reg(right))
+                        if left.source_reg() == right.source_reg() =>
+                    {
+                        Some(0)
+                    }
+                    _ => None,
+                }
+            }
+            _ => None,
+        }
+    }
+
     /// Applies the effect of `instruction` on the registers.
     pub fn track(&mut self, instruction: &Instruction) {
         match instruction.kind() {
             LowLevelILInstructionKind::SetReg(op) => {
                 let value = self.value(&op.source_expr());
-                self.set(op.dest_reg(), value);
+                self.0.set(op.dest_reg(), value);
             }
             // The callee may change any register
             LowLevelILInstructionKind::Call(_) => self.0.clear(),

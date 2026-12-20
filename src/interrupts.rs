@@ -2,14 +2,19 @@
 //!
 //! Interrupt vectors are not referenced by code: the hardware calls them, but only for the
 //! interrupts enabled in IE. So a vector becomes a function when a function writes IE with the
-//! vector's bit set. A write whose value is not known could enable any of them, so it makes
-//! functions of all five.
+//! vector's bit set: a constant, or IE with the bit set in it, as `set` on (hl) and a read,
+//! `set` and write back do. A write whose value is not known could enable any of them, so it
+//! makes functions of all five.
 
 use binaryninja::binary_view::{BinaryViewBase as _, CustomBinaryViewType as _};
+use binaryninja::low_level_il::expression::{
+    ExpressionHandler as _, LowLevelILExpression, LowLevelILExpressionKind, ValueExpr,
+};
+use binaryninja::low_level_il::function::{Mutable, NonSSA};
 use binaryninja::low_level_il::instruction::{InstructionHandler as _, LowLevelILInstructionKind};
 use binaryninja::workflow::{activity, Activity, AnalysisContext, Workflow};
 
-use crate::constants::{Constants, Llil};
+use crate::constants::{Constants, Llil, Registers};
 use crate::hardware::{interrupt_vector, IE, INTERRUPTS};
 use crate::view::GameboyRomViewType;
 
@@ -57,15 +62,50 @@ fn enabled_interrupts(il: &Llil) -> u64 {
     let mut enabled = 0;
     for block in &il.basic_blocks() {
         let mut constants = Constants::default();
+        // For each register, the interrupts that writing it to IE would enable
+        let mut enables = Registers::default();
         for instruction in block.iter() {
-            if let LowLevelILInstructionKind::Store(op) = instruction.kind() {
-                if constants.value(&op.dest_expr()) == Some(IE) {
-                    enabled |=
-                        constants.value(&op.source_expr()).unwrap_or(INTERRUPTS) & INTERRUPTS;
+            match instruction.kind() {
+                LowLevelILInstructionKind::Store(op)
+                    if constants.value(&op.dest_expr()) == Some(IE) =>
+                {
+                    enabled |= enabled_by(&op.source_expr(), &constants, &enables);
                 }
+                LowLevelILInstructionKind::SetReg(op) => {
+                    let value = enabled_by(&op.source_expr(), &constants, &enables);
+                    enables.set(op.dest_reg(), Some(value));
+                }
+                LowLevelILInstructionKind::Call(_) => enables.clear(),
+                _ => {}
             }
             constants.track(&instruction);
         }
     }
     enabled
+}
+
+/// The interrupts that writing `value` to IE enables, as IE bits: the bits it may set that IE
+/// did not already have. A value read from IE enables none, and so neither does IE with bits
+/// cleared, while IE with bits set enables those bits.
+fn enabled_by(
+    value: &LowLevelILExpression<Mutable, NonSSA, ValueExpr>,
+    constants: &Constants,
+    enables: &Registers<u64>,
+) -> u64 {
+    if let Some(value) = constants.value(value) {
+        return value & INTERRUPTS;
+    }
+    match value.kind() {
+        LowLevelILExpressionKind::Load(op) if constants.value(&op.source_expr()) == Some(IE) => 0,
+        LowLevelILExpressionKind::Reg(op) => {
+            enables.get(op.source_reg().id()).unwrap_or(INTERRUPTS)
+        }
+        LowLevelILExpressionKind::Or(op) => {
+            enabled_by(&op.left(), constants, enables) | enabled_by(&op.right(), constants, enables)
+        }
+        LowLevelILExpressionKind::And(op) => {
+            enabled_by(&op.left(), constants, enables) & enabled_by(&op.right(), constants, enables)
+        }
+        _ => INTERRUPTS,
+    }
 }
