@@ -16,6 +16,6 @@
 		"Windows" : "Build it with `cargo build --release` against the Binary Ninja version it is used with, and copy the library into the user plugin directory; see the README."
 	},
 	"version": "2.0",
-	"author": "Sam Russell (@samrussell)",
+	"author": "Carl \"ZetaTwo\" Svensson",
 	"minimumbinaryninjaversion": 11369
 }
