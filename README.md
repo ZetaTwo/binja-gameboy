@@ -85,6 +85,20 @@ of banking, and of a whole test ROM. To review a changed snapshot, run
 The test ROM `tests/fixtures/test1.gb` is built from `test/test1` with
 [GBDK-2020](https://github.com/gbdk-2020/gbdk-2020) (`make` in that directory).
 
+`tools/corpus.py` checks the plugin against a folder of real ROMs, which are not part of the
+repository: it loads each one in a headless Binary Ninja with only the release build of this
+plugin, records what analysis found (functions, dispatchers and their tables, and table targets
+that look like junk) as one JSON line per ROM, and compares two runs:
+
+```sh
+export BN_INSTALL_DIR=~/binaryninja   # the folder that holds python/binaryninja
+cargo build --release
+tools/corpus.py run path/to/roms before.jsonl
+# ...change the plugin, cargo build --release...
+tools/corpus.py run path/to/roms after.jsonl
+tools/corpus.py compare before.jsonl after.jsonl
+```
+
 ## References
 
 * [Pan Docs](https://gbdev.io/pandocs/)
