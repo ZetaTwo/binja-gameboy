@@ -92,6 +92,16 @@ impl Mbc {
         }
     }
 
+    /// An address whose writes select the ROM bank, for a value whose address is not known,
+    /// such as one a helper routine writes. For MBC5 it is the register of the low 8 bits.
+    pub fn bank_register(self) -> Option<u64> {
+        match self {
+            Self::None => None,
+            Self::Mbc1 | Self::Mbc3 | Self::Mbc5 => Some(0x2000),
+            Self::Mbc2 => Some(0x2100),
+        }
+    }
+
     /// The ROM bank selected by writing `value` to `address`, given the `current` bank.
     /// `None` if the write does not select a ROM bank.
     ///

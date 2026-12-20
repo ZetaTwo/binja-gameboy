@@ -47,12 +47,9 @@ impl Register {
 
     pub const FULL_WIDTH: [Register; 6] =
         [Self::A, Self::BC, Self::DE, Self::HL, Self::SP, Self::PC];
-}
 
-impl architecture::Register for Register {
-    type InfoType = Self;
-
-    fn name(&self) -> Cow<'_, str> {
+    /// The register's name, as Binary Ninja shows it.
+    pub const fn as_str(self) -> &'static str {
         match self {
             Self::A => "A",
             Self::BC => "BC",
@@ -67,7 +64,14 @@ impl architecture::Register for Register {
             Self::H => "H",
             Self::L => "L",
         }
-        .into()
+    }
+}
+
+impl architecture::Register for Register {
+    type InfoType = Self;
+
+    fn name(&self) -> Cow<'_, str> {
+        self.as_str().into()
     }
 
     fn info(&self) -> Self::InfoType {

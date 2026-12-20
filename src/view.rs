@@ -104,6 +104,7 @@ impl CustomBinaryView for GameboyRomView {
             return false;
         };
         view.set_default_platform(&platform);
+        view.create_tag_type(crate::banking::FAR_CALL_TAG, "↪");
 
         let rom = view
             .parent_view()

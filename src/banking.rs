@@ -18,17 +18,23 @@
 //! makes functions of the targets as rewritten here, so this activity can be turned off.
 
 use binaryninja::binary_view::{BinaryView, BinaryViewBase, CustomBinaryViewType as _};
+use binaryninja::function::Function;
 use binaryninja::low_level_il::expression::{ExpressionHandler as _, LowLevelILExpressionKind};
 use binaryninja::low_level_il::instruction::{InstructionHandler as _, LowLevelILInstructionKind};
 use binaryninja::low_level_il::VisitorAction;
+use binaryninja::tags::TagType;
 use binaryninja::workflow::{activity, Activity, AnalysisContext, Workflow};
 
 use crate::cartridge::{rom_banks, Mbc, CARTRIDGE_TYPE, ROM_SIZE};
 use crate::constants::{Constants, Instruction, Llil};
 use crate::hardware::{bank_addresses, in_fixed_memory, pointer_size, resolve, SWITCHABLE};
+use crate::helpers::{Summary, Target};
 use crate::view::GameboyRomViewType;
 
 pub const ACTIVITY: &str = "analysis.gameboy.resolveBankSwitches";
+
+/// The tag type that marks calls to far call helpers that are followed.
+pub const FAR_CALL_TAG: &str = "Far call";
 
 /// Adds the activity to the function analysis workflow.
 pub fn register_activity() -> Result<(), ()> {
@@ -70,14 +76,14 @@ impl Selected {
 }
 
 /// The bank controller of the cartridge in a view.
-struct Cartridge {
+pub struct Cartridge {
     mbc: Mbc,
     /// From the header, to wrap bank numbers the way the controller does.
     banks: Option<u64>,
 }
 
 impl Cartridge {
-    fn of(view: &BinaryView) -> Option<Self> {
+    pub fn of(view: &BinaryView) -> Option<Self> {
         let byte = |address| view.read_vec(address, 1).first().copied();
         let (cartridge_type, rom_size) = (byte(CARTRIDGE_TYPE)?, byte(ROM_SIZE)?);
         let mbc = Mbc::from_cartridge_type(cartridge_type)?;
@@ -85,6 +91,19 @@ impl Cartridge {
             mbc,
             banks: rom_banks(rom_size),
         })
+    }
+
+    /// Whether a store to `address` selects a ROM bank.
+    pub fn selects_bank(&self, address: u64) -> bool {
+        self.mbc.select_bank(address, 0, 1).is_some()
+    }
+
+    /// The bank selected by a helper routine that writes `value` to the bank register.
+    fn select(&self, value: Option<u64>, current: Selected) -> Selected {
+        self.mbc
+            .bank_register()
+            .and_then(|register| self.store(register, value, current))
+            .unwrap_or(Selected::Unknown)
     }
 
     /// The effect of a store on the selected bank, or `None` if it does not touch the bank
@@ -114,27 +133,95 @@ fn resolve_bank_switches(context: &AnalysisContext) {
         return;
     };
     widen_jumps(&il);
-    if !in_fixed_memory(context.function().start()) {
-        return;
-    }
+    let function = context.function();
     let view = context.view();
     // Without a modelled bank controller no bank is ever known, but calls still need functions
     let cartridge = Cartridge::of(&view);
+    // Code in the switchable region that selects another bank switches itself out, so only far
+    // calls are followed there
+    let fixed = in_fixed_memory(function.start());
 
-    let entries = solve(&il, cartridge.as_ref());
-    for block in &il.basic_blocks() {
+    let blocks = il.basic_blocks();
+    let entries = if fixed {
+        solve(&il, &view, cartridge.as_ref())
+    } else {
+        vec![Selected::Unknown; blocks.len()]
+    };
+    let far_call_tag = view.tag_type_by_name(FAR_CALL_TAG);
+    for block in &blocks {
         let mut selected = entries[block.index()];
         let mut constants = Constants::default();
         for instruction in block.iter() {
-            let bank = match selected {
-                Selected::Bank(bank) if view.offset_valid(bank_addresses(bank).start) => bank,
-                // The lifter's choice for code in bank 0
-                _ => 1,
-            };
-            retarget(&il, &instruction, bank);
-            selected = transfer(cartridge.as_ref(), &instruction, selected, &mut constants);
+            if let (Some(cartridge), Some(tag)) = (cartridge.as_ref(), far_call_tag.as_ref()) {
+                follow_far_call(&il, &instruction, &constants, cartridge, &function, tag);
+            }
+            if fixed {
+                let bank = match selected {
+                    Selected::Bank(bank) if view.offset_valid(bank_addresses(bank).start) => bank,
+                    // The lifter's choice for code in bank 0
+                    _ => 1,
+                };
+                retarget(&il, &instruction, bank);
+            }
+            selected = transfer(
+                &view,
+                cartridge.as_ref(),
+                &instruction,
+                selected,
+                &mut constants,
+            );
         }
     }
+}
+
+/// Points a call to a far call helper at the address it calls, in the bank it selects, when
+/// both are known at the call, and tags the call with the helper it goes through.
+fn follow_far_call(
+    il: &Llil,
+    instruction: &Instruction,
+    constants: &Constants,
+    cartridge: &Cartridge,
+    function: &Function,
+    tag: &TagType,
+) {
+    let (LowLevelILInstructionKind::Call(op) | LowLevelILInstructionKind::TailCall(op)) =
+        instruction.kind()
+    else {
+        return;
+    };
+    let address = instruction.address();
+    function.remove_tags_of_type(tag, Some(address), false, None);
+    let target_expr = op.target();
+    let Some(helper) = constants.value(&target_expr) else {
+        return;
+    };
+    let view = function.view();
+    let Some(Summary::FarCall { bank, target }) = Summary::at(&view, helper) else {
+        return;
+    };
+    let target = match target {
+        Target::Register(register) => constants.register(register),
+        Target::Address(address) => Some(address),
+    };
+    let Selected::Bank(bank) = cartridge.select(constants.register(bank), Selected::Unknown) else {
+        return;
+    };
+    let Some(target) = target.filter(|&t| t < 0x10000) else {
+        return;
+    };
+    let resolved = if SWITCHABLE.contains(&target) {
+        bank_addresses(bank).start + (target - SWITCHABLE.start)
+    } else {
+        target
+    };
+    if !view.offset_valid(resolved) {
+        return;
+    }
+    let pointer = il.const_ptr_sized(pointer_size(resolved), resolved);
+    // SAFETY: the replacement is a constant pointer, like the expression it replaces.
+    unsafe { il.replace_expression(target_expr.index, pointer) };
+    let note = format!("far call through {helper:#06x} to bank {bank}");
+    function.add_tag(tag, &note, Some(address), false, None);
 }
 
 /// Points jumps to a two-byte constant address at the bank they are in. Binary Ninja ends a
@@ -165,7 +252,7 @@ fn widen_jumps(il: &Llil) {
 }
 
 /// The selected bank on entry to each basic block, by block index.
-fn solve(il: &Llil, cartridge: Option<&Cartridge>) -> Vec<Selected> {
+fn solve(il: &Llil, view: &BinaryView, cartridge: Option<&Cartridge>) -> Vec<Selected> {
     let blocks = il.basic_blocks();
     let mut entries = vec![Selected::Unreached; blocks.len()];
     let mut exits = vec![Selected::Unreached; blocks.len()];
@@ -185,7 +272,7 @@ fn solve(il: &Llil, cartridge: Option<&Cartridge>) -> Vec<Selected> {
             }
             let mut constants = Constants::default();
             let exit = block.iter().fold(entry, |selected, insn| {
-                transfer(cartridge, &insn, selected, &mut constants)
+                transfer(view, cartridge, &insn, selected, &mut constants)
             });
             if (entry, exit) != (entries[index], exits[index]) {
                 (entries[index], exits[index]) = (entry, exit);
@@ -198,20 +285,32 @@ fn solve(il: &Llil, cartridge: Option<&Cartridge>) -> Vec<Selected> {
 
 /// The selected bank after `instruction`, updating the known constants.
 fn transfer(
+    view: &BinaryView,
     cartridge: Option<&Cartridge>,
     instruction: &Instruction,
     selected: Selected,
     constants: &mut Constants,
 ) -> Selected {
     let mut after = selected;
-    if let (LowLevelILInstructionKind::Store(op), Some(cartridge)) = (instruction.kind(), cartridge)
-    {
-        if let Some(address) = constants.value(&op.dest_expr()) {
-            let value = constants.value(&op.source_expr());
-            after = cartridge
-                .store(address, value, selected)
-                .unwrap_or(selected);
+    match (instruction.kind(), cartridge) {
+        (LowLevelILInstructionKind::Store(op), Some(cartridge)) => {
+            if let Some(address) = constants.value(&op.dest_expr()) {
+                let value = constants.value(&op.source_expr());
+                after = cartridge
+                    .store(address, value, selected)
+                    .unwrap_or(selected);
+            }
         }
+        // A helper that selects the bank given in a register
+        (LowLevelILInstructionKind::Call(op), Some(cartridge)) => {
+            let summary = constants
+                .value(&op.target())
+                .and_then(|target| Summary::at(view, target));
+            if let Some(Summary::SelectsBank(register)) = summary {
+                after = cartridge.select(constants.register(register), selected);
+            }
+        }
+        _ => {}
     }
     constants.track(instruction);
     after

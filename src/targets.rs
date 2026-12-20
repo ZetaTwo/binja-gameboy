@@ -1,14 +1,15 @@
-//! An analysis activity that makes functions of the switchable-region targets of calls and jumps
-//! from bank 0 and RAM.
+//! An analysis activity that makes functions of the switchable-region targets of calls and
+//! jumps.
 //!
 //! The architecture reports no branch target for calls and conditional jumps from bank 0 or RAM
 //! into the switchable region (0x4000-0x7FFF), and an indirect branch for unconditional jumps
 //! there, because one instruction cannot know which bank is selected: a target in bank 1 would
-//! make a stray function wherever a bank switch points the reference at another bank. This
-//! activity runs after the bank switch activity, if that one runs, and makes functions of the
-//! targets the lifted IL ends up with; without it, they are the bank 1 addresses the lifter
-//! chose. It runs in every view with the `LR35902` architecture, raw ones included, so that
-//! turning bank switch resolution off does not lose functions.
+//! make a stray function wherever a bank switch points the reference at another bank. The bank
+//! switch activity also points calls to far call helpers at the routine they call, from any
+//! bank. This activity runs after the bank switch activity, if that one runs, and makes
+//! functions of the targets the lifted IL ends up with; without it, they are the bank 1
+//! addresses the lifter chose. It runs in every view with the `LR35902` architecture, raw ones
+//! included, so that turning bank switch resolution off does not lose functions.
 
 use binaryninja::binary_view::BinaryViewBase as _;
 use binaryninja::low_level_il::expression::{ExpressionHandler as _, LowLevelILExpressionKind};
@@ -16,7 +17,7 @@ use binaryninja::low_level_il::instruction::{InstructionHandler as _, LowLevelIL
 use binaryninja::workflow::{activity, Activity, AnalysisContext, Workflow};
 
 use crate::arch::ARCH_NAME;
-use crate::hardware::{in_fixed_memory, SWITCHABLE};
+use crate::hardware::SWITCHABLE;
 
 const ACTIVITY: &str = "analysis.gameboy.addSwitchableTargets";
 
@@ -40,9 +41,6 @@ pub fn register_activity() -> Result<(), ()> {
 }
 
 fn add_targets(context: &AnalysisContext) {
-    if !in_fixed_memory(context.function().start()) {
-        return;
-    }
     // SAFETY: the activity runs inside the analysis of this function, which owns its IL.
     let Some(il) = (unsafe { context.lifted_il_function() }) else {
         return;

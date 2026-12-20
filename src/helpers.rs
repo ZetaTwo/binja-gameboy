@@ -1,0 +1,486 @@
+//! An analysis activity that recognizes bank switch helpers, and records what each does as a
+//! summary in its function metadata, for the bank switch activity to apply at calls to it.
+//!
+//! Many games do not write the bank register where they switch banks, but call a routine that
+//! does it. Two kinds are recognized, from the flow of values through a routine in bank 0 or
+//! RAM:
+//!
+//! * a routine that selects the bank given in a register and returns with it selected, like
+//!   `ld (0x2000), a; ret`;
+//! * a far call: a routine that selects the bank given in a register and calls or jumps to an
+//!   address given in another register, or to a fixed address in the switchable region, like
+//!   Pokémon's `Bankswitch` (bank in B, address in HL).
+//!
+//! A routine that only jumps to an address given in a register, like `jp hl`, is recorded too,
+//! so that a routine that selects a bank and calls it is a far call.
+//!
+//! Summaries compose: a routine that calls a recognized helper is summarized through the
+//! helper's summary, and when a summary changes, the callers are analyzed again.
+
+use std::collections::HashMap;
+
+use binaryninja::binary_view::MetadataStoreFlags;
+use binaryninja::binary_view::{BinaryView, CustomBinaryViewType as _};
+use binaryninja::function::{Function, FunctionUpdateType};
+use binaryninja::low_level_il::expression::{
+    ExpressionHandler as _, LowLevelILExpression, LowLevelILExpressionKind, ValueExpr,
+};
+use binaryninja::low_level_il::function::{Mutable, NonSSA};
+use binaryninja::low_level_il::instruction::{InstructionHandler as _, LowLevelILInstructionKind};
+use binaryninja::metadata::Metadata;
+use binaryninja::rc::Ref;
+use binaryninja::workflow::{activity, Activity, AnalysisContext, Workflow};
+
+use crate::banking::Cartridge;
+use crate::constants::{Instruction, Llil, Registers};
+use crate::hardware::{in_fixed_memory, SWITCHABLE};
+use crate::registers::Register;
+use crate::view::GameboyRomViewType;
+
+const ACTIVITY: &str = "analysis.gameboy.findBankHelpers";
+
+/// The function metadata that records a helper's summary.
+const SELECTS_BANK: &str = "gameboy.selects_bank";
+const FAR_CALL: &str = "gameboy.far_call";
+const CALLS_THROUGH: &str = "gameboy.calls_through";
+
+/// Adds the activity to the function analysis workflow.
+pub fn register_activity() -> Result<(), ()> {
+    let config = activity::Config::action(
+        ACTIVITY,
+        "Game Boy: Find Bank Switch Helpers",
+        "Recognize routines that select the ROM bank given in a register, and far calls that \
+         call an address in a bank given in registers, for bank switch resolution to follow.",
+    )
+    .eligibility(
+        activity::Eligibility::auto()
+            .predicate(activity::ViewType::in_([GameboyRomViewType::NAME])),
+    );
+    let activity = Activity::new_with_action(config, find_helpers);
+    Workflow::cloned("core.function.metaAnalysis")
+        .ok_or(())?
+        .activity_after(&activity, "core.function.generateLiftedIL")?
+        .register()?;
+    Ok(())
+}
+
+/// Where a far call goes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Target {
+    /// The address in a register on entry.
+    Register(Register),
+    /// A fixed address in the switchable region.
+    Address(u64),
+}
+
+/// What a helper does, as far as bank switching goes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Summary {
+    /// Selects the bank in the register on entry, and returns with it selected.
+    SelectsBank(Register),
+    /// Calls or jumps to `target` in the bank in the register `bank` on entry.
+    FarCall { bank: Register, target: Target },
+    /// Jumps to the address in the register on entry, without switching banks.
+    CallsThrough(Register),
+}
+
+impl Summary {
+    /// The summary recorded for `function`, if any.
+    pub fn of(function: &Function) -> Option<Self> {
+        let register = |metadata: Ref<Metadata>| {
+            let name = metadata.get_string()?;
+            register_named(&name.to_string_lossy())
+        };
+        if let Some(bank) = function.query_metadata(SELECTS_BANK).and_then(register) {
+            return Some(Self::SelectsBank(bank));
+        }
+        if let Some(through) = function.query_metadata(CALLS_THROUGH).and_then(register) {
+            return Some(Self::CallsThrough(through));
+        }
+        let far_call = function.query_metadata(FAR_CALL)?.get_value_store()?;
+        let bank = register(far_call.get("bank")?.clone())?;
+        let target = far_call.get("target")?;
+        let target = match target.get_unsigned_integer() {
+            Some(address) => Target::Address(address),
+            None => Target::Register(register(target.clone())?),
+        };
+        Some(Self::FarCall { bank, target })
+    }
+
+    /// The summary of the function at the constant address `target` calls, if any.
+    pub fn at(view: &BinaryView, target: u64) -> Option<Self> {
+        view.functions_at(target).iter().find_map(|f| Self::of(&f))
+    }
+
+    /// Records `summary` for `function`, replacing what was recorded.
+    fn store(function: &Function, summary: Option<Self>) {
+        for key in [SELECTS_BANK, FAR_CALL, CALLS_THROUGH] {
+            function.remove_metadata(key);
+        }
+        let name = Register::as_str;
+        match summary {
+            None => {}
+            Some(Self::SelectsBank(bank)) => {
+                function.store_metadata(SELECTS_BANK, name(bank), MetadataStoreFlags::PERSISTENT);
+            }
+            Some(Self::CallsThrough(through)) => {
+                let value = name(through);
+                function.store_metadata(CALLS_THROUGH, value, MetadataStoreFlags::PERSISTENT);
+            }
+            Some(Self::FarCall { bank, target }) => {
+                let target: Ref<Metadata> = match target {
+                    Target::Register(register) => name(register).into(),
+                    Target::Address(address) => address.into(),
+                };
+                let far_call: HashMap<&str, Ref<Metadata>> =
+                    HashMap::from([("bank", name(bank).into()), ("target", target)]);
+                function.store_metadata(FAR_CALL, far_call, MetadataStoreFlags::PERSISTENT);
+            }
+        }
+    }
+}
+
+fn register_named(name: &str) -> Option<Register> {
+    Register::ALL.into_iter().find(|r| r.as_str() == name)
+}
+
+/// A value in a routine, relative to its entry.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Value {
+    /// The value a register had on entry.
+    Entry(Register),
+    Const(u64),
+}
+
+/// The selected bank at a point in a routine.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Bank {
+    /// Not reached yet while solving.
+    Unreached,
+    /// Not written since the routine was entered.
+    Unchanged,
+    Selected(Value),
+    Unknown,
+}
+
+impl Bank {
+    fn meet(self, other: Self) -> Self {
+        match (self, other) {
+            (Self::Unreached, x) | (x, Self::Unreached) => x,
+            (a, b) if a == b => a,
+            _ => Self::Unknown,
+        }
+    }
+}
+
+/// What is known at a point in a routine: register values, the selected bank, and values stored
+/// at constant addresses, such as a saved copy of the selected bank.
+#[derive(Clone, PartialEq)]
+struct State {
+    registers: Registers<Value>,
+    bank: Bank,
+    memory: HashMap<u64, Value>,
+}
+
+impl State {
+    fn unreached() -> Self {
+        Self {
+            registers: Registers::default(),
+            bank: Bank::Unreached,
+            memory: HashMap::new(),
+        }
+    }
+
+    /// The state on entry: every register holds its own entry value.
+    fn entry() -> Self {
+        let registers = Register::ALL
+            .into_iter()
+            .filter(|r| !matches!(r, Register::SP | Register::PC))
+            .map(|r| {
+                use binaryninja::architecture::Register as _;
+                (r.id(), Value::Entry(r))
+            })
+            .collect();
+        Self {
+            registers,
+            bank: Bank::Unchanged,
+            memory: HashMap::new(),
+        }
+    }
+
+    fn meet(&self, other: &Self) -> Self {
+        if self.bank == Bank::Unreached {
+            return other.clone();
+        }
+        if other.bank == Bank::Unreached {
+            return self.clone();
+        }
+        let mut registers = self.registers.clone();
+        registers.keep_equal(&other.registers);
+        let mut memory = self.memory.clone();
+        memory.retain(|address, value| other.memory.get(address) == Some(value));
+        Self {
+            registers,
+            bank: self.bank.meet(other.bank),
+            memory,
+        }
+    }
+
+    fn value(&self, expr: &LowLevelILExpression<Mutable, NonSSA, ValueExpr>) -> Option<Value> {
+        match expr.kind() {
+            LowLevelILExpressionKind::Const(op) | LowLevelILExpressionKind::ConstPtr(op) => {
+                Some(Value::Const(op.value()))
+            }
+            LowLevelILExpressionKind::Reg(op) => self.registers.get(op.source_reg().id()),
+            LowLevelILExpressionKind::Load(op) => match self.value(&op.source_expr()) {
+                Some(Value::Const(address)) => self.memory.get(&address).copied(),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    fn register(&self, register: Register) -> Option<Value> {
+        use binaryninja::architecture::Register as _;
+        self.registers.get(register.id())
+    }
+
+    /// Forgets what a call may change: every register and the memory.
+    fn forget(&mut self) {
+        self.registers.clear();
+        self.memory.clear();
+    }
+}
+
+/// What leaves a routine, as found while walking it.
+#[derive(Default)]
+struct Exits {
+    /// The selected bank at each return.
+    returns: Vec<Bank>,
+    /// Calls and jumps to an entry value or to the switchable region, with the bank selected.
+    transfers: Vec<(Value, Bank)>,
+    /// Whether anything else leaves the routine, such as a jump to an unknown address.
+    other: bool,
+}
+
+fn find_helpers(context: &AnalysisContext) {
+    let function = context.function();
+    if !in_fixed_memory(function.start()) {
+        return;
+    }
+    let view = context.view();
+    let Some(cartridge) = Cartridge::of(&view) else {
+        return;
+    };
+    // SAFETY: the activity runs inside the analysis of this function, which owns its IL; it is
+    // only read here.
+    let Some(il) = (unsafe { context.lifted_il_function() }) else {
+        return;
+    };
+    let summary = summarize(&il, &view, &cartridge);
+    if summary != Summary::of(&function) {
+        Summary::store(&function, summary);
+        function.mark_caller_updates_required(FunctionUpdateType::FullAutoFunctionUpdate);
+    }
+}
+
+/// The summary of the routine of `il`, if it is a bank switch helper.
+fn summarize(il: &Llil, view: &BinaryView, cartridge: &Cartridge) -> Option<Summary> {
+    let exits = walk(il, view, cartridge);
+    // A far call: the first transfer to a known target with the bank from a register
+    let far_call = exits.transfers.iter().find_map(|&(target, bank)| {
+        let Bank::Selected(Value::Entry(bank)) = bank else {
+            return None;
+        };
+        let target = match target {
+            Value::Entry(register) => Target::Register(register),
+            Value::Const(address) if SWITCHABLE.contains(&address) => Target::Address(address),
+            Value::Const(_) => return None,
+        };
+        Some(Summary::FarCall { bank, target })
+    });
+    if far_call.is_some() {
+        return far_call;
+    }
+    if exits.other {
+        return None;
+    }
+    // Selects a bank: every return has the bank from the same register selected
+    if let Some(&Bank::Selected(Value::Entry(bank))) = exits.returns.first() {
+        let all = exits
+            .returns
+            .iter()
+            .all(|&b| b == Bank::Selected(Value::Entry(bank)));
+        if all && exits.transfers.is_empty() {
+            return Some(Summary::SelectsBank(bank));
+        }
+    }
+    // Calls through a register: only jumps to the same entry value, with no bank switch
+    if let Some(&(Value::Entry(through), Bank::Unchanged)) = exits.transfers.first() {
+        let all = exits
+            .transfers
+            .iter()
+            .all(|&t| t == (Value::Entry(through), Bank::Unchanged));
+        if all && exits.returns.is_empty() {
+            return Some(Summary::CallsThrough(through));
+        }
+    }
+    None
+}
+
+/// Solves the state on entry to each block of `il`, then collects how the routine is left.
+fn walk(il: &Llil, view: &BinaryView, cartridge: &Cartridge) -> Exits {
+    let blocks = il.basic_blocks();
+    let mut entries = vec![State::unreached(); blocks.len()];
+    let mut exits = vec![State::unreached(); blocks.len()];
+    let mut changed = true;
+    while changed {
+        changed = false;
+        for block in &blocks {
+            let index = block.index();
+            let mut entry = if index == 0 {
+                State::entry()
+            } else {
+                State::unreached()
+            };
+            for edge in &block.incoming_edges() {
+                entry = entry.meet(&exits[edge.source.index()]);
+            }
+            let mut state = entry.clone();
+            for instruction in block.iter() {
+                transfer(
+                    &instruction,
+                    &mut state,
+                    view,
+                    cartridge,
+                    &mut Exits::default(),
+                );
+            }
+            if entry != entries[index] || state != exits[index] {
+                (entries[index], exits[index]) = (entry, state);
+                changed = true;
+            }
+        }
+    }
+
+    let mut found = Exits::default();
+    for block in &blocks {
+        let mut state = entries[block.index()].clone();
+        if state.bank == Bank::Unreached {
+            continue;
+        }
+        for instruction in block.iter() {
+            transfer(&instruction, &mut state, view, cartridge, &mut found);
+        }
+    }
+    found
+}
+
+/// Applies the effect of `instruction` to `state`, and records in `exits` how it leaves the
+/// routine, if it does.
+fn transfer(
+    instruction: &Instruction,
+    state: &mut State,
+    view: &BinaryView,
+    cartridge: &Cartridge,
+    exits: &mut Exits,
+) {
+    match instruction.kind() {
+        LowLevelILInstructionKind::SetReg(op) => {
+            let value = state.value(&op.source_expr());
+            state.registers.set(op.dest_reg(), value);
+        }
+        LowLevelILInstructionKind::SetRegSplit(op) => {
+            state.registers.set(op.dest_reg_high(), None);
+            state.registers.set(op.dest_reg_low(), None);
+        }
+        LowLevelILInstructionKind::Store(op) => {
+            let value = state.value(&op.source_expr());
+            match state.value(&op.dest_expr()) {
+                Some(Value::Const(address)) if cartridge.selects_bank(address) => {
+                    state.bank = value.map_or(Bank::Unknown, Bank::Selected);
+                }
+                Some(Value::Const(address)) => match value {
+                    Some(value) => {
+                        state.memory.insert(address, value);
+                    }
+                    None => {
+                        state.memory.remove(&address);
+                    }
+                },
+                // A store through an unknown pointer may change anything in memory
+                _ => state.memory.clear(),
+            }
+        }
+        LowLevelILInstructionKind::Call(op) => {
+            let summary = constant(&op.target()).and_then(|t| Summary::at(view, t));
+            apply_call(summary, state, exits, false);
+            state.forget();
+        }
+        LowLevelILInstructionKind::TailCall(op) => {
+            let summary = constant(&op.target()).and_then(|t| Summary::at(view, t));
+            let target = constant(&op.target());
+            match summary {
+                Some(summary) => apply_call(Some(summary), state, exits, true),
+                None => match target {
+                    Some(address) if SWITCHABLE.contains(&address) => {
+                        exits.transfers.push((Value::Const(address), state.bank));
+                    }
+                    // Another routine finishes this one, with the bank as it is
+                    _ => exits.returns.push(state.bank),
+                },
+            }
+        }
+        LowLevelILInstructionKind::Jump(op) => match state.value(&op.target()) {
+            Some(target @ Value::Entry(_)) => exits.transfers.push((target, state.bank)),
+            Some(target @ Value::Const(address)) if SWITCHABLE.contains(&address) => {
+                exits.transfers.push((target, state.bank));
+            }
+            _ => exits.other = true,
+        },
+        LowLevelILInstructionKind::Ret(_) => exits.returns.push(state.bank),
+        LowLevelILInstructionKind::JumpTo(_) => exits.other = true,
+        _ => {}
+    }
+}
+
+/// Applies the summary of a called routine to `state`; with `tail`, the call also leaves the
+/// routine.
+fn apply_call(summary: Option<Summary>, state: &mut State, exits: &mut Exits, tail: bool) {
+    match summary {
+        Some(Summary::SelectsBank(register)) => {
+            state.bank = state
+                .register(register)
+                .map_or(Bank::Unknown, Bank::Selected);
+            if tail {
+                exits.returns.push(state.bank);
+            }
+        }
+        Some(Summary::CallsThrough(register)) => {
+            if let Some(target) = state.register(register) {
+                exits.transfers.push((target, state.bank));
+            }
+        }
+        Some(Summary::FarCall { bank, target }) => {
+            let target = match target {
+                Target::Register(register) => state.register(register),
+                Target::Address(address) => Some(Value::Const(address)),
+            };
+            if let (Some(target), Some(bank)) = (target, state.register(bank)) {
+                exits.transfers.push((target, Bank::Selected(bank)));
+            }
+        }
+        None if tail => exits.returns.push(state.bank),
+        None => {}
+    }
+}
+
+/// The address `expr` is, if it is a constant.
+fn constant(expr: &LowLevelILExpression<Mutable, NonSSA, ValueExpr>) -> Option<u64> {
+    match expr.kind() {
+        LowLevelILExpressionKind::Const(op) | LowLevelILExpressionKind::ConstPtr(op) => {
+            Some(op.value())
+        }
+        _ => None,
+    }
+}

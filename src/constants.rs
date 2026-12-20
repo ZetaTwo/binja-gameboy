@@ -18,8 +18,15 @@ use crate::registers::Register;
 pub type Llil = LowLevelILFunction<Mutable, NonSSA>;
 pub type Instruction<'a> = LowLevelILInstruction<'a, Mutable, NonSSA>;
 
-/// Values known for registers, within a basic block.
+/// Values known for registers.
+#[derive(Clone, PartialEq)]
 pub struct Registers<T>(HashMap<RegisterId, T>);
+
+impl<T> FromIterator<(RegisterId, T)> for Registers<T> {
+    fn from_iter<I: IntoIterator<Item = (RegisterId, T)>>(iter: I) -> Self {
+        Self(iter.into_iter().collect())
+    }
+}
 
 impl<T> Default for Registers<T> {
     fn default() -> Self {
@@ -57,6 +64,14 @@ impl<T: Copy> Registers<T> {
     pub fn clear(&mut self) {
         self.0.clear();
     }
+
+    /// Forgets the registers whose value is not the same in `other`, as where two paths meet.
+    pub fn keep_equal(&mut self, other: &Self)
+    where
+        T: PartialEq,
+    {
+        self.0.retain(|id, value| other.0.get(id) == Some(value));
+    }
 }
 
 /// Registers known to hold constants, within a basic block.
@@ -84,6 +99,12 @@ impl Constants {
             }
             _ => None,
         }
+    }
+
+    /// The constant known to be in `register`.
+    pub fn register(&self, register: Register) -> Option<u64> {
+        use binaryninja::architecture::Register as _;
+        self.0.get(register.id())
     }
 
     /// Applies the effect of `instruction` on the registers.

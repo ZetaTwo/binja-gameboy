@@ -100,6 +100,24 @@ fn build_rom() -> Vec<u8> {
     rom
 }
 
+/// A string, an unsigned integer, or a map of them, as `key=value` pairs in key order.
+fn describe(value: &binaryninja::metadata::Metadata) -> String {
+    if let Some(string) = value.get_string() {
+        return string.to_string_lossy().into_owned();
+    }
+    if let Some(number) = value.get_unsigned_integer() {
+        return format!("{number:#x}");
+    }
+    let mut pairs: Vec<_> = value
+        .get_value_store()
+        .unwrap_or_default()
+        .into_iter()
+        .map(|(key, value)| format!("{key}={}", describe(&value)))
+        .collect();
+    pairs.sort();
+    pairs.join(" ")
+}
+
 fn helpers_are_followed_as_snapshot() {
     let view = common::load_rom("helpers.gb", &build_rom());
 
@@ -107,14 +125,13 @@ fn helpers_are_followed_as_snapshot() {
     for (start, llil) in common::function_llil(&view) {
         writeln!(report, "function {start:#07x}").unwrap();
         for function in &view.functions_at(start) {
-            for key in ["gameboy.selects_bank", "gameboy.far_call"] {
+            for key in [
+                "gameboy.selects_bank",
+                "gameboy.far_call",
+                "gameboy.calls_through",
+            ] {
                 if let Some(value) = function.query_metadata(key) {
-                    writeln!(
-                        report,
-                        "  {key}: {}",
-                        value.get_json_string().unwrap().to_string_lossy()
-                    )
-                    .unwrap();
+                    writeln!(report, "  {key}: {}", describe(&value)).unwrap();
                 }
             }
         }

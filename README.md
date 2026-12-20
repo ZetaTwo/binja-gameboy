@@ -36,17 +36,22 @@ Known work that is not done yet is listed in [TODO.md](TODO.md).
   * code in a bank refers to the switchable region (`0x4000-0x7FFF`) of its own bank
   * code in bank 0 or RAM refers to bank 1, unless it selected another bank by writing a
     constant to the bank controller first (MBC1, MBC2, MBC3 and MBC5, read from the header)
+  * bank switch helpers are recognized from their data flow and followed at calls with known
+    arguments: a routine that selects the bank given in a register (like `ld (0x2000), a;
+    ret`), and a far call that calls an address in a bank given in registers (like Pokémon's
+    `Bankswitch`, bank in B and address in HL). A call to a far call helper is shown as a call
+    to the routine it reaches, with a "Far call" tag naming the helper
   * in a raw view with the `LR35902` architecture, or with bank switch resolution turned off,
     such references go to bank 1
 
 The analysis passes can each be turned off in Settings, or for one file with "Open with
-Options": `analysis.gameboy.resolveBankSwitches`, `analysis.gameboy.findDispatchers` and
-`analysis.gameboy.findInterruptHandlers`.
+Options": `analysis.gameboy.resolveBankSwitches`, `analysis.gameboy.findBankHelpers`,
+`analysis.gameboy.findDispatchers` and `analysis.gameboy.findInterruptHandlers`.
 
 ### Limitations
 
-* Bank switches through a helper routine (for example `ld a, BANK` followed by a call to a
-  routine that writes the bank register) are not followed; such references go to bank 1
+* Bank switch helpers that take their arguments from a table (like Pokémon's `Predef`) or from
+  the bytes after the call are not followed; such references go to bank 1
 * The MBC1 upper bank bits (banks 0x20 and above on 1 MiB cartridges), and the MMM01, MBC6, MBC7,
   HuC1 and HuC3 controllers, are not modelled
 * EI's one-instruction delay and the HALT bug are not modelled

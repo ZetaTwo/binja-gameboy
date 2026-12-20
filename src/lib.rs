@@ -7,6 +7,7 @@ mod constants;
 mod disasm;
 mod dispatch;
 mod hardware;
+mod helpers;
 mod interrupts;
 mod lift;
 mod opcodes;
@@ -27,6 +28,9 @@ pub fn register() {
     register_binary_view_type(view::GameboyRomViewType);
     if banking::register_activity().is_err() {
         tracing::error!("failed to add the bank switch activity to the analysis workflow");
+    }
+    if helpers::register_activity().is_err() {
+        tracing::error!("failed to add the bank switch helper activity to the analysis workflow");
     }
     if targets::register_activity().is_err() {
         tracing::error!("failed to add the switchable target activity to the analysis workflow");
