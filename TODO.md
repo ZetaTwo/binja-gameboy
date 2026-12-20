@@ -51,15 +51,10 @@ Work that is known but not done yet, roughly in order of how much it would help.
   * Entries in the switchable region of a table in bank 0 are skipped, as the selected bank is
     not known there; the bank switch activity knows it in many cases. Link's Awakening has many
     such tables.
-  * A dispatcher is no longer recognized once a function is made inside it. In Super Mario Land
-    2 the junk below makes a function at 0x30, inside the `rst $28` dispatcher, which then ends
-    in a tail call to it and stops matching; which code is found then depends on the order of
-    analysis (the same ROM gives 1315 or 1305 functions).
-* **Jump targets that Binary Ninja resolves are not given a bank.** When Binary Ninja's data
-  flow resolves an indirect jump itself, the 16-bit target is used as is, so in banks 2 and up
-  it lands in bank 1. In Super Mario Land 2, Binary Ninja decides that the `ret c` at 0x243C9
-  returns to a pushed constant 0x43CA rather than to the caller, and decodes bank 1 there; the
-  stack must already be off before that point, for a reason not found yet.
+* **Results vary a little between runs.** Analysis order changes what is found in about 3% of
+  ROMs: two runs of the same build over 1612 ROMs differed in the function count of 51, by up
+  to a few dozen functions, and Super Mario Land 2 (Rev 2) gives 1305 or 1308. Where it comes
+  from is not known yet; `tools/corpus.py compare` shows it as noise between runs.
 * **Calling conventions of compiled code.** Code built with GBDK or SDCC follows real
   conventions: an older stack-based one and the register-based `sdcccall(1)`. These could be
   added as conventions to pick per function or per view, starting from the SDCC documentation
@@ -67,13 +62,24 @@ Work that is known but not done yet, roughly in order of how much it would help.
 
 ## Coverage
 
-* **More bank controllers.** MBC1's upper bank bits (banks 0x20 and above on 1 MiB cartridges),
-  and the MMM01, MBC6, MBC7, HuC1 and HuC3 controllers, are not modelled.
+* **More bank controllers.** Counts are from a set of 1612 original Game Boy ROMs, which has no
+  Game Boy Color games.
+  * Easy, as each selects a 16 KiB bank at 0x4000 with a plain write (a case in `select_bank`):
+    MBC1's upper bank bits (banks 0x20 and above, 8 MBC1 ROMs of 1 MiB), HuC1 (9 ROMs), HuC3
+    (1), the Game Boy Camera (3) and MBC7 (Game Boy Color only).
+  * Hard, as they do not fit a fixed bank 0 and one switchable 16 KiB bank, so the view would
+    have to change: MBC1 multicarts and mode 1 (6 ROMs, such as Mortal Kombat & Mortal Kombat
+    II), MMM01 (none), MBC6 (none) and TAMA5, which selects banks through indexed registers
+    (1). Sachen's unlicensed carts (6) claim MBC1 with an invalid ROM size and use their own
+    mappers.
 * **Game Boy Color VRAM and WRAM banks** are mapped as flat memory. This barely affects
   analysis.
-* **Raw views.** The bank switch activity only runs for the "Gameboy ROM" view. In a raw binary
-  analyzed with the `LR35902` architecture, calls and conditional jumps from bank 0 into the
-  switchable region get no target.
+* **Call targets in raw views.** Bank switching belongs to the cartridge, not the CPU, so it is
+  left to the "Gameboy ROM" view on purpose: a raw binary analyzed with the `LR35902`
+  architecture has no banks mapped. But the architecture leaves out the target of calls and
+  conditional jumps from bank 0 into the switchable region, for the bank switch activity to
+  supply, and that activity only runs in the view; in a raw view those calls get no target at
+  all. Creating those functions in any view, without the bank resolution, would fix it.
 * EI's one-instruction delay and the HALT bug are left out on purpose: neither matters for
   static analysis.
 
