@@ -350,6 +350,28 @@ mod tests {
     }
 
     #[test]
+    fn entries_into_the_vectors_and_the_header() {
+        // Vectors, the entry point, then an address inside the vector area, as Heisei Tensai
+        // Bakabon's code after a table reads
+        let bytes = [0x08, 0x00, 0x40, 0x00, 0x00, 0x01, 0x04, 0x00, 0x00, 0x20];
+        let entries = table_entries(0x1004, reader(0x1004, &bytes));
+        assert_eq!(
+            entries,
+            [
+                Some(0x08),
+                Some(0x40),
+                Some(0x100),
+                Some(0x04),
+                Some(0x2000)
+            ]
+        );
+        // An address in the cartridge header
+        let bytes = [0x00, 0x20, 0x34, 0x01, 0x00, 0x20];
+        let entries = table_entries(0x1004, reader(0x1004, &bytes));
+        assert_eq!(entries, [Some(0x2000), Some(0x134), Some(0x2000)]);
+    }
+
+    #[test]
     fn tables_have_at_most_128_entries() {
         let bytes = [0x00, 0x30].repeat(200);
         let entries = table_entries(0x1004, reader(0x1004, &bytes));
