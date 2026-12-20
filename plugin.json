@@ -15,7 +15,7 @@
 		"Linux" : "Build it with `cargo build --release` against the Binary Ninja version it is used with, and copy the library into the user plugin directory; see the README.",
 		"Windows" : "Build it with `cargo build --release` against the Binary Ninja version it is used with, and copy the library into the user plugin directory; see the README."
 	},
-	"version": "1.3",
+	"version": "2.0",
 	"author": "Sam Russell (@samrussell)",
 	"minimumbinaryninjaversion": 11369
 }

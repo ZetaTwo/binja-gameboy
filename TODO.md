@@ -134,8 +134,8 @@ Work that is known but not done yet, roughly in order of how much it would help.
 ## Release
 
 * Merge the Rust port into `master`.
-* Cut a release. `plugin.json` already says 1.3, and the
+* Cut a release. `plugin.json` already says 2.0, and the
   [sample plugin's](https://github.com/Vector35/sample_plugin) release workflow bumps the version
-  itself: either run the workflow from 1.2, or tag 1.3 by hand.
+  itself: either run the workflow from 1.2, or tag 2.0 by hand.
 * Ask for a view-only listing in the extension manager with an issue on
   [Vector35/community-plugins](https://github.com/Vector35/community-plugins).
