@@ -24,7 +24,9 @@ fn put(rom: &mut [u8], bank: usize, offset: usize, code: &[u8]) {
 /// * 0x0210 calls HL in the bank in B, as Pokémon's `Bankswitch` does: it saves the selected
 ///   bank, pushes the address of code that restores it, and jumps to HL;
 /// * 0x0230 selects the bank in A, calls a fixed routine and selects bank 1 again, so it does
-///   not leave the bank in A selected.
+///   not leave the bank in A selected;
+/// * 0x0250 calls HL in the bank in A by calling the selector, as Kirby's Dream Land 2 does: HL
+///   has to be known to survive the call.
 fn build_rom() -> Vec<u8> {
     let mut rom = common::rom_with_header(4 * BANK);
     rom[0x147] = 0x19; // MBC5
@@ -32,10 +34,11 @@ fn build_rom() -> Vec<u8> {
 
     // jp 0x0150
     put(&mut rom, 0, 0x100, &[0xC3, 0x50, 0x01]);
-    // call 0x0170; call 0x0180; call 0x0190; ld a, 2; ld (0x2000), a; call 0x4000; jr 0x0164
+    // call 0x0170; call 0x0180; call 0x0190; call 0x01A0; ld a, 2; ld (0x2000), a;
+    // call 0x4000; jr 0x0167
     let main = [
-        0xCD, 0x70, 0x01, 0xCD, 0x80, 0x01, 0xCD, 0x90, 0x01, 0x3E, 0x02, 0xEA, 0x00, 0x20, 0xCD,
-        0x00, 0x40, 0x18, 0xFE,
+        0xCD, 0x70, 0x01, 0xCD, 0x80, 0x01, 0xCD, 0x90, 0x01, 0xCD, 0xA0, 0x01, 0x3E, 0x02, 0xEA,
+        0x00, 0x20, 0xCD, 0x00, 0x40, 0x18, 0xFE,
     ];
     put(&mut rom, 0, 0x150, &main);
     // ld a, 2; call 0x0200; call 0x4030; ret: the selector leaves bank 2 selected
@@ -60,6 +63,14 @@ fn build_rom() -> Vec<u8> {
         &[0x3E, 0x02, 0xCD, 0x30, 0x02, 0xCD, 0x30, 0x40, 0xC9],
     );
 
+    // ld a, 3; ld hl, 0x4020; call 0x0250; ret: a far call to 0x4020 in bank 3
+    put(
+        &mut rom,
+        0,
+        0x1A0,
+        &[0x3E, 0x03, 0x21, 0x20, 0x40, 0xCD, 0x50, 0x02, 0xC9],
+    );
+
     // ld (0xC100), a; ld (0x2000), a; ret
     put(
         &mut rom,
@@ -81,6 +92,8 @@ fn build_rom() -> Vec<u8> {
     put(&mut rom, 0, 0x230, &switch_and_back);
     // ld a, (0x4000); ret
     put(&mut rom, 0, 0x240, &[0xFA, 0x00, 0x40, 0xC9]);
+    // call 0x0200; jp (hl)
+    put(&mut rom, 0, 0x250, &[0xCD, 0x00, 0x02, 0xE9]);
 
     for bank in 1..4u8 {
         let tens = bank << 4;

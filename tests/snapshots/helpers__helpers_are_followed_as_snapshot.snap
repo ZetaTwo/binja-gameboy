@@ -7,11 +7,12 @@ function 0x00100
   call(0x170)
   call(0x180)
   call(0x190)
+  call(0x1a0)
   A = 2
   [0x2000].b = A
   call(0x24000)
-  goto 8 @ 0x161
-  goto 8
+  goto 9 @ 0x164
+  goto 9
 function 0x00170
   A = 2
   call(0x200)
@@ -27,6 +28,11 @@ function 0x00190
   A = 2
   call(0x230)
   call(0x4030)
+  <return> jump(pop)
+function 0x001a0
+  A = 3
+  HL = 0x4020
+  call(0x250)
   <return> jump(pop)
 function 0x00200
   gameboy.selects_bank: A
@@ -54,6 +60,10 @@ function 0x00230
 function 0x00240
   A = [0x4000].b
   <return> jump(pop)
+function 0x00250
+  call(0x200)
+  jump(HL)
+  tag 0x00253: Jump to unhandled/unknown possible value set
 function 0x04030
   A = 0x13
   <return> jump(pop)
