@@ -1,0 +1,61 @@
+---
+source: tests/helpers.rs
+expression: report
+---
+function 0x00100
+  goto 1 @ 0x150
+  call(0x170)
+  call(0x180)
+  call(0x190)
+  A = 2
+  [0x2000].b = A
+  call(0x24000)
+  goto 8 @ 0x161
+  goto 8
+function 0x00170
+  A = 2
+  call(0x200)
+  call(0x4030)
+  <return> jump(pop)
+function 0x00180
+  B = 3
+  HL = 0x4010
+  call(0x210)
+  <return> jump(pop)
+function 0x00190
+  A = 2
+  call(0x230)
+  call(0x4030)
+  <return> jump(pop)
+function 0x00200
+  [0xc100].b = A
+  [0x2000].b = A
+  <return> jump(pop)
+function 0x00210
+  A = [0xffb8].b
+  push.b(A)
+  push.b(flag:z << 7 | flag:n << 6 | flag:h << 5 | flag:c << 4)
+  A = B
+  [0xffb8].b = A
+  [0x2000].b = A
+  BC = 0x21e
+  push(BC)
+  jump(HL)
+  tag 0x0021d: Jump to unhandled/unknown possible value set
+function 0x00230
+  [0x2000].b = A
+  call(0x240)
+  A = 1
+  [0x2000].b = A
+  <return> jump(pop)
+function 0x00240
+  A = [0x4000].b
+  <return> jump(pop)
+function 0x04030
+  A = 0x13
+  <return> jump(pop)
+function 0x24000
+  B = 3
+  HL = 0x4020
+  call(0x210)
+  <return> jump(pop)
