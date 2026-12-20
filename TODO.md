@@ -59,8 +59,15 @@ Work that is known but not done yet, roughly in order of how much it would help.
     add data references only.
   * Far calls to a constant bank, such as Wario Blast's 0x3BF0, which selects bank 7 and calls
     HL: the summary has no way to say the bank is a constant.
-  * Helpers in Final Fantasy Adventure, Harvest Moon and Final Fantasy Legend II, whose function
-    counts did not change.
+  * Helpers that switch, copy data and switch back are not summarized, which is right for data
+    but leaves Harvest Moon's 0x3F7F (bank in D) as an unknown bank switch.
+  * Helpers in Final Fantasy Adventure and Final Fantasy Legend II, whose function counts did
+    not change; not looked at yet.
+* **Code copied to RAM.** Final Fantasy Legend (23 functions) runs much of its code from RAM:
+  its RST vectors jump to 0xD3E3 and the like, and routines end in `jp 0xC384`. The code is
+  copied from ROM at startup, so finding copy loops with known source and destination, and
+  showing the ROM bytes at their RAM address, would let analysis follow it. Every game copies
+  at least its OAM DMA routine to HRAM this way.
 * **Code addresses kept in RAM.** Wario Blast's main loop ends in `jp hl` with HL loaded from
   0xC161, where each state stores the address of the next one. The constants stored to such a
   variable would give the targets.
