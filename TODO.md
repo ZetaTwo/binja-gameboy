@@ -20,7 +20,12 @@ Work that is known but not done yet, roughly in order of how much it would help.
     the bank it restored before `ret`; without one, real results in A are lost.
 * **`rst $38` from padding.** Unused ROM is usually filled with `0xFF`, which decodes as
   `rst $38`, so analysis that strays into padding at any point leaves a function at 0x38, even
-  if nothing refers to it in the end (the test ROM and Link's Awakening both have one).
+  if nothing refers to it in the end (the test ROM and Link's Awakening both have one). Over
+  the ROM set, 556 of 1597 ROMs have a function at 0x38, 180 of them with `0xFF` there itself
+  (an unused vector, where `rst $38` would call itself forever); each of those also has an
+  `rst $38` outside a run of `0xFF`, from data decoded as code elsewhere. 489 functions in 198
+  ROMs consist of `0xFF` bytes only. Options: no function at 0x38 when the byte there is
+  `0xFF`, since nothing real can run there; or treat a run of `0xFF` as not code.
 * **Interrupt handlers enabled from code that analysis does not reach.** An interrupt vector
   becomes a function only when an analyzed function enables its interrupt. Reading dispatch
   tables found the code that enables Super Mario Land 3's LCD handler; other games may still
