@@ -4,6 +4,8 @@ use std::ops::Range;
 
 /// Where execution starts after the boot ROM.
 pub const START_ADDR: u64 = 0x100;
+/// The end of the cartridge header, where the code after the entry point usually starts.
+pub const HEADER_END: u64 = 0x150;
 
 /// The size of a ROM bank.
 pub const BANK_SIZE: u64 = 0x4000;

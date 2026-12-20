@@ -35,7 +35,9 @@ use binaryninja::variable::{RegisterValueType, SSAVariable};
 use binaryninja::workflow::{activity, Activity, AnalysisContext, Workflow};
 
 use crate::arch::ARCH_NAME;
-use crate::hardware::{in_fixed_memory, resolve, SWITCHABLE};
+use crate::hardware::{
+    in_fixed_memory, resolve, HEADER_END, INTERRUPT_HANDLERS, START_ADDR, SWITCHABLE,
+};
 
 const ACTIVITY: &str = "analysis.gameboy.findDispatchers";
 
@@ -189,7 +191,7 @@ fn table_entries(table: u64, read: impl Fn(u64) -> Option<u16>) -> Vec<Option<u6
         let Some(value) = read(entry).map(u64::from) else {
             break;
         };
-        if value >= SWITCHABLE.end {
+        if value >= SWITCHABLE.end || !can_be_entered(value) {
             break;
         }
         let target = (!in_fixed_memory(table) || !SWITCHABLE.contains(&value))
@@ -206,6 +208,18 @@ fn table_entries(table: u64, read: impl Fn(u64) -> Option<u16>) -> Vec<Option<u6
         entry += 2;
     }
     entries
+}
+
+/// Whether code can start at `address`, as far as the layout of bank 0 tells: below the end of
+/// the cartridge header, only the vectors and the entry point can be jumped to. The vectors
+/// are entered only at their addresses, though their code may run on past the next one, and
+/// the header from 0x104 is data.
+fn can_be_entered(address: u64) -> bool {
+    address >= HEADER_END
+        || address == START_ADDR
+        || INTERRUPT_HANDLERS
+            .iter()
+            .any(|&(_, vector)| vector == address)
 }
 
 /// Whether `call`, a call or tail call, goes to a constant address where a dispatcher starts.
@@ -350,25 +364,16 @@ mod tests {
     }
 
     #[test]
-    fn entries_into_the_vectors_and_the_header() {
+    fn tables_end_at_an_entry_into_the_vectors_or_the_header() {
         // Vectors, the entry point, then an address inside the vector area, as Heisei Tensai
         // Bakabon's code after a table reads
         let bytes = [0x08, 0x00, 0x40, 0x00, 0x00, 0x01, 0x04, 0x00, 0x00, 0x20];
         let entries = table_entries(0x1004, reader(0x1004, &bytes));
-        assert_eq!(
-            entries,
-            [
-                Some(0x08),
-                Some(0x40),
-                Some(0x100),
-                Some(0x04),
-                Some(0x2000)
-            ]
-        );
+        assert_eq!(entries, [Some(0x08), Some(0x40), Some(0x100)]);
         // An address in the cartridge header
         let bytes = [0x00, 0x20, 0x34, 0x01, 0x00, 0x20];
         let entries = table_entries(0x1004, reader(0x1004, &bytes));
-        assert_eq!(entries, [Some(0x2000), Some(0x134), Some(0x2000)]);
+        assert_eq!(entries, [Some(0x2000)]);
     }
 
     #[test]
