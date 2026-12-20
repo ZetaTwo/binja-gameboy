@@ -73,7 +73,8 @@ Work that is known but not done yet, roughly in order of how much it would help.
   * A table's length is not recorded anywhere, so entries are read until one is not a ROM
     address, points into the table, or the table reaches the first target after it. A table
     followed by code that none of its entries point to picks up junk entries: Super Mario Land
-    3's table at 0x12451A gets a fifth entry 0x0011 from the `ld de, $4000` after it. The range
+    3's table at 0x12451A gets a fifth entry 0x0011 from the `ld de, $4000` after it, and Side
+    Pocket's table at 0x24002 has 8 code addresses followed by 31 data pointers 0x405 apart. The range
     of A at the call, when Binary Ninja knows it, would bound some tables.
   * Entries in the switchable region of a table in bank 0 are skipped, as the selected bank is
     not known there. Over the 352 ROMs with dispatchers, 2649 of 49,684 entries are skipped (119
