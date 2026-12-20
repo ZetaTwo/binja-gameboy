@@ -17,6 +17,7 @@
   calls as calls to the routine they reach
 * Make functions of the targets of calls from bank 0 into the switchable region in raw views,
   and when bank switch resolution (`analysis.gameboy.resolveBankSwitches`) is turned off
+* Describe the analysis and development in `docs/`
 * Rename the view type to "Gameboy ROM"; databases saved with "Gameboy Bank 0" do not open with it
 * Let the view be picked for ROMs without the Nintendo logo, such as unlicensed cartridges
 * Implement DAA, and set or clear every flag as described by Pan Docs and gbz80(7)
