@@ -36,6 +36,12 @@ Known work that is not done yet is listed in [TODO.md](TODO.md).
   * code in a bank refers to the switchable region (`0x4000-0x7FFF`) of its own bank
   * code in bank 0 or RAM refers to bank 1, unless it selected another bank by writing a
     constant to the bank controller first (MBC1, MBC2, MBC3 and MBC5, read from the header)
+  * in a raw view with the `LR35902` architecture, or with bank switch resolution turned off,
+    such references go to bank 1
+
+The analysis passes can each be turned off in Settings, or for one file with "Open with
+Options": `analysis.gameboy.resolveBankSwitches`, `analysis.gameboy.findDispatchers` and
+`analysis.gameboy.findInterruptHandlers`.
 
 ### Limitations
 

@@ -1,0 +1,58 @@
+---
+source: tests/banking.rs
+expression: report
+---
+view: Raw
+function 0x00150
+  call(0x4000)
+  call(0x170)
+  call(0x180)
+  call(0x190)
+  call(0x1a0)
+  call(0x1b0)
+  call(0x1c0)
+  goto 8 @ 0x165
+  goto 8
+function 0x00170
+  A = 2
+  [0x2000].b = A
+  call(0x4010)
+  <return> jump(pop)
+function 0x00180
+  HL = 0x2000
+  [HL {0x2000}].b = 3
+  <return> tailcall(0x4000)
+function 0x00190
+  A = 2
+  [0x2000].b = A
+  A = [0x4030].b
+  <return> jump(pop)
+function 0x001a0
+  A = [0xc000].b
+  [0x2000].b = A
+  call(0x4010)
+  <return> jump(pop)
+function 0x001b0
+  A = 2
+  [0x2000].b = A
+  A = A
+  if (A != 0) then 4 else 5
+  <return> tailcall(0x4020)
+  goto 6 @ 0x1b9
+  <return> jump(pop)
+function 0x001c0
+  A = 3
+  [0x2000].b = A
+  <return> tailcall(0x4040)
+function 0x04000
+  A = 1
+  <return> jump(pop)
+function 0x04010
+  A = 0x11
+  <return> jump(pop)
+function 0x04020
+  halt()
+  <return> jump(pop)
+function 0x04040
+  A = 0x41
+  <return> jump(pop)

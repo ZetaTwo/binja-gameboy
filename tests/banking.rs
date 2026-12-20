@@ -5,7 +5,9 @@ mod common;
 
 use std::fmt::Write;
 
-use binaryninja::binary_view::BinaryViewBase;
+use binaryninja::architecture::{ArchitectureExt as _, CoreArchitecture};
+use binaryninja::binary_view::{BinaryView, BinaryViewBase};
+use binaryninja::file_metadata::FileMetadata;
 
 const BANK: usize = 0x4000;
 
@@ -197,6 +199,31 @@ fn without_bank_switches_calls_reach_bank_1_as_snapshot() {
     insta::assert_snapshot!(report);
 }
 
+/// In a raw view with the `LR35902` architecture, which maps the file flat and resolves no bank
+/// switches, calls and jumps from bank 0 into the switchable region still reach functions in
+/// bank 1.
+fn raw_view_calls_reach_bank_1_as_snapshot() {
+    let file = FileMetadata::new();
+    let view = BinaryView::from_data(&file, &build_rom());
+    let platform = CoreArchitecture::by_name("LR35902")
+        .and_then(|arch| arch.standalone_platform())
+        .expect("architecture not registered");
+    view.set_default_platform(&platform);
+    view.add_entry_point(0x150);
+    view.update_analysis_and_wait();
+
+    let mut report = format!("view: {}\n", view.view_type());
+    for (start, llil) in common::function_llil(&view) {
+        writeln!(report, "function {start:#07x}").unwrap();
+        for line in llil {
+            writeln!(report, "  {line}").unwrap();
+        }
+    }
+
+    view.file().close();
+    insta::assert_snapshot!(report);
+}
+
 fn main() {
     common::run(&[
         (
@@ -210,6 +237,10 @@ fn main() {
         (
             "without_bank_switches_calls_reach_bank_1_as_snapshot",
             without_bank_switches_calls_reach_bank_1_as_snapshot,
+        ),
+        (
+            "raw_view_calls_reach_bank_1_as_snapshot",
+            raw_view_calls_reach_bank_1_as_snapshot,
         ),
     ]);
 }

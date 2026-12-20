@@ -74,12 +74,6 @@ Work that is known but not done yet, roughly in order of how much it would help.
     mappers.
 * **Game Boy Color VRAM and WRAM banks** are mapped as flat memory. This barely affects
   analysis.
-* **Call targets in raw views.** Bank switching belongs to the cartridge, not the CPU, so it is
-  left to the "Gameboy ROM" view on purpose: a raw binary analyzed with the `LR35902`
-  architecture has no banks mapped. But the architecture leaves out the target of calls and
-  conditional jumps from bank 0 into the switchable region, for the bank switch activity to
-  supply, and that activity only runs in the view; in a raw view those calls get no target at
-  all. Creating those functions in any view, without the bank resolution, would fix it.
 * EI's one-instruction delay and the HALT bug are left out on purpose: neither matters for
   static analysis.
 
