@@ -28,7 +28,7 @@ use binaryninja::workflow::{activity, Activity, AnalysisContext, Workflow};
 use crate::cartridge::{rom_banks, Mbc, CARTRIDGE_TYPE, ROM_SIZE};
 use crate::constants::{Constants, Instruction, Llil};
 use crate::hardware::{bank_addresses, in_fixed_memory, pointer_size, resolve, SWITCHABLE};
-use crate::helpers::{Summary, Target};
+use crate::helpers::{Summary, Value};
 use crate::view::GameboyRomViewType;
 
 pub const ACTIVITY: &str = "analysis.gameboy.resolveBankSwitches";
@@ -210,11 +210,12 @@ fn follow_far_call(
     let Some(Summary::FarCall { bank, target }) = Summary::at(&view, helper) else {
         return;
     };
-    let target = match target {
-        Target::Register(register) => constants.register(register),
-        Target::Address(address) => Some(address),
+    let value = |value| match value {
+        Value::Entry(register) => constants.register(register),
+        Value::Const(constant) => Some(constant),
     };
-    let Selected::Bank(bank) = cartridge.select(constants.register(bank), Selected::Unknown) else {
+    let target = value(target);
+    let Selected::Bank(bank) = cartridge.select(value(bank), Selected::Unknown) else {
         return;
     };
     let Some(target) = target.filter(|&t| t < 0x10000) else {

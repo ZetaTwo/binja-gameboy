@@ -80,7 +80,7 @@ from the flow of values through them, and stores the summary in function metadat
 | Metadata key | Meaning | Example |
 |---|---|---|
 | `gameboy.selects_bank` | returns with the bank given in this register selected | `ld (0x2000), a; ret` |
-| `gameboy.far_call` | calls `target` (a register, or an address) in the bank given in register `bank` | Pokémon's `Bankswitch`: bank in B, target in HL |
+| `gameboy.far_call` | calls `target` in `bank`, each a register or a constant (a bank number, an address) | Pokémon's `Bankswitch`: bank in B, target in HL; Wario Blast's: bank 7, target in HL |
 | `gameboy.calls_through` | jumps to the address given in this register | `jp hl` |
 
 Summaries compose: a routine that calls a recognized helper is summarized through it, so a
@@ -93,8 +93,7 @@ selector, the bank is known; a call to a far call helper is rewritten as a call 
 it reaches, in any bank, and gets a "Far call" tag naming the helper.
 
 Not followed: helpers that take arguments from a table (Pokémon's `Predef`) or from the bytes
-after the call, far calls to a constant bank, and helpers that switch, copy data and switch
-back.
+after the call, and helpers that switch, copy data and switch back.
 
 ### Switchable targets (always on)
 

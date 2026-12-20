@@ -66,22 +66,14 @@ pub fn register_activity() -> Result<(), ()> {
     Ok(())
 }
 
-/// Where a far call goes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Target {
-    /// The address in a register on entry.
-    Register(Register),
-    /// A fixed address in the switchable region.
-    Address(u64),
-}
-
 /// What a helper does, as far as bank switching goes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Summary {
     /// Selects the bank in the register on entry, and returns with it selected.
     SelectsBank(Register),
-    /// Calls or jumps to `target` in the bank in the register `bank` on entry.
-    FarCall { bank: Register, target: Target },
+    /// Calls or jumps to `target` in `bank`: each is a register on entry, or a constant (a bank
+    /// number, or an address in the switchable region).
+    FarCall { bank: Value, target: Value },
     /// Jumps to the address in the register on entry, without switching banks.
     CallsThrough(Register),
 }
@@ -99,13 +91,14 @@ impl Summary {
         if let Some(through) = function.query_metadata(CALLS_THROUGH).and_then(register) {
             return Some(Self::CallsThrough(through));
         }
-        let far_call = function.query_metadata(FAR_CALL)?.get_value_store()?;
-        let bank = register(far_call.get("bank")?.clone())?;
-        let target = far_call.get("target")?;
-        let target = match target.get_unsigned_integer() {
-            Some(address) => Target::Address(address),
-            None => Target::Register(register(target.clone())?),
+        // A register is recorded by its name, a constant as a number
+        let value = |metadata: &Ref<Metadata>| match metadata.get_unsigned_integer() {
+            Some(constant) => Some(Value::Const(constant)),
+            None => register(metadata.clone()).map(Value::Entry),
         };
+        let far_call = function.query_metadata(FAR_CALL)?.get_value_store()?;
+        let bank = value(far_call.get("bank")?)?;
+        let target = value(far_call.get("target")?)?;
         Some(Self::FarCall { bank, target })
     }
 
@@ -130,12 +123,14 @@ impl Summary {
                 function.store_metadata(CALLS_THROUGH, value, MetadataStoreFlags::PERSISTENT);
             }
             Some(Self::FarCall { bank, target }) => {
-                let target: Ref<Metadata> = match target {
-                    Target::Register(register) => name(register).into(),
-                    Target::Address(address) => address.into(),
+                let value = |value| -> Ref<Metadata> {
+                    match value {
+                        Value::Entry(register) => name(register).into(),
+                        Value::Const(constant) => constant.into(),
+                    }
                 };
                 let far_call: HashMap<&str, Ref<Metadata>> =
-                    HashMap::from([("bank", name(bank).into()), ("target", target)]);
+                    HashMap::from([("bank", value(bank)), ("target", value(target))]);
                 function.store_metadata(FAR_CALL, far_call, MetadataStoreFlags::PERSISTENT);
             }
         }
@@ -148,7 +143,7 @@ fn register_named(name: &str) -> Option<Register> {
 
 /// A value in a routine, relative to its entry.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Value {
+pub enum Value {
     /// The value a register had on entry.
     Entry(Register),
     Const(u64),
@@ -302,17 +297,19 @@ fn summarize(il: &Llil, view: &BinaryView, cartridge: &Cartridge) -> Option<Summ
 
 /// The summary of a routine that is left the ways `exits` gives, if it is one.
 fn classify(exits: &Exits) -> Option<Summary> {
-    // A far call: the first transfer to a known target with the bank from a register
+    // A far call: the first transfer to an address given on entry with a known bank selected,
+    // or to a fixed address in the switchable region with the bank from a register (with a
+    // constant bank as well, it is a plain jump, which the bank switch activity follows)
     let far_call = exits.transfers.iter().find_map(|&(target, bank)| {
-        let Bank::Selected(Value::Entry(bank)) = bank else {
+        let Bank::Selected(bank) = bank else {
             return None;
         };
-        let target = match target {
-            Value::Entry(register) => Target::Register(register),
-            Value::Const(address) if SWITCHABLE.contains(&address) => Target::Address(address),
-            Value::Const(_) => return None,
+        let given = match (target, bank) {
+            (Value::Entry(_), _) => true,
+            (Value::Const(address), Value::Entry(_)) => SWITCHABLE.contains(&address),
+            (Value::Const(_), Value::Const(_)) => false,
         };
-        Some(Summary::FarCall { bank, target })
+        given.then_some(Summary::FarCall { bank, target })
     });
     if far_call.is_some() {
         return far_call;
@@ -478,11 +475,11 @@ fn apply_call(summary: Option<Summary>, state: &mut State, exits: &mut Exits, ta
             }
         }
         Some(Summary::FarCall { bank, target }) => {
-            let target = match target {
-                Target::Register(register) => state.register(register),
-                Target::Address(address) => Some(Value::Const(address)),
+            let value = |value| match value {
+                Value::Entry(register) => state.register(register),
+                constant @ Value::Const(_) => Some(constant),
             };
-            if let (Some(target), Some(bank)) = (target, state.register(bank)) {
+            if let (Some(target), Some(bank)) = (value(target), value(bank)) {
                 exits.transfers.push((target, Bank::Selected(bank)));
             }
         }
@@ -562,25 +559,35 @@ mod tests {
         assert_eq!(
             classify(&exits(&returns, &[(Value::Entry(HL), bank)], true)),
             Some(Summary::FarCall {
-                bank: B,
-                target: Target::Register(HL)
+                bank: Value::Entry(B),
+                target: Value::Entry(HL)
             })
         );
         assert_eq!(
             classify(&exits(&[], &[(Value::Const(0x4100), bank)], false)),
             Some(Summary::FarCall {
-                bank: B,
-                target: Target::Address(0x4100)
+                bank: Value::Entry(B),
+                target: Value::Const(0x4100)
             })
         );
     }
 
     #[test]
-    fn a_far_call_needs_a_bank_from_a_register_and_a_switchable_target() {
+    fn a_far_call_needs_a_switchable_target_and_something_given_on_entry() {
         let fixed_target = (Value::Const(0x0200), Bank::Selected(Value::Entry(B)));
         assert_eq!(classify(&exits(&[], &[fixed_target], false)), None);
+        // Wario Blast selects bank 7 and calls HL
         let constant_bank = (Value::Entry(HL), Bank::Selected(Value::Const(7)));
-        assert_eq!(classify(&exits(&[], &[constant_bank], false)), None);
+        assert_eq!(
+            classify(&exits(&[], &[constant_bank], false)),
+            Some(Summary::FarCall {
+                bank: Value::Const(7),
+                target: Value::Entry(HL)
+            })
+        );
+        // A jump to a fixed address in a fixed bank is followed where it is
+        let plain_jump = (Value::Const(0x4100), Bank::Selected(Value::Const(7)));
+        assert_eq!(classify(&exits(&[], &[plain_jump], false)), None);
     }
 
     #[test]
