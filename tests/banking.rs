@@ -224,8 +224,81 @@ fn raw_view_calls_reach_bank_1_as_snapshot() {
     insta::assert_snapshot!(report);
 }
 
+/// A 1 MiB MBC1 ROM, where 0x4000-0x5FFF holds bits 5 and 6 of the ROM bank. Bank 0 selects
+/// bank 0x22 (upper bits 1, lower bits 2) and calls 0x4010, then selects upper bits 1 with lower
+/// bits 0, which the controller maps to bank 0x21, and calls 0x4010 again. Each bank loads its
+/// own number into A at 0x4010. With `multicart`, bank 0x10 has the header logo of a second
+/// game, which marks an MBC1 multicart, whose controller is wired differently.
+fn build_mbc1_rom(multicart: bool) -> Vec<u8> {
+    let mut rom = common::rom_with_header(64 * BANK);
+    rom[0x147] = 0x01; // MBC1
+    rom[0x148] = 0x05; // 1 MiB, 64 banks
+
+    // jp 0x0150
+    put(&mut rom, 0, 0x100, &[0xC3, 0x50, 0x01]);
+    // call 0x0170; call 0x0180; jr 0x0156
+    put(
+        &mut rom,
+        0,
+        0x150,
+        &[0xCD, 0x70, 0x01, 0xCD, 0x80, 0x01, 0x18, 0xFE],
+    );
+    // ld a, 1; ld (0x4000), a; ld a, 2; ld (0x2000), a; call 0x4010; ret
+    let call_bank_22 = [
+        0x3E, 0x01, 0xEA, 0x00, 0x40, 0x3E, 0x02, 0xEA, 0x00, 0x20, 0xCD, 0x10, 0x40, 0xC9,
+    ];
+    put(&mut rom, 0, 0x170, &call_bank_22);
+    // ld a, 1; ld (0x4000), a; xor a; ld (0x2000), a; call 0x4010; ret
+    let call_bank_21 = [
+        0x3E, 0x01, 0xEA, 0x00, 0x40, 0xAF, 0xEA, 0x00, 0x20, 0xCD, 0x10, 0x40, 0xC9,
+    ];
+    put(&mut rom, 0, 0x180, &call_bank_21);
+    for bank in 1..64u8 {
+        // ld a, bank; ret
+        put(&mut rom, bank.into(), 0x4010, &[0x3E, bank, 0xC9]);
+    }
+    if multicart {
+        let logo = rom[0x104..0x134].to_vec();
+        rom[0x10 * BANK + 0x104..0x10 * BANK + 0x134].copy_from_slice(&logo);
+    }
+    rom
+}
+
+/// The functions of `view` with their LLIL.
+fn report(view: &BinaryView) -> String {
+    let mut report = String::new();
+    for (start, llil) in common::function_llil(view) {
+        writeln!(report, "function {start:#08x}").unwrap();
+        for line in llil {
+            writeln!(report, "  {line}").unwrap();
+        }
+    }
+    report
+}
+
+/// On a 1 MiB MBC1 cartridge, writes to 0x4000-0x5FFF select banks 0x20 and above.
+fn mbc1_upper_bank_bits_as_snapshot() {
+    let view = common::load_rom("mbc1_upper_bits.gb", &build_mbc1_rom(false));
+    let report = report(&view);
+    view.file().close();
+    insta::assert_snapshot!(report);
+}
+
+/// On an MBC1 multicart the upper bits are not modelled, as they are wired to other bank bits.
+fn mbc1_multicart_as_snapshot() {
+    let view = common::load_rom("mbc1_multicart.gb", &build_mbc1_rom(true));
+    let report = report(&view);
+    view.file().close();
+    insta::assert_snapshot!(report);
+}
+
 fn main() {
     common::run(&[
+        (
+            "mbc1_upper_bank_bits_as_snapshot",
+            mbc1_upper_bank_bits_as_snapshot,
+        ),
+        ("mbc1_multicart_as_snapshot", mbc1_multicart_as_snapshot),
         (
             "banks_are_mapped_and_resolved_as_snapshot",
             banks_are_mapped_and_resolved_as_snapshot,
