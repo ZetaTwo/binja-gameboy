@@ -1,7 +1,7 @@
 # TODO
 
-Work that is known but not done yet, roughly in order of how much it would help. The README's
-[limitations](README.md#limitations) list what users should know today.
+Work that is known but not done yet, roughly in order of how much it would help. What
+the plugin does not handle today is described in [docs/analysis.md](docs/analysis.md).
 
 ## Analysis
 
@@ -149,8 +149,3 @@ Work that is known but not done yet, roughly in order of how much it would help.
   `cpu_instrs` through an emulator, or comparing the lifted code against one, would prove them.
 * **macOS and Windows builds** have not been tried. CI for them needs the Binary Ninja core
   library to link against.
-
-## Release
-
-* Ask for a view-only listing in the extension manager with an issue on
-  [Vector35/community-plugins](https://github.com/Vector35/community-plugins).
